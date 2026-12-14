@@ -14,6 +14,8 @@ config/name="Rena Game"
 config/description="Un regalo para Rena."
 run/main_scene="res://escenas/titulo.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
+boot_splash/bg_color=Color(0.99, 0.91, 0.76, 1)
+boot_splash/show_image=false
 
 [autoload]
 

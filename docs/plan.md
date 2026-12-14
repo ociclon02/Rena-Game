@@ -66,8 +66,9 @@ Cada ítem se prueba con las rifas, que ya existen, para no programar a ciegas.
 - [x] **A9 · Pantalla de título, pausa y opciones** (volumen y poco más) y **créditos** con el contador del
       "¿qué?".
 - [ ] **A10 · Build web y página privada.** Exportar, subir a la página con contraseña y probar el guardado
-      en el navegador. Ojo: los `.txt` de `dialogos/` hay que incluirlos a mano en el export (filtro de
-      archivos que no son recursos: `dialogos/*.txt`). *Listo cuando:* abrís el link en otra compu, jugás, cerrás, volvés y sigue donde quedó.
+      en el navegador. Hecho: exportación web (`herramientas/exportar_web.sh`, guía en `docs/publicar.md`),
+      probada en el navegador (las opciones se guardan). Falta: subirla a itch.io con contraseña y probar
+      el guardado de la partida desde ahí. *Listo cuando:* abrís el link en otra compu, jugás, cerrás, volvés y sigue donde quedó.
 
 ### Fase B · Arte base (en paralelo con la fase A, lo dibuja Fable)
 

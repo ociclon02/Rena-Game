@@ -55,6 +55,11 @@ esperando a que se dibuje la ventana):
 godot --headless --path . -- --bot
 ```
 
+## Publicar en la web
+
+`bash herramientas/exportar_web.sh` arma `build/rena_web.zip`, que se sube a itch.io
+(https://oco-ciclon.itch.io/regalo-sorpresa). Paso a paso en [docs/publicar.md](docs/publicar.md).
+
 ## Modo de prueba (F1)
 
 Mientras desarrollamos, **F1** abre un panel para simular el día del viaje (y ver qué se abre cada día),
