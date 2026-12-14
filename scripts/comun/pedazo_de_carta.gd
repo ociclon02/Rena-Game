@@ -54,8 +54,8 @@ func _ready() -> void:
 	raiz.add_child(_papel)
 
 	var caja := VBoxContainer.new()
-	caja.position = Vector2(22, 16)
-	caja.size = Vector2(ANCHO - 44, ALTO - 32)
+	caja.position = Vector2(26, 18)
+	caja.size = Vector2(ANCHO - 48, ALTO - 34)
 	caja.add_theme_constant_override("separation", 6)
 	_papel.add_child(caja)
 
@@ -135,12 +135,9 @@ func _dibujar_papel() -> void:
 	_papel.draw_colored_polygon(sombra, Color(0, 0, 0, 0.25))
 	_papel.draw_colored_polygon(borde, PAPEL)
 	_papel.draw_polyline(borde + PackedVector2Array([borde[0]]), Color(0.75, 0.62, 0.5), 1.0)
-	# Renglones suaves
-	for y in range(34, int(ALTO) - 12, 13):
-		_papel.draw_line(Vector2(16, y), Vector2(ANCHO - 16, y), Color(0.6, 0.7, 0.85, 0.18), 1.0)
 	# El cordón, cruzando la esquina de arriba a la izquierda, con su moño.
-	var desde := Vector2(-10, 44)
-	var hasta := Vector2(56, -10)
+	var desde := Vector2(-16, 28)
+	var hasta := Vector2(36, -16)
 	var hebras := 3 if tres_hebras else 2
 	for h in hebras:
 		var puntos := PackedVector2Array()

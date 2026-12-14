@@ -78,6 +78,23 @@ func set_objetivo(texto: String) -> void:
 	_panel_objetivo.offset_right = 0
 
 
+## Un aviso corto que aparece arriba y se va solo ("Seguís donde habías quedado").
+func aviso(texto: String, segundos := 2.5) -> void:
+	var panel := Ui.panel(Ui.estilo_panel(Color(1, 0.95, 0.75, 0.95), Color(0.6, 0.4, 0.2), 6, 5))
+	panel.add_child(Ui.etiqueta(texto, 9, Color(0.45, 0.25, 0.15)))
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.offset_top = 30
+	panel.modulate.a = 0.0
+	get_child(0).add_child(panel)
+	var tw := panel.create_tween()
+	tw.tween_property(panel, "modulate:a", 1.0, 0.3)
+	tw.tween_interval(segundos)
+	tw.tween_property(panel, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(panel.queue_free)
+
+
 func set_hover(texto: String) -> void:
 	_hover.text = texto
 

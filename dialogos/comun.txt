@@ -4,3 +4,4 @@
 # clave: texto. Cambiá sólo el texto, no la clave.
 === textos
 duna_olfatea: snif snif
+continuar: Seguís donde habías quedado

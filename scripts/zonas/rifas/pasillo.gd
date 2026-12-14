@@ -48,7 +48,7 @@ func punto_entrada(desde: String) -> Vector2:
 func al_entrar(desde: String) -> void:
 	zona.mover_a_sala(zona.duna, self)
 	zona.mover_a_sala(zona.oco, self)
-	if desde == "inicio":
+	if desde == "inicio" or desde == "continuar":
 		zona.duna.position = Vector2(216, 200)
 		zona.oco.position = Vector2(268, 196)
 	elif desde == "biblioteca":
@@ -59,8 +59,9 @@ func al_entrar(desde: String) -> void:
 
 func despues_de_entrar(desde: String) -> void:
 	match desde:
-		"inicio":
-			await _intro()
+		"inicio", "continuar":
+			if not zona.flags.get("intro", false):
+				await _intro()
 		"aula":
 			if zona.flags.get("aula_completa", false) and not zona.flags.get("reaccion_aula", false):
 				zona.flags["reaccion_aula"] = true

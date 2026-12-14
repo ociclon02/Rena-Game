@@ -197,11 +197,7 @@ func _mimica(indice: int) -> void:
 				await _shh()
 	vendidos[e] = true
 	zona.vender(e)
-	var rifa := Bloque.new()
-	rifa.tamano = Vector2(7, 4)
-	rifa.color = Color(1.0, 0.85, 0.3)
-	rifa.position = Vector2(8, -e.tamano.y + 2)
-	e.add_child(rifa)
+	_mostrar_rifa(e)
 	_t_duna = randf_range(6.0, 10.0)
 	_en_mimica = false
 	if vendidos.size() == estudiantes.size():
@@ -241,6 +237,7 @@ func _final() -> void:
 	else:
 		await Guion.correr("rifas/biblio_final_ya_compro", self)
 	zona.flags["biblio_completa"] = true
+	zona.guardar_progreso()
 	zona.hud.set_objetivo(texto_objetivo())
 
 
@@ -250,6 +247,25 @@ func _dormido() -> void:
 		if c is Personaje and c.nombre == "Alguien durmiendo":
 			quien = c
 	Efectos.burbuja(quien, Guion.siguiente("rifas/dormido"), 1.6, 20.0)
+
+
+## Un papelito amarillo en la mano: ya compró.
+func _mostrar_rifa(quien: Personaje) -> void:
+	var rifa := Bloque.new()
+	rifa.tamano = Vector2(7, 4)
+	rifa.color = Color(1.0, 0.85, 0.3)
+	rifa.position = Vector2(8, -quien.tamano.y + 2)
+	quien.add_child(rifa)
+
+
+## Para retomar una partida: la biblioteca ya se terminó antes de cerrar el juego.
+func restaurar_completa() -> void:
+	terminado = true
+	biblio_compro = true
+	for e in estudiantes:
+		vendidos[e] = true
+		_mostrar_rifa(e)
+	_mostrar_rifa(bibliotecaria)
 
 
 func _salir() -> void:

@@ -25,7 +25,8 @@ const APERTURA_ZONAS := {
 }
 
 ## Para probar sin esperar: si es >= 0, se usa como "día del viaje" en vez de la fecha real.
-## Ponerlo en -1 antes de exportar el build final.
+## Lo maneja el modo de prueba (F1, ver `scripts/sistemas/pruebas.gd`), que en el build final
+## no existe: ahí siempre vale -1 y manda la fecha de la compu.
 var dia_simulado := -1
 
 
@@ -49,3 +50,25 @@ func zona_abierta(id_zona: String) -> bool:
 ## Días que faltan para que se abra una zona (0 si ya está abierta).
 func dias_para_abrir(id_zona: String) -> int:
 	return maxi(0, APERTURA_ZONAS.get(id_zona, 0) - dia_del_viaje())
+
+
+## Las zonas abiertas hoy, en orden.
+func zonas_abiertas() -> Array:
+	var res := []
+	for id in APERTURA_ZONAS:
+		if zona_abierta(id):
+			res.append(id)
+	return res
+
+
+## La próxima zona que se abre: {"id": …, "dias": …}, o {} si ya están todas abiertas.
+func proxima_apertura() -> Dictionary:
+	for id in APERTURA_ZONAS:
+		if not zona_abierta(id):
+			return {"id": id, "dias": dias_para_abrir(id)}
+	return {}
+
+
+## Cuántas postales hay disponibles: una por día desde que se fue (las de días sin jugar se acumulan).
+func postales_disponibles() -> int:
+	return maxi(0, dia_del_viaje() + 1)

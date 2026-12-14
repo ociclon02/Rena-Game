@@ -178,11 +178,7 @@ func _vender_a(indice: int) -> void:
 	zona.vender(alumno)
 	var frases := Guion.lista("rifas/alumnos")
 	Efectos.burbuja(alumno, frases[indice % frases.size()], 2.2, alumno.tamano.y)
-	var rifa := Bloque.new()
-	rifa.tamano = Vector2(7, 4)
-	rifa.color = Color(1.0, 0.85, 0.3)
-	rifa.position = Vector2(8, -alumno.tamano.y + 2)
-	alumno.add_child(rifa)
+	_mostrar_rifa(alumno)
 	if vendidos.size() == alumnos.size():
 		_final()
 
@@ -207,7 +203,27 @@ func _final() -> void:
 	profe.de_espaldas = true
 	queue_redraw()
 	zona.flags["aula_completa"] = true
+	zona.guardar_progreso()
 	zona.hud.set_objetivo(texto_objetivo())
+
+
+## Un papelito amarillo en la mano: ya compró.
+func _mostrar_rifa(quien: Personaje) -> void:
+	var rifa := Bloque.new()
+	rifa.tamano = Vector2(7, 4)
+	rifa.color = Color(1.0, 0.85, 0.3)
+	rifa.position = Vector2(8, -quien.tamano.y + 2)
+	quien.add_child(rifa)
+
+
+## Para retomar una partida: el aula ya se terminó antes de cerrar el juego.
+func restaurar_completa() -> void:
+	terminado = true
+	profe_compro = true
+	for alumno in alumnos:
+		vendidos[alumno] = true
+		_mostrar_rifa(alumno)
+	_mostrar_rifa(profe)
 
 
 func _salir() -> void:

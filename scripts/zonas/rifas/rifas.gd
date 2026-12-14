@@ -14,6 +14,9 @@ const META := 20
 
 var rifas := 0
 var stats := {"atrapada": 0, "shh": 0, "que": 0}
+## Rifas vendidas en cada sala. Al guardar sólo cuentan las de las estaciones terminadas: si se
+## cierra el juego a mitad del aula, al volver el aula arranca de cero y no se cuentan dos veces.
+var ventas := {}
 
 
 
@@ -39,10 +42,39 @@ func preparar() -> void:
 	hud.set_contador(0, META)
 
 
+# --- Guardado a mitad de zona ---------------------------------------------------
+
+func marcas_de_un_momento() -> Array:
+	return super() + ["fin"]
+
+
+func progreso_extra() -> Dictionary:
+	var guardadas := 0
+	for sala_id in ventas:
+		if flags.get("%s_completa" % ("biblio" if sala_id == "biblioteca" else sala_id), false):
+			guardadas += ventas[sala_id]
+	return {"rifas": guardadas, "ventas": ventas.duplicate(), "stats": stats.duplicate()}
+
+
+func restaurar_progreso(extra: Dictionary) -> void:
+	rifas = int(extra.get("rifas", 0))
+	for k in extra.get("stats", {}):
+		stats[k] = int(extra["stats"][k])
+	if flags.get("aula_completa", false):
+		salas["aula"].restaurar_completa()
+		ventas["aula"] = int(extra.get("ventas", {}).get("aula", 0))
+	if flags.get("biblio_completa", false):
+		salas["biblioteca"].restaurar_completa()
+		ventas["biblioteca"] = int(extra.get("ventas", {}).get("biblioteca", 0))
+	hud.set_contador(rifas, META)
+
+
 # --- Acciones de la zona ------------------------------------------------------
 
 func vender(a_quien: Node2D, cuantas := 1) -> void:
 	rifas += cuantas
+	var sala_id: String = salas.find_key(sala_actual)
+	ventas[sala_id] = ventas.get(sala_id, 0) + cuantas
 	hud.set_contador(rifas, META)
 	var arriba: Vector2 = a_quien.position + Vector2(0, -a_quien.tamano.y)
 	Efectos.confeti(sala_actual, arriba)
@@ -72,37 +104,45 @@ func bot() -> void:
 	await bot_esperar_libre()
 	await bot_foto("01_pasillo")
 
-	click_en(pasillo.puerta_aula.position + Vector2(0, -20))
-	await bot_esperar_sala(aula)
-	await bot_foto("02_aula")
-	for i in aula.alumnos.size():
-		var alumno: Personaje = aula.alumnos[i]
-		if i == 2:
-			while aula.estado != SalaAula.MIRANDO:
+	var args := OS.get_cmdline_user_args()
+	print("[bot] arranca: rifas=%d marcas=%s" % [rifas, flags.keys()])
+	if not flags.get("aula_completa", false):
+		click_en(pasillo.puerta_aula.position + Vector2(0, -20))
+		await bot_esperar_sala(aula)
+		await bot_foto("02_aula")
+		for i in aula.alumnos.size():
+			var alumno: Personaje = aula.alumnos[i]
+			if i == 2:
+				while aula.estado != SalaAula.MIRANDO:
+					await get_tree().process_frame
+				click_en(alumno.position + Vector2(0, -8))
+				await get_tree().create_timer(0.9).timeout
+				await bot_foto("03_atrapada")
+				await bot_esperar_libre()
+			while aula.estado != SalaAula.ESCRIBIENDO or aula.ocupado():
 				await get_tree().process_frame
 			click_en(alumno.position + Vector2(0, -8))
-			await get_tree().create_timer(0.9).timeout
-			await bot_foto("03_atrapada")
-			await bot_esperar_libre()
-		while aula.estado != SalaAula.ESCRIBIENDO or aula.ocupado():
-			await get_tree().process_frame
-		click_en(alumno.position + Vector2(0, -8))
-		await get_tree().create_timer(0.3).timeout
-		if i == 0:
-			await bot_foto("04_aula_caminando")
-		await bot_esperar_quieta()
-		await get_tree().create_timer(0.3).timeout
-		if i == 0:
-			await bot_foto("05_aula_venta")
-		print("[bot] aula: rifas=%d estado=%d" % [rifas, aula.estado])
-	await bot_esperar_libre()
-	await get_tree().create_timer(1.0).timeout
-	await bot_esperar_libre()
-	await bot_foto("06_aula_fin")
-	click_en(Vector2(240, 266))
-	await bot_esperar_sala(pasillo)
-	await get_tree().create_timer(0.5).timeout
-	await bot_esperar_libre()
+			await get_tree().create_timer(0.3).timeout
+			if i == 0:
+				await bot_foto("04_aula_caminando")
+			await bot_esperar_quieta()
+			await get_tree().create_timer(0.3).timeout
+			if i == 0:
+				await bot_foto("05_aula_venta")
+			print("[bot] aula: rifas=%d estado=%d" % [rifas, aula.estado])
+		await bot_esperar_libre()
+		await get_tree().create_timer(1.0).timeout
+		await bot_esperar_libre()
+		await bot_foto("06_aula_fin")
+		click_en(Vector2(240, 266))
+		await bot_esperar_sala(pasillo)
+		await get_tree().create_timer(0.5).timeout
+		await bot_esperar_libre()
+		if "--bot-cortar" in args:
+			# Simula que se cierra el juego de golpe después del aula.
+			print("[bot] CORTE: rifas=%d guardado=%s" % [rifas, Estado.progreso_de(id_zona)])
+			get_tree().quit()
+			return
 
 	olfatear()
 	await get_tree().create_timer(0.6).timeout

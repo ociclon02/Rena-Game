@@ -1,17 +1,25 @@
 extends Node
-## Estado global de la partida: progreso, contadores y guardado automático.
+## Estado global de la partida: progreso, contadores y guardado automático (autoload `Estado`).
 ##
-## Se accede desde cualquier lado como `Estado` (es un autoload).
-## En el build web, `user://` se guarda en el navegador (IndexedDB), así que la
-## partida sobrevive entre visitas mientras Rena use la misma compu y el mismo navegador.
+## En el build web, `user://` se guarda en el navegador (IndexedDB), así que la partida sobrevive
+## entre visitas mientras Rena use la misma compu y el mismo navegador.
+##
+## Se guarda solo cada vez que algo cambia. Para que un corte (se cierra la pestaña, se apaga la
+## compu) nunca deje la partida rota, se escribe primero un archivo aparte y recién después se
+## reemplaza el bueno; y se guarda una copia del anterior (`.bak`) por si el principal se daña.
+
+const VERSION := 1
 
 ## El bot de prueba (`-- --bot`) usa otra partida y la arranca de cero, para no tocar la de verdad.
+## Con `-- --bot --bot-continuar` no la borra (para probar que se retoma bien).
 var RUTA_GUARDADO := "user://partida.json"
 
 ## Todo lo que se guarda. Si se agrega un campo nuevo, ponerle un valor por defecto acá:
 ## las partidas viejas lo toman de este diccionario al cargar.
-var datos := {
+const POR_DEFECTO := {
+	"version": VERSION,
 	"zonas_completadas": [],   # ids de zona: ["prologo", "grupo", ...]
+	"progreso_zonas": {},      # zona a medio hacer -> lo que la zona necesita para retomarla
 	"pedazos_carta": [],       # ids de los pedazos de la carta que ya tiene
 	"oraciones": {},           # lugar -> intención elegida (nunca texto libre)
 	"velas": 0,                # cuántas veces rezó en su cuarto (el texto NO se guarda)
@@ -20,40 +28,98 @@ var datos := {
 	"contador_que": 0,         # cuántas veces Oco dijo "¿qué?"
 }
 
+var datos := {}
+
 
 func _ready() -> void:
-	if "--bot" in OS.get_cmdline_user_args():
+	var args := OS.get_cmdline_user_args()
+	if "--bot" in args:
 		RUTA_GUARDADO = "user://partida_bot.json"
-		if FileAccess.file_exists(RUTA_GUARDADO):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(RUTA_GUARDADO))
+		if "--bot-continuar" not in args:
+			_borrar_archivos()
 	cargar()
 
 
+# --- Guardar y cargar ---------------------------------------------------------
+
 func guardar() -> void:
-	var archivo := FileAccess.open(RUTA_GUARDADO, FileAccess.WRITE)
+	var temporal := RUTA_GUARDADO + ".tmp"
+	var archivo := FileAccess.open(temporal, FileAccess.WRITE)
 	if archivo == null:
 		push_error("No se pudo guardar la partida: %s" % FileAccess.get_open_error())
 		return
 	archivo.store_string(JSON.stringify(datos, "\t"))
+	archivo.close()
+	if FileAccess.file_exists(RUTA_GUARDADO):
+		if FileAccess.file_exists(RUTA_GUARDADO + ".bak"):
+			DirAccess.remove_absolute(_absoluta(RUTA_GUARDADO + ".bak"))
+		DirAccess.rename_absolute(_absoluta(RUTA_GUARDADO), _absoluta(RUTA_GUARDADO + ".bak"))
+	DirAccess.rename_absolute(_absoluta(temporal), _absoluta(RUTA_GUARDADO))
 
 
 func cargar() -> void:
-	if not FileAccess.file_exists(RUTA_GUARDADO):
-		return
-	var leido = JSON.parse_string(FileAccess.get_file_as_string(RUTA_GUARDADO))
-	if leido is Dictionary:
-		datos.merge(leido, true)
+	datos = POR_DEFECTO.duplicate(true)
+	for ruta in [RUTA_GUARDADO, RUTA_GUARDADO + ".bak"]:
+		var leido = _leer(ruta)
+		if leido is Dictionary:
+			datos.merge(leido, true)
+			if ruta != RUTA_GUARDADO:
+				push_warning("La partida estaba dañada: se recuperó la copia anterior.")
+			return
 
+
+func _leer(ruta: String):
+	if not FileAccess.file_exists(ruta):
+		return null
+	return JSON.parse_string(FileAccess.get_file_as_string(ruta))
+
+
+## Borra la partida y empieza de cero (lo usa el modo de prueba).
+func borrar_partida() -> void:
+	_borrar_archivos()
+	datos = POR_DEFECTO.duplicate(true)
+
+
+func _borrar_archivos() -> void:
+	for ruta in [RUTA_GUARDADO, RUTA_GUARDADO + ".bak", RUTA_GUARDADO + ".tmp"]:
+		if FileAccess.file_exists(ruta):
+			DirAccess.remove_absolute(_absoluta(ruta))
+
+
+func _absoluta(ruta: String) -> String:
+	return ProjectSettings.globalize_path(ruta)
+
+
+# --- Zonas --------------------------------------------------------------------
 
 func completar_zona(id_zona: String) -> void:
 	if id_zona not in datos.zonas_completadas:
 		datos.zonas_completadas.append(id_zona)
+	datos.progreso_zonas.erase(id_zona)
 	guardar()
 
 
 func zona_completada(id_zona: String) -> bool:
 	return id_zona in datos.zonas_completadas
 
+
+## Guarda cómo va una zona a medio hacer (lo llama `Zona.guardar_progreso`).
+func guardar_progreso(id_zona: String, progreso: Dictionary) -> void:
+	datos.progreso_zonas[id_zona] = progreso
+	guardar()
+
+
+## Cómo iba la zona la última vez, o un diccionario vacío si no había empezado.
+func progreso_de(id_zona: String) -> Dictionary:
+	return datos.progreso_zonas.get(id_zona, {})
+
+
+func olvidar_progreso(id_zona: String) -> void:
+	if datos.progreso_zonas.erase(id_zona):
+		guardar()
+
+
+# --- Lo demás -----------------------------------------------------------------
 
 func agregar_pedazo_de_carta(id_zona: String) -> void:
 	if id_zona not in datos.pedazos_carta:
@@ -65,10 +131,3 @@ func agregar_pedazo_de_carta(id_zona: String) -> void:
 func oco_dijo_que() -> void:
 	datos.contador_que += 1
 	guardar()
-
-
-## Sólo para pruebas: borra la partida.
-func borrar_partida() -> void:
-	if FileAccess.file_exists(RUTA_GUARDADO):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(RUTA_GUARDADO))
-	_ready()

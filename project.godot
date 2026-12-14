@@ -22,6 +22,7 @@ Calendario="*res://scripts/sistemas/calendario.gd"
 Dialogo="*res://scripts/sistemas/dialogo.gd"
 Guion="*res://scripts/sistemas/guion.gd"
 Juego="*res://scripts/sistemas/juego.gd"
+Pruebas="*res://scripts/sistemas/pruebas.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]

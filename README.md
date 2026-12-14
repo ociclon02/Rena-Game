@@ -52,7 +52,20 @@ esperando a que se dibuje la ventana):
 godot --headless --path . -- --bot
 ```
 
-## Probar fechas sin esperar
+## Modo de prueba (F1)
 
-En `scripts/sistemas/calendario.gd`, poner `dia_simulado` en el día del viaje que se quiera probar.
-**Volver a ponerlo en `-1` antes de exportar el build final.**
+Mientras desarrollamos, **F1** abre un panel para simular el día del viaje (y ver qué se abre cada día),
+saltar a cualquier zona, terminar la zona actual de una o borrar la partida. El día simulado se recuerda
+entre corridas; también se puede arrancar con uno: `godot --path . -- --dia=5`.
+
+En el build final (exportado como *release*) el panel no existe y manda la fecha de la compu.
+
+## Guardado
+
+Se guarda solo: al terminar cada zona y, adentro de una zona, al cambiar de sala y al terminar cada
+estación. Si se cierra el juego a la mitad, al volver a entrar a esa zona sigue desde ahí
+("Seguís donde habías quedado"). Lo que se estaba haciendo en ese momento (por ejemplo, la mitad del aula)
+arranca de nuevo, sin contar nada dos veces.
+
+Para probar que se retoma bien: `-- --bot --bot-cortar` juega hasta terminar el aula y corta;
+`-- --bot --bot-continuar` vuelve a abrir esa misma partida y la termina.

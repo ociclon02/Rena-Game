@@ -70,6 +70,22 @@ func al_empezar() -> void:
 	pass
 
 
+## Lo propio de la zona que hay que guardar para retomarla si se cierra el juego a la mitad
+## (además de las marcas de `flags`, que se guardan solas). Ver `guardar_progreso`.
+func progreso_extra() -> Dictionary:
+	return {}
+
+
+## Vuelve a dejar la zona como estaba, con lo que devolvió `progreso_extra()` (y `flags` ya cargadas).
+func restaurar_progreso(_extra: Dictionary) -> void:
+	pass
+
+
+## Marcas que NO se guardan porque son de un momento (por ejemplo, "estoy en la escena final").
+func marcas_de_un_momento() -> Array:
+	return ["cerrando", "carta_abierta"]
+
+
 ## Click en el Oco acompañante.
 func hablar_con_oco() -> void:
 	pass
@@ -126,7 +142,16 @@ func _ready() -> void:
 		_activar(sala, false)
 
 	preparar()
-	await cambiar_sala(sala_inicial(), "inicio")
+	var desde := "inicio"
+	var guardado := Estado.progreso_de(id_zona) if id_zona != "" else {}
+	if not guardado.is_empty():
+		# Se había cerrado el juego a mitad de esta zona: sigue desde ahí.
+		flags = guardado.get("flags", {})
+		restaurar_progreso(guardado.get("extra", {}))
+		desde = "continuar"
+	await cambiar_sala(sala_inicial(), desde)
+	if desde == "continuar":
+		hud.aviso(Guion.texto("comun/textos", "continuar"))
 	al_empezar()
 	if es_bot:
 		_vigia_del_bot()
@@ -153,6 +178,7 @@ func cambiar_sala(id: String, desde: String) -> void:
 	hud.set_objetivo(sala_actual.texto_objetivo())
 	await fundir(0.0)
 	bloqueado = false
+	guardar_progreso()
 	sala_actual.despues_de_entrar(desde)
 
 
@@ -234,6 +260,25 @@ func _process(_delta: float) -> void:
 			c.resaltado = true
 		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if c != null else Input.CURSOR_ARROW)
 		hud.set_hover(c.nombre if c != null else "")
+
+
+# --- Guardado a mitad de zona ---------------------------------------------------
+
+## Guarda cómo va la zona. Se llama solo al cambiar de sala y al cerrar la ventana; las zonas lo
+## llaman además cuando pasa algo importante (terminar una estación, por ejemplo).
+func guardar_progreso() -> void:
+	if id_zona == "" or not Calendario.APERTURA_ZONAS.has(id_zona) or flags.get("cerrando", false):
+		return
+	var marcas := {}
+	for k in flags:
+		if k not in marcas_de_un_momento():
+			marcas[k] = flags[k]
+	Estado.guardar_progreso(id_zona, {"flags": marcas, "extra": progreso_extra()})
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		guardar_progreso()
 
 
 # --- Cierre de la zona ---------------------------------------------------------

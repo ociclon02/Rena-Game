@@ -56,7 +56,7 @@ Cada ítem se prueba con las rifas, que ya existen, para no programar a ciegas.
 - [x] **A5 · Cierre de zona.** El esqueleto común del final: momento tierno → pedazo de la carta →
       el Oco se desvanece → vuelve al cuarto → aparece la foto en la pared. *Listo cuando:* al terminar las
       rifas pasa todo eso y queda guardado.
-- [ ] **A6 · Guardado y calendario completos.** Guardado automático por zona (y a mitad de zona en las
+- [x] **A6 · Guardado y calendario completos.** Guardado automático por zona (y a mitad de zona en las
       grandes), qué está abierto según la fecha, y un **modo de prueba** para simular cualquier día y saltar
       a cualquier zona. *Listo cuando:* cerrar el juego en cualquier momento no hace perder más que un ratito.
 - [ ] **A7 · Ayudas anti-frustración.** "Que lo haga Oco" después de 2 intentos, la flechita si se queda
@@ -119,7 +119,8 @@ Ninguna toca el hilo principal: se pueden sumar o sacar sin romper nada. Si no l
 - [ ] **F2 · Pasada de pulido general:** coherencia de arte entre zonas, sonidos que falten, textos.
 - [ ] **F3 · Prueba con alguien que no juega** (sin explicarle nada; mirar dónde se traba).
 - [ ] **F4 · Arreglos de esa prueba.**
-- [ ] **F5 · Build final:** calendario real (sin día simulado), sin herramientas de prueba visibles.
+- [ ] **F5 · Build final:** exportar como *release* (así el modo de prueba F1 no existe y manda la fecha
+      real), con la fecha de vuelta cargada en el calendario.
 - [ ] **F6 · Instrucciones para Rena:** cómo entrar, siempre la misma compu y el mismo navegador, nada de
       modo incógnito.
 
