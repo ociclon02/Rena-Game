@@ -128,8 +128,8 @@ Tamaño: **C** = corta (~5 min), **M** = mediana (~8 min), **G** = grande (~12 m
 | # | Zona | Tam. | Minijuego / gancho divertido | Momento emotivo | Info |
 |---|---|---|---|---|---|
 | 0 | Prólogo: el cuarto de Rena | C | Tutorial: caminar, tocar cosas, Duna | Duna trae el regalo | ✅ |
-| 1 | Grupo misionero (San Isidro Labrador) | C | **"El ovillo":** la jugadora controla a Duna, que arruina la dinámica del ovillo hasta que Oco y la otra Rena quedan enredados juntos | Primer "¿qué?" del juego: ella dice su nombre, él dice "¿qué?" y lo repite perfecto | ⏳ |
-| 2 | Cumple de Facu | M | **"Operación Conquista":** armar las frases de Oco combinando tarjetas (principio + tema + remate); él las dice al pie de la letra y la otra Rena reacciona. Lo absurdo es lo más gracioso | "El primer día de verdad" | ⏳ falta qué pasó |
+| ~~1~~ | ~~Grupo misionero~~ | | **Sacada (14/12):** Oco prefiere que el juego arranque directo en el cumple de Facu. Lo bueno que tenía se pasa al cumple (ver abajo) | | |
+| 2 | **Cumple de Facu** (el primo de Oco): **la primera zona** | M | **"Operación Conquista":** armar las frases de Oco combinando tarjetas (principio + tema + remate); él las dice al pie de la letra y la otra Rena reacciona. Lo absurdo es lo más gracioso. *Propuesta:* un rato jugando como Duna, que hace caos en el cumple (era el gancho del grupo misionero) | "El primer día de verdad". *Propuesta:* acá va el **primer "¿qué?" del juego** (ella dice su nombre, él dice "¿qué?" y lo repite perfecto) | ⏳ falta qué pasó |
 | 3 | Las rifas (en la **facultad**) | G | **"Hoy no salgo de acá sin venderlas todas":** mapa abierto con estaciones (ver 4.1) | "Me quedé sin rifas": todo ese día fue por ella | ⏳ falta qué facultad, qué lugares y qué gente |
 | 4 | Retiro espiritual | M | **"La noche de las linternas":** mapa a oscuras, sólo se ve lo que alumbra la linterna; sustos graciosos. Fogón con música | Capilla en silencio, primer "Rezar" | ⏳ falta qué lo hizo especial |
 | 5 | La cena + "amigos" | C | **"La cena donde no pasó nada":** barra de silencio incómodo y temas cada vez más absurdos (*el clima → el clima en Noruega → ¿te gustan las piedras?*). En la parte de "amigos", lo que Oco dice vs. lo que piensa; se lo puede pellizcar para que diga la verdad, pero se acobarda | Llueve un poco al salir; carta: lo que sentía de verdad | ✅ |
@@ -142,7 +142,7 @@ Tamaño: **C** = corta (~5 min), **M** = mediana (~8 min), **G** = grande (~12 m
 | 10 | El presente | C | Casi pura escena | La revelación + "siempre te escuché" | ✅ |
 | 11 | El futuro | C | Arrastrar y colocar cosas para construir los planes | Fin de la carta, el cordón, "Nos vemos hoy" | ⏳ falta la lista de planes |
 
-**Prioridad absoluta:** 0 a 7, más 10 y 11. **Margen:** 6b, 8 y 9. **Todo se termina antes del viaje** (decidido el 14/12): Oco no va a trabajar en el
+**Prioridad absoluta:** 0, 2 a 7, más 10 y 11. **Margen:** 6b, 8 y 9. **Todo se termina antes del viaje** (decidido el 14/12): Oco no va a trabajar en el
 juego durante el mes.
 
 ### 4.1 Las rifas en la facultad: estaciones (borrador)
@@ -259,16 +259,15 @@ Calendario tentativo (se ajusta cuando sepamos la fecha de vuelta):
 
 | Día del viaje | Se abre |
 |---|---|
-| 1 (13/01) | Prólogo + 1 · Grupo misionero |
-| 3 | 2 · Cumple de Facu |
-| 6 | 3 · Las rifas |
-| 9 | 4 · Retiro |
-| 12 | 5 · La cena + "amigos" |
-| 13 | 5b · El sueño |
-| 16 | 6 · Chaco |
-| 19 | 7 · Puerto Madero |
-| 22 | 8 · Areco |
-| 25 | 9 · Tres Arroyos |
+| 1 (13/01) | Prólogo + 2 · Cumple de Facu |
+| 4 | 3 · Las rifas |
+| 7 | 4 · Retiro |
+| 10 | 5 · La cena + "amigos" |
+| 11 | 5b · El sueño |
+| 14 | 6 · Chaco |
+| 17 | 7 · Puerto Madero |
+| 20 | 8 · Areco |
+| 23 | 9 · Tres Arroyos |
 | 28 | 10 · El presente |
 | Día de la vuelta | 11 · El futuro |
 
@@ -322,7 +321,7 @@ El orden de trabajo (sin fechas) está en [plan.md](plan.md).
 ## 11. Pendientes
 
 - [ ] **Rifas:** qué facultad y carrera, lugares característicos, gente real (compañeros, un profe con muletilla, el del buffet).
-- [ ] **Cumple de Facu:** qué pasó, quiénes estaban.
+- [ ] **Cumple de Facu (la primera zona):** qué pasó, quiénes estaban, y si ahí se conocieron o ya se conocían del grupo misionero.
 - [ ] **Retiro:** qué lo hizo especial, qué canciones.
 - [ ] **Areco:** la historia del pintor.
 - [ ] **Tres Arroyos:** qué pasó, nombres de la prima, del marido y de los chicos.

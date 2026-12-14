@@ -79,7 +79,7 @@ Cada ítem se prueba con las rifas, que ya existen, para no programar a ciegas.
 - [ ] **B4 · Retratos base** (vos, con Nano Banana): Rena y Oco neutrales aprobados. Las demás expresiones
       se hacen cuando una zona las necesita.
 
-### Fase C · La rebanada completa: Prólogo + cuarto de Rena + Grupo misionero
+### Fase C · La rebanada completa: Prólogo + cuarto de Rena + Cumple de Facu
 
 Es lo que Rena abre el primer día, y es la prueba de que la receta funciona de punta a punta.
 
@@ -87,7 +87,8 @@ Es lo que Rena abre el primer día, y es la prueba de que la receta funciona de 
 - [ ] **C2 · El cuarto de Rena (hub):** pared de fotos, puertas a las zonas según la fecha, buzón de
       postales, la carta, las velas, el álbum de figuritas. Al principio con lo mínimo (fotos, puertas,
       carta); lo demás se va prendiendo a medida que se usa.
-- [ ] **C3 · Zona 1, Grupo misionero** ("El ovillo", jugando como Duna; primer "¿qué?").
+- [ ] **C3 · Cumple de Facu, la primera zona** ("Operación Conquista"; propuesta: un rato jugando como Duna
+      y el primer "¿qué?" del juego, que antes estaban en el grupo misionero).
 - [ ] **C4 · Subirlo y jugarlo de punta a punta en la web.** A partir de acá, la página siempre tiene la
       última versión que funciona.
 
@@ -95,18 +96,17 @@ Es lo que Rena abre el primer día, y es la prueba de que la receta funciona de 
 
 Cada una sigue la receta de la sección 4. Las rifas ya tienen prototipo, así que arrancan en el paso 4.
 
-- [ ] **D1 · Zona 2, Cumple de Facu** ("Operación Conquista")
-- [ ] **D2 · Zona 3, Las rifas** (pasar el prototipo a versión final: campus, contrarreloj blando,
+- [ ] **D1 · Zona 3, Las rifas** (pasar el prototipo a versión final: campus, contrarreloj blando,
       buffet, grupo de estudio, "el que ya compró", diálogos con tu voz)
-- [ ] **D3 · Zona 4, Retiro** ("La noche de las linternas", capilla, primer "Rezar")
-- [ ] **D4 · Zona 5, La cena + "amigos"**
-- [ ] **D5 · Zona 5b, El sueño** (Jesús, la abuela, las dos Renas)
-- [ ] **D6 · Zona 6, Chaco** ("La cocina de la misión", la misa, el mástil)
-- [ ] **D7 · Zona 7, Puerto Madero**
-- [ ] **D8 · Zona 10, El presente** (la revelación)
-- [ ] **D9 · Zona 11, El futuro** (construir los planes, fin de la carta, el cordón)
+- [ ] **D2 · Zona 4, Retiro** ("La noche de las linternas", capilla, primer "Rezar")
+- [ ] **D3 · Zona 5, La cena + "amigos"**
+- [ ] **D4 · Zona 5b, El sueño** (Jesús, la abuela, las dos Renas)
+- [ ] **D5 · Zona 6, Chaco** ("La cocina de la misión", la misa, el mástil)
+- [ ] **D6 · Zona 7, Puerto Madero**
+- [ ] **D7 · Zona 10, El presente** (la revelación)
+- [ ] **D8 · Zona 11, El futuro** (construir los planes, fin de la carta, el cordón)
 
-Con D9 terminado, **el juego está completo** aunque falten las zonas de margen.
+Con D8 terminado, **el juego está completo** aunque falten las zonas de margen.
 
 ### Fase E · Las zonas de margen (si hay con qué)
 
@@ -160,17 +160,16 @@ y 3 de la siguiente, y Fable dibuja la que está en el paso 6.
 
 1. Las decisiones que faltan de la sección 2.
 2. Retratos base de Rena y tuyo aprobados.
-3. **Grupo misionero:** cómo fue esa reunión, quiénes estaban, cómo era la dinámica del ovillo de verdad.
-4. **Cumple de Facu:** qué pasó, quiénes estaban.
-5. **Rifas:** facultad, carrera, lugares, gente real, el profe con muletilla, el del buffet.
-6. **Retiro:** qué lo hizo especial, canciones.
-7. **El sueño:** la abuela (cómo le decía a Rena, frases, fotos) y qué imagen de Jesús usar.
-8. **Chaco y Puerto Madero:** detalles que quieras sumar.
-9. **El futuro:** la lista de planes.
-10. **La carta** (un pedazo por zona; conviene escribirla entera de una, para que tenga un hilo, y
+3. **Cumple de Facu (la primera zona):** qué pasó, quiénes estaban, y si ahí se conocieron.
+4. **Rifas:** facultad, carrera, lugares, gente real, el profe con muletilla, el del buffet.
+5. **Retiro:** qué lo hizo especial, canciones.
+6. **El sueño:** la abuela (cómo le decía a Rena, frases, fotos) y qué imagen de Jesús usar.
+7. **Chaco y Puerto Madero:** detalles que quieras sumar.
+8. **El futuro:** la lista de planes.
+9. **La carta** (un pedazo por zona; conviene escribirla entera de una, para que tenga un hilo, y
     después cortarla).
-11. **Las postales** (~30 líneas cortas).
-12. **Canciones** importantes para ustedes.
+10. **Las postales** (~30 líneas cortas).
+11. **Canciones** importantes para ustedes.
 
 Si algo de esto no llega a tiempo para su zona, yo dejo un borrador marcado con `[BORRADOR]` y seguimos:
 nunca se frena el trabajo esperando un texto.

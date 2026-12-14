@@ -1,6 +1,6 @@
 # Cómo se escriben los diálogos
 
-Todo lo que dicen los personajes está en estos archivos `.txt`, uno por zona (`rifas.txt`, `grupo.txt`…).
+Todo lo que dicen los personajes está en estos archivos `.txt`, uno por zona (`rifas.txt`, `facu.txt`…).
 Se editan con cualquier editor de texto. No hace falta tocar código.
 
 **Con el juego abierto:** si cambiás una frase y guardás, se ve la próxima vez que pase esa escena.

@@ -17,7 +17,6 @@ Rena: Bueno, cinco minutitos… No. Concentrate, Rena.
 # clave: texto. Cambiá sólo el texto, no la clave.
 === textos
 objetivo: Entrá a un recuerdo por la puerta
-foto_grupo: El grupo misionero
 foto_facu: El cumple de Facu
 foto_rifas: Las rifas
 foto_retiro: El retiro

@@ -18,7 +18,7 @@ var RUTA_GUARDADO := "user://partida.json"
 ## las partidas viejas lo toman de este diccionario al cargar.
 const POR_DEFECTO := {
 	"version": VERSION,
-	"zonas_completadas": [],   # ids de zona: ["prologo", "grupo", ...]
+	"zonas_completadas": [],   # ids de zona: ["prologo", "facu", ...]
 	"progreso_zonas": {},      # zona a medio hacer -> lo que la zona necesita para retomarla
 	"pedazos_carta": [],       # ids de los pedazos de la carta que ya tiene
 	"oraciones": {},           # lugar -> intención elegida (nunca texto libre)
