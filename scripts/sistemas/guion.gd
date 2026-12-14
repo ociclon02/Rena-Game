@@ -22,6 +22,7 @@ const MODOS := ["", "lista", "en orden", "rotando", "al azar"]
 var _archivos := {}
 ## clave -> cuántas veces se usó (para "en orden", "rotando" y `siguiente`)
 var _contadores := {}
+var _acciones := AccionesDeEscena.new()
 
 
 func _ready() -> void:
@@ -43,19 +44,25 @@ func correr(clave: String, contexto: Object = null, vars := {}) -> void:
 		await Dialogo.decir("", "[Falta el diálogo \"%s\"]" % clave)
 		return
 	var datos := _datos(contexto, vars)
-	if sec.modo == "" or sec.modo == "lista":
-		await _correr_bloque(sec.cuerpo, contexto, datos, clave)
-		return
-	if sec.cuerpo.is_empty():
-		return
-	var n: int = sec.cuerpo.size()
-	var i: int = _contadores.get(clave, 0)
-	_contadores[clave] = i + 1
-	match sec.modo:
-		"en orden": i = mini(i, n - 1)
-		"rotando": i = i % n
-		"al azar": i = randi() % n
-	await _correr_bloque([sec.cuerpo[i]], contexto, datos, clave)
+	var nodos: Array = sec.cuerpo
+	if sec.modo not in ["", "lista"]:
+		if sec.cuerpo.is_empty():
+			return
+		var n: int = sec.cuerpo.size()
+		var i: int = _contadores.get(clave, 0)
+		_contadores[clave] = i + 1
+		match sec.modo:
+			"en orden": i = mini(i, n - 1)
+			"rotando": i = i % n
+			"al azar": i = randi() % n
+		nodos = [sec.cuerpo[i]]
+	# Mientras corre una escena, los clicks de la jugadora no mueven a Rena.
+	var zona = _zona(contexto)
+	if zona != null:
+		zona.escenas_activas += 1
+	await _correr_bloque(nodos, contexto, datos, clave)
+	if zona != null:
+		zona.escenas_activas -= 1
 
 
 ## El texto de la línea `clave_texto: …` de la sección `seccion`.
@@ -130,23 +137,20 @@ func _comando(nodo: Dictionary, contexto: Object, datos: Dictionary, clave: Stri
 			if zona != null and args.size() > 0:
 				zona.flags[args[0]] = nodo.nombre == "marcar"
 				datos[args[0]] = nodo.nombre == "marcar"
-		"burbuja":
-			var p = _personaje(contexto, args[0] if args.size() > 0 else "")
-			if p != null:
-				var t := _rellenar(" ".join(args.slice(1)), datos)
-				Efectos.burbuja(p, t, maxf(1.0, 0.6 + t.length() * 0.06), p.tamano.y)
-		"saltar":
-			var p = _personaje(contexto, args[0] if args.size() > 0 else "")
-			if p != null:
-				p.saltar()
-		"esperar":
-			await get_tree().create_timer(float(args[0]) if args.size() > 0 else 0.5).timeout
 		"escena":
 			var otra: String = args[0] if args.size() > 0 else ""
 			if "/" not in otra:
 				otra = clave.get_slice("/", 0) + "/" + otra
 			await correr(otra, contexto, datos)
 		_:
+			_acciones.preparar(zona)
+			if nodo.nombre in AccionesDeEscena.ACCIONES:
+				# Las acciones reciben el texto ya con los {datos} reemplazados.
+				var rellenos := []
+				for arg in args:
+					rellenos.append(_rellenar(arg, datos))
+				await _acciones.call(nodo.nombre, rellenos)
+				return
 			for objeto in [contexto, zona]:
 				if objeto != null and objeto.has_method(nodo.nombre):
 					await objeto.callv(nodo.nombre, args)
@@ -171,25 +175,6 @@ func _zona(contexto: Object):
 		return contexto
 	var z = contexto.get("zona")
 	return z if z is Zona else null
-
-
-## Busca a alguien por nombre: Rena, Duna y Oco en la zona; los demás, en la sala actual.
-func _personaje(contexto: Object, nombre: String):
-	var zona = _zona(contexto)
-	if zona == null:
-		return null
-	match nombre:
-		"Rena": return zona.rena
-		"Duna": return zona.duna
-		"Oco":
-			if zona.oco != null:
-				return zona.oco
-	if zona.sala_actual != null:
-		for c in zona.sala_actual.mundo.get_children():
-			if c is Personaje and c.nombre == nombre:
-				return c
-	push_error("Guion: no encontré a \"%s\" en la sala" % nombre)
-	return null
 
 
 func _rellenar(t: String, datos: Dictionary) -> String:

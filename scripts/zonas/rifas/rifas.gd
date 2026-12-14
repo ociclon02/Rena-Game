@@ -62,6 +62,7 @@ func comprobar_fin() -> void:
 		bloqueado = true
 		await Guion.correr("rifas/fin_del_prototipo", self, {"rifas": rifas})
 		_mostrar_fin()
+		flags["fin_mostrado"] = true
 
 
 func _mostrar_fin() -> void:
@@ -163,10 +164,17 @@ func bot() -> void:
 	await bot_esperar_sala(pasillo)
 	while not flags.get("fin", false):
 		await get_tree().process_frame
-	await get_tree().process_frame
-	while Dialogo.activo:
+	while not Dialogo.activo:
 		await get_tree().process_frame
-	await get_tree().create_timer(0.6).timeout
-	await bot_foto("10_fin")
+	await bot_esperar(0.5)
+	await bot_foto("10_fin_escena")
+	while Dialogo.activo or not oco.moviendose:
+		await get_tree().process_frame
+	await bot_esperar(0.25)
+	await bot_foto("11_oco_se_va")
+	while not flags.get("fin_mostrado", false):
+		await get_tree().process_frame
+	await bot_esperar(0.3)
+	await bot_foto("12_fin")
 	print("[bot] FIN rifas=%d stats=%s" % [rifas, stats])
 	get_tree().quit()

@@ -72,16 +72,50 @@ sino:
 - Se puede combinar con `y`, `o`, `no`, y comparar con `==`, `!=`, `<`, `>`, `<=`, `>=`.
 - **`{atrapada}`** en el medio del texto se reemplaza por el valor (sirve con cualquier dato de la escena).
 
-## Acciones (entre corchetes)
+## Acciones (entre corchetes): para armar escenas
+
+Entre las líneas de diálogo se pueden poner acciones. Así se arman las escenas "de película"
+(llegadas, momentos tiernos, finales):
 
 ```
-[burbuja Duna ?]         un globito arriba de alguien (Duna, Rena, Oco o alguien de la sala)
-[saltar Duna]            alguien da un saltito
-[esperar 0.5]            pausa, en segundos
-[marcar algo]            deja anotado que pasó "algo" (después se usa con "si algo:")
-[desmarcar algo]
-[escena otra]            corre otra escena de este archivo
+=== fin_del_prototipo
+[caminar Rena centro]
+[correr Oco Rena]
+[mirar Oco Rena]
+Oco: ¡Diez rifas!
+[saltar Oco]
+[confeti Oco]
+[correr Oco salida]
+[desaparecer Oco]
+[oscurecer]
 ```
+
+Mientras corre una escena, la jugadora no puede mover a Rena con clicks.
+
+| Acción | Qué hace |
+|---|---|
+| `[caminar Oco puerta]` | Camina hasta ese lugar y **espera a que llegue** antes de seguir |
+| `[caminar Oco puerta sin esperar]` | Arranca a caminar y la escena sigue enseguida (para que dos caminen a la vez) |
+| `[correr Oco puerta]` | Igual que caminar, pero rápido |
+| `[mirar Oco Rena]` | Mira hacia alguien. También: `izquierda`, `derecha`, `frente`, `espaldas` |
+| `[seguir Duna Rena]` | Lo sigue a todos lados. `[soltar Duna]` lo deja quieto donde está |
+| `[aparecer Profe puerta]` | Aparece de a poco en ese lugar |
+| `[desaparecer Oco]` | Se desvanece subiendo un poquito (como los Ocos que se van "hacia adelante") |
+| `[burbuja Duna ?]` | Un globito arriba de alguien |
+| `[saltar Duna]` | Un saltito |
+| `[confeti Oco]` | Confeti arriba de alguien |
+| `[temblor]` | Sacude la pantalla |
+| `[esperar 0.5]` | Pausa, en segundos |
+| `[oscurecer]` / `[aclarar]` | Fundido a negro y vuelta. Se les puede poner la duración: `[oscurecer 2]` |
+| `[sala aula]` | Pasa a otra sala de la zona |
+| `[marcar algo]` / `[desmarcar algo]` | Deja anotado que pasó "algo" (después se usa con `si algo:`) |
+| `[escena otra]` | Corre otra escena de este archivo |
+
+**Lugares** (donde dice `puerta`, `centro`, etc.):
+- **Una marca de la sala:** cada sala tiene lugares con nombre. Arriba de cada escena hay un
+  comentario con los que tiene esa sala. Si necesitás uno nuevo, me decís y lo agrego.
+- **Un personaje:** `[caminar Oco Rena]` lo lleva al lado de Rena.
+- **Dos números:** `[caminar Oco 240 180]`. La pantalla mide 480 de ancho y 270 de alto.
 
 Puede haber otras acciones propias de cada zona (por ejemplo `[vender_al_profe]`): esas las agrego yo
 y las anoto en un comentario arriba de la escena.

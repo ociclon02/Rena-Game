@@ -17,6 +17,10 @@ func construir() -> void:
 	var ya_compro := personaje(Vector2(440, 170), Vector2(12, 22), Color(0.55, 0.72, 0.5), "El que ya compró", _ya_compro)
 	ya_compro.punto_llegada_relativo = Vector2(-18, 2)
 	ya_compro.mirando = -1.0
+	marcas = {
+		"centro": Vector2(240, 190),
+		"salida": Vector2(470, 196),
+	}
 
 
 func _draw() -> void:

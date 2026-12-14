@@ -50,7 +50,7 @@ Cada ítem se prueba con las rifas, que ya existen, para no programar a ciegas.
       vos podés cambiar una frase, guardar y verla en el juego.
 - [x] **A3 · Retratos en la caja de diálogo.** El retrato grande al costado, con su expresión; filtro suave
       para las ilustraciones de Nano Banana (no pixelado). *Listo cuando:* Rena y Duna hablan con retrato.
-- [ ] **A4 · Escenas armadas (cinemáticas).** Una forma corta de escribir "Oco camina hasta acá, espera,
+- [x] **A4 · Escenas armadas (cinemáticas).** Una forma corta de escribir "Oco camina hasta acá, espera,
       dice esto, fundido a negro". Las vamos a usar en todas las zonas (llegadas, momentos tiernos, finales).
       *Listo cuando:* el final de las rifas está hecho con esto.
 - [ ] **A5 · Cierre de zona.** El esqueleto común del final: momento tierno → pedazo de la carta →

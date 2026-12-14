@@ -7,6 +7,8 @@ var zona                                   ## el controlador de la zona (lo asig
 var limites := Rect2(20, 100, 440, 150)    ## por dónde se puede caminar
 var mundo: Node2D                          ## contenedor ordenado por Y (lo de adelante tapa lo de atrás)
 var clickeables: Array = []
+## Lugares con nombre para las escenas del Guion: `[caminar Oco puerta]`. Se cargan en `construir()`.
+var marcas := {}
 
 
 func _ready() -> void:

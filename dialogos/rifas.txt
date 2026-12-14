@@ -91,11 +91,26 @@ Compré dos. En otra vida.
 ¿Rifas? Soy alérgico.
 Ya compré. Creo. Seguro que sí.
 
-# {rifas} = cuántas vendió.
+# El final: Oco viene corriendo, festeja y se va. {rifas} = cuántas vendió.
+# Lugares de esta sala para las escenas: centro, salida (ver pasillo.gd).
 === fin_del_prototipo
+[caminar Rena centro]
+[correr Oco Rena]
+[mirar Oco Rena]
+[mirar Rena Oco]
 Oco: ¡{rifas} rifas! ¡Vamos por la mitad!
+[saltar Oco]
+[confeti Oco]
+[burbuja Duna !]
+[saltar Duna]
 Oco: El buffet, el grupo de estudio y el que "ya compró" van a tener que esperar a la próxima versión del prototipo.
 Oco: Gracias por la ayuda, eh. En serio.
+[esperar 0.3]
+[correr Oco salida]
+[desaparecer Oco]
+[mirar Rena frente]
+[esperar 0.8]
+[oscurecer 1.2]
 
 
 # ==============================================================================

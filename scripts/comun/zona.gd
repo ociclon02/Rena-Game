@@ -26,10 +26,18 @@ var oco: Personaje                         ## null si la zona no tiene Oco acomp
 var hud: Hud
 var salas := {}
 var sala_actual: Sala
-var bloqueado := false                     ## mientras es true, los clicks no hacen nada
+## Mientras es true, los clicks no hacen nada. Está bloqueado si alguien lo bloqueó a mano
+## o si está corriendo una escena del Guion.
+var bloqueado := false:
+	get:
+		return _bloqueado or escenas_activas > 0
+	set(valor):
+		_bloqueado = valor
+var escenas_activas := 0                   ## escenas del Guion corriendo (las cuenta el Guion)
 var flags := {}                            ## estado propio de la zona (qué ya pasó)
 var es_bot := false
 
+var _bloqueado := false
 var _orden := 0
 var _resaltado: Bloque = null
 var _fundido: ColorRect
@@ -117,6 +125,7 @@ func _ready() -> void:
 	await cambiar_sala(sala_inicial(), "inicio")
 	al_empezar()
 	if es_bot:
+		_vigia_del_bot()
 		bot()
 
 
@@ -262,6 +271,15 @@ func nuevo_personaje(tam: Vector2, col: Color, nom: String, vel: float) -> Perso
 
 # --- Ayudas para el bot de prueba ---------------------------------------------
 
+## Cada 5 segundos imprime el estado, para encontrar dónde se trabó el bot si se traba.
+func _vigia_del_bot() -> void:
+	while is_inside_tree():
+		await get_tree().create_timer(5.0).timeout
+		print("[vigía] sala=%s escenas=%d bloqueado_a_mano=%s dialogo=%s rena=%s caminando=%s" % [
+			sala_actual.name if sala_actual else "-", escenas_activas, _bloqueado, Dialogo.activo,
+			rena.position.round(), rena.moviendose])
+
+
 ## Espera a que no haya diálogo ni transición.
 func bot_esperar_libre() -> void:
 	await get_tree().process_frame
@@ -276,8 +294,9 @@ func bot_esperar_quieta() -> void:
 		await get_tree().process_frame
 
 
+## Espera a estar en `sala` con el fundido terminado (aunque arranque una escena enseguida).
 func bot_esperar_sala(sala: Sala) -> void:
-	while sala_actual != sala or bloqueado:
+	while sala_actual != sala or _fundido.color.a > 0.01:
 		await get_tree().process_frame
 	await get_tree().create_timer(0.3).timeout
 
