@@ -63,6 +63,8 @@ func correr(clave: String, contexto: Object = null, vars := {}) -> void:
 	await _correr_bloque(nodos, contexto, datos, clave)
 	if zona != null:
 		zona.escenas_activas -= 1
+		# Lo que se marcó en la escena (por ejemplo, que ya pasó la intro) queda guardado.
+		zona.guardar_progreso()
 
 
 ## El texto de la línea `clave_texto: …` de la sección `seccion`.

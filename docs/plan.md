@@ -65,10 +65,10 @@ Cada ítem se prueba con las rifas, que ya existen, para no programar a ciegas.
       efectos que ya existen (confeti, rebotes) ordenados para usarlos en cualquier lado.
 - [x] **A9 · Pantalla de título, pausa y opciones** (volumen y poco más) y **créditos** con el contador del
       "¿qué?".
-- [ ] **A10 · Build web y página privada.** Exportar, subir a la página con contraseña y probar el guardado
-      en el navegador. Hecho: exportación web (`herramientas/exportar_web.sh`, guía en `docs/publicar.md`),
-      probada en el navegador (las opciones se guardan). Falta: subirla a itch.io con contraseña y probar
-      el guardado de la partida desde ahí. *Listo cuando:* abrís el link en otra compu, jugás, cerrás, volvés y sigue donde quedó.
+- [x] **A10 · Build web y página privada.** Exportación web (`herramientas/exportar_web.sh`, guía en
+      `docs/publicar.md`), subida a https://oco-ciclon.itch.io/regalo-sorpresa (en Draft) y probada desde ahí:
+      la partida terminada y la de a mitad de zona sobreviven a recargar la página. La contraseña
+      (Restricted) se pone en la entrega (F6).
 
 ### Fase B · Arte base (en paralelo con la fase A, lo dibuja Fable)
 
@@ -122,7 +122,7 @@ Ninguna toca el hilo principal: se pueden sumar o sacar sin romper nada. Si no l
 - [ ] **F4 · Arreglos de esa prueba.**
 - [ ] **F5 · Build final:** exportar como *release* (así el modo de prueba F1 no existe y manda la fecha
       real), con la fecha de vuelta cargada en el calendario.
-- [ ] **F6 · Instrucciones para Rena:** cómo entrar, siempre la misma compu y el mismo navegador, nada de
+- [ ] **F6 · Entrega:** pasar la página a **Restricted** con contraseña. **Instrucciones para Rena:** cómo entrar, siempre la misma compu y el mismo navegador, nada de
       modo incógnito.
 
 ---
