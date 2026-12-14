@@ -4,6 +4,9 @@ extends CanvasLayer
 ##     await Dialogo.decir("Oco", "¡Hola!")
 ##     var i := await Dialogo.elegir(["Sí", "No"], "", "¿Vamos?")
 ##
+## Los textos no se escriben en el código: salen de `dialogos/` a través de `Guion`.
+## `expresion` es la cara del retrato ("risa", "que"…); se usa cuando haya retratos.
+##
 ## Mientras está abierta, `activo` es true y el resto del juego no recibe clicks.
 ## Si Oco dice una línea que empieza con "¿Qué?", se suma solo al contador de los créditos.
 
@@ -44,11 +47,8 @@ func _ready() -> void:
 	_panel.hide()
 
 
-func decir(quien: String, texto: String) -> void:
-	_mostrar(quien, texto)
-	if quien.begins_with("Oco") and texto.begins_with("¿Qué?"):
-		Estado.oco_dijo_que()
-		oco_dijo_que.emit()
+func decir(quien: String, texto: String, expresion := "") -> void:
+	_mostrar(quien, texto, expresion)
 	if auto_avance:
 		await get_tree().create_timer(0.35 + texto.length() * 0.01).timeout
 	else:
@@ -56,8 +56,8 @@ func decir(quien: String, texto: String) -> void:
 	_terminar()
 
 
-func elegir(opciones: Array, quien := "", texto := "") -> int:
-	_mostrar(quien, texto)
+func elegir(opciones: Array, quien := "", texto := "", expresion := "") -> int:
+	_mostrar(quien, texto, expresion)
 	_terminar_de_escribir()
 	_con_opciones = true
 	_seguir.hide()
@@ -82,7 +82,10 @@ func elegir(opciones: Array, quien := "", texto := "") -> int:
 	return elegido
 
 
-func _mostrar(quien: String, texto: String) -> void:
+func _mostrar(quien: String, texto: String, _expresion := "") -> void:
+	if quien.begins_with("Oco") and texto.begins_with("¿Qué?"):
+		Estado.oco_dijo_que()
+		oco_dijo_que.emit()
 	_mostrando = true
 	activo = true
 	_panel.show()

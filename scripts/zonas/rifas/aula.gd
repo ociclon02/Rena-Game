@@ -9,20 +9,6 @@ const LINEA_SEGURA := 236.0          ## de esta línea para abajo (cerca de la p
 const CENTRO_PROFE := 240.0
 const PIZARRON := Rect2(150, 30, 180, 46)
 
-const FRASES_ALUMNOS := [
-	"¿Una rifa? Dale, total no entiendo nada de esto.",
-	"Tomá. Pero no le digas al profe.",
-	"¿Qué se gana? …Bueno, no importa, dale.",
-	"Me salvaste de dormirme.",
-	"Si gano, te invito un café. Mentira.",
-]
-const FRASES_PROFE := [
-	"¿Otra vez usted? Ya le compré, eh.",
-	"Señorita, la integral no se va a resolver sola.",
-	"Si se mueve una vez más, le tomo lista.",
-	"Haga lo que quiera. Yo ya me rendí.",
-]
-
 var profe: Personaje
 var alumnos: Array = []
 var vendidos := {}
@@ -80,8 +66,8 @@ func al_salir() -> void:
 
 func texto_objetivo() -> String:
 	if terminado:
-		return "¡Listo! Volvé al pasillo."
-	return "Vendele a los alumnos. Cuando el profe se da vuelta: ¡quieta!"
+		return Guion.texto("rifas/textos", "objetivo_aula_listo")
+	return Guion.texto("rifas/textos", "objetivo_aula")
 
 
 func objetivo_olfato() -> Variant:
@@ -167,27 +153,15 @@ func _atrapar() -> void:
 	var rena: Personaje = zona.rena
 	rena.frenar()
 	zona.stats["atrapada"] += 1
-	var veces: int = zona.stats["atrapada"]
 	Efectos.temblor(zona, 4.0, 0.3)
 	Efectos.burbuja(profe, "¡!", 0.8, profe.tamano.y)
 	await get_tree().create_timer(0.45).timeout
 	if not profe_compro:
-		await Dialogo.decir("Profe", "¡Señorita! ¿Usted está en esta comisión?")
-		var i := await Dialogo.elegir(["Sí, obvio.", "Más o menos.", "Vendo rifas."])
-		match i:
-			0:
-				await Dialogo.decir("Profe", "No la vi nunca en mi vida.")
-			1:
-				await Dialogo.decir("Profe", "¿Más o menos? Eso no existe.")
-			2:
-				await Dialogo.decir("Profe", "…¿Rifas?")
-		await Dialogo.decir("Rena", "Son para una misión en Chaco.")
-		await Dialogo.decir("Profe", "…")
-		await Dialogo.decir("Profe", "Bueno. Deme una. Y siéntese, que esto entra en el parcial.")
+		await Guion.correr("rifas/profe_atrapa", self)
 		profe_compro = true
 		zona.vender(profe)
 	else:
-		await Dialogo.decir("Profe", FRASES_PROFE[mini(veces - 2, FRASES_PROFE.size() - 1)])
+		await Guion.correr("rifas/profe_atrapa_otra_vez", self)
 	_cambiar(ESCRIBIENDO)
 	_t_estado = 3.0
 	_atrapando = false
@@ -198,11 +172,12 @@ func _atrapar() -> void:
 func _vender_a(indice: int) -> void:
 	var alumno: Personaje = alumnos[indice]
 	if vendidos.has(alumno):
-		Efectos.burbuja(alumno, "Ya te compré, gracias.", 1.5, alumno.tamano.y)
+		Efectos.burbuja(alumno, Guion.texto("rifas/textos", "alumno_ya_compro"), 1.5, alumno.tamano.y)
 		return
 	vendidos[alumno] = true
 	zona.vender(alumno)
-	Efectos.burbuja(alumno, FRASES_ALUMNOS[indice], 2.2, alumno.tamano.y)
+	var frases := Guion.lista("rifas/alumnos")
+	Efectos.burbuja(alumno, frases[indice % frases.size()], 2.2, alumno.tamano.y)
 	var rifa := Bloque.new()
 	rifa.tamano = Vector2(7, 4)
 	rifa.color = Color(1.0, 0.85, 0.3)
@@ -223,14 +198,11 @@ func _final() -> void:
 	estado = MIRANDO
 	queue_redraw()
 	if not profe_compro:
-		await Dialogo.decir("Profe", "Señorita.")
-		await Dialogo.decir("Profe", "Vi todo.")
-		await Dialogo.decir("Profe", "…")
-		await Dialogo.decir("Profe", "Deme una. Por la valentía.")
+		await Guion.correr("rifas/aula_final", self)
 		profe_compro = true
 		zona.vender(profe)
 	else:
-		await Dialogo.decir("Profe", "¿Ya está? Bueno. Vaya, vaya. Y suerte en la misión.")
+		await Guion.correr("rifas/aula_final_ya_compro", self)
 	estado = ESCRIBIENDO
 	profe.de_espaldas = true
 	queue_redraw()

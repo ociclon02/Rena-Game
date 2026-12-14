@@ -8,41 +8,8 @@ const RUIDO_MAX := 100.0
 const RUIDO_GESTO := 22.0
 const RUIDO_LADRIDO := 35.0
 
-## Tres pasos para explicar "yo vendo rifas". En cada paso hay un gesto que funciona
-## y dos que no; cada estudiante malinterpreta los equivocados a su manera.
-const PASOS := [
-	{
-		"correcto": "Señalarte a vos misma",
-		"reaccion": "(¿Vos…?)",
-		"otros": {
-			"Imitar una gallina": ["(¿Vendés huevos?)", "(¿Perdiste una gallina?)", "(¿Es un TikTok?)"],
-			"Hacer un corazón con los brazos": ["(¿Te gusto? Tengo novia, perdón.)", "(¿Me estás declarando tu amor en silencio?)", "(Qué tierna. No entiendo nada.)"],
-		},
-	},
-	{
-		"correcto": "Frotar los dedos: plata",
-		"reaccion": "(…¿vendés algo?)",
-		"otros": {
-			"Bailar": ["(¿Hay fiesta? ¿Dónde?)", "(¿Es el cumple de alguien?)", "(…Ok. ¿Y yo qué hago?)"],
-			"Nadar en el aire": ["(¿Natación? ¿Es un deporte de la facu?)", "(¿Te estás ahogando?)", "(¿Te vas a Mar del Plata?)"],
-		},
-	},
-	{
-		"correcto": "Cortar un papelito imaginario",
-		"reaccion": "(¡Ahh, una rifa! Dale, te compro.)",
-		"otros": {
-			"Hacer el robot": ["(¿Vendés robots?)", "(¿Sos de Electrónica?)", "(Bip bop.)"],
-			"Hacer un volcán en erupción": ["(¿Geología? ¿Te equivocaste de facultad?)", "(¡¿Qué pasó?!)", "(Fuaaa.)"],
-		},
-	},
-]
+## Los gestos de la mímica y las reacciones están en `dialogos/rifas.txt` (mimica_paso_1, 2, 3…).
 const NOMBRES := ["Mati", "Flor", "Juanchi"]
-const FRASES_SHHH := [
-	"Última advertencia. Bueno, anteúltima.",
-	"Voy a llamar a seguridad. Mentira, pero mire cómo la miro.",
-	"Ya ni me sorprende. Siga.",
-]
-const DORMIDO := ["Zzz…", "Zzz… integrales… zzz…", "(Mejor no lo despiertes.)"]
 
 var bibliotecaria: Personaje
 var estudiantes: Array = []
@@ -55,7 +22,6 @@ var _en_mimica := false
 var _en_shh := false
 var _explico := false
 var _gallina := false
-var _i_dormido := 0
 var _t_duna := 8.0
 var _nivel_duna := 0
 var _t_nivel := 0.0
@@ -101,8 +67,8 @@ func al_salir() -> void:
 
 func texto_objetivo() -> String:
 	if terminado:
-		return "¡Listo! Volvé al pasillo."
-	return "Vendé con mímica, sin hacer ruido. Si Duna se pone nerviosa, acariciala."
+		return Guion.texto("rifas/textos", "objetivo_biblio_listo")
+	return Guion.texto("rifas/textos", "objetivo_biblio")
 
 
 func objetivo_olfato() -> Variant:
@@ -151,7 +117,7 @@ func _ladrido() -> void:
 	Efectos.liberar(_burbuja_duna)
 	_nivel_duna = 0
 	_t_duna = randf_range(10.0, 15.0)
-	Efectos.burbuja(zona.duna, "¡GUAU!", 1.2, zona.duna.tamano.y)
+	Efectos.burbuja(zona.duna, Guion.texto("rifas/textos", "duna_ladra"), 1.2, zona.duna.tamano.y)
 	Efectos.temblor(zona, 5.0, 0.35)
 	if _sumar_ruido(RUIDO_LADRIDO):
 		_shh()
@@ -163,7 +129,7 @@ func duna_acariciada() -> void:
 		Efectos.liberar(_burbuja_duna)
 		_nivel_duna = 0
 		_t_duna = randf_range(10.0, 15.0)
-		Efectos.texto_flotante(self, zona.duna.position + Vector2(0, -14), "calma", Color(0.6, 0.9, 1.0))
+		Efectos.texto_flotante(self, zona.duna.position + Vector2(0, -14), Guion.texto("rifas/textos", "duna_calma"), Color(0.6, 0.9, 1.0))
 
 
 # --- Ruido y bibliotecaria ----------------------------------------------------
@@ -180,18 +146,16 @@ func _shh() -> void:
 		return
 	_en_shh = true
 	zona.stats["shh"] += 1
-	Efectos.burbuja(bibliotecaria, "SHHHHHHHH", 1.5, bibliotecaria.tamano.y)
+	Efectos.burbuja(bibliotecaria, Guion.texto("rifas/textos", "shh_globito"), 1.5, bibliotecaria.tamano.y)
 	bibliotecaria.saltar()
 	Efectos.temblor(zona, 3.0, 0.25)
 	await get_tree().create_timer(0.7).timeout
 	if not biblio_compro:
-		await Dialogo.decir("Bibliotecaria", "Señorita. Esto es una biblioteca.")
-		await Dialogo.decir("Bibliotecaria", "¿Qué está vendiendo? ¿Rifas?")
-		await Dialogo.decir("Bibliotecaria", "Deme una y le doy cinco minutos más. Ni uno más.")
+		await Guion.correr("rifas/shh", self)
 		biblio_compro = true
 		zona.vender(bibliotecaria)
 	else:
-		await Dialogo.decir("Bibliotecaria", FRASES_SHHH[mini(zona.stats["shh"] - 2, FRASES_SHHH.size() - 1)])
+		await Guion.correr("rifas/shh_otra_vez", self)
 	ruido = 0.0
 	queue_redraw()
 	_en_shh = false
@@ -202,7 +166,7 @@ func _shh() -> void:
 func _mimica(indice: int) -> void:
 	var e: Personaje = estudiantes[indice]
 	if vendidos.has(e):
-		Efectos.burbuja(e, "(Ya tengo mi rifa. Shhh.)", 1.5, e.tamano.y)
+		Efectos.burbuja(e, Guion.texto("rifas/textos", "estudiante_ya_compro"), 1.5, e.tamano.y)
 		return
 	if _en_mimica or _en_shh:
 		return
@@ -211,21 +175,23 @@ func _mimica(indice: int) -> void:
 	_nivel_duna = 0
 	if not _explico:
 		_explico = true
-		await Dialogo.decir("", "Acá no se puede hablar. Tenés que explicarle a %s, con gestos, que vendés rifas." % e.nombre)
-	for paso in PASOS:
+		await Guion.correr("rifas/mimica_explicacion", self, {"nombre": e.nombre})
+	for paso in _pasos_mimica():
 		var opciones: Array = [paso["correcto"]] + paso["otros"].keys()
 		opciones.shuffle()
 		while true:
-			var i := await Dialogo.elegir(opciones, "", "¿Qué gesto le hacés a %s?" % e.nombre)
+			var i := await Dialogo.elegir(opciones, "", Guion.texto("rifas/textos", "mimica_pregunta", {"nombre": e.nombre}))
 			var gesto: String = opciones[i]
 			zona.rena.saltar()
 			if gesto == paso["correcto"]:
-				await Dialogo.decir(e.nombre, paso["reaccion"])
+				var bien: Array = paso["reaccion"]
+				await Dialogo.decir(e.nombre, bien[indice % bien.size()])
 				break
-			if gesto == "Imitar una gallina":
+			if "gallina" in gesto.to_lower():
 				_gallina = true
 			e.saltar()
-			await Dialogo.decir(e.nombre, paso["otros"][gesto][indice % 3])
+			var reacciones: Array = paso["otros"][gesto]
+			await Dialogo.decir(e.nombre, reacciones[indice % reacciones.size()])
 			opciones.remove_at(i)
 			if _sumar_ruido(RUIDO_GESTO):
 				await _shh()
@@ -242,21 +208,38 @@ func _mimica(indice: int) -> void:
 		await _final()
 
 
+## Arma los pasos de la mímica desde las listas `mimica_paso_N` del archivo de diálogos.
+## Cada paso: {"correcto": gesto, "reaccion": [reacciones], "otros": {gesto: [reacciones]}}.
+func _pasos_mimica() -> Array:
+	var pasos := []
+	var k := 1
+	while Guion.existe("rifas/mimica_paso_%d" % k):
+		var paso := {"correcto": "", "reaccion": "", "otros": {}}
+		for linea in Guion.lista("rifas/mimica_paso_%d" % k):
+			var partes := []
+			for parte in linea.split("|"):
+				partes.append(parte.strip_edges())
+			var reacciones: Array = partes.slice(1) if partes.size() > 1 else ["…"]
+			if paso["correcto"] == "":
+				paso["correcto"] = partes[0]
+				paso["reaccion"] = reacciones
+			else:
+				paso["otros"][partes[0]] = reacciones
+		pasos.append(paso)
+		k += 1
+	return pasos
+
+
 func _final() -> void:
 	terminado = true
 	Efectos.liberar(_burbuja_duna)
 	await get_tree().create_timer(0.8).timeout
 	if not biblio_compro:
-		await Dialogo.decir("Bibliotecaria", "Señorita.")
-		if _gallina:
-			await Dialogo.decir("Bibliotecaria", "Vi todo. Muy buena la gallina.")
-		else:
-			await Dialogo.decir("Bibliotecaria", "Vi todo. Muy expresiva usted.")
-		await Dialogo.decir("Bibliotecaria", "Deme una. Y váyase antes de que cambie de opinión.")
+		await Guion.correr("rifas/biblio_final", self, {"gallina": _gallina})
 		biblio_compro = true
 		zona.vender(bibliotecaria)
 	else:
-		await Dialogo.decir("Bibliotecaria", "¿Ya está? Gracias a Dios. Chau.")
+		await Guion.correr("rifas/biblio_final_ya_compro", self)
 	zona.flags["biblio_completa"] = true
 	zona.hud.set_objetivo(texto_objetivo())
 
@@ -266,8 +249,7 @@ func _dormido() -> void:
 	for c in clickeables:
 		if c is Personaje and c.nombre == "Alguien durmiendo":
 			quien = c
-	Efectos.burbuja(quien, DORMIDO[_i_dormido % DORMIDO.size()], 1.6, 20.0)
-	_i_dormido += 1
+	Efectos.burbuja(quien, Guion.siguiente("rifas/dormido"), 1.6, 20.0)
 
 
 func _salir() -> void:

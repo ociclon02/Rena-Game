@@ -1,0 +1,221 @@
+# Diálogos de la zona "Las rifas" (prototipo en cajas grises).
+# Cómo se escribe este archivo: ver dialogos/LEEME.md
+# Si cambiás algo con el juego abierto, se ve la próxima vez que pase esa escena.
+
+
+# ==============================================================================
+# EL PASILLO
+# ==============================================================================
+
+=== intro
+Oco: ¡Ey! ¡Vos! Sí, vos.
+Oco: ¿Me ayudás a vender rifas? Son para la misión a Chaco.
+Oco: Tengo que vender veinte. Hoy. Sí o sí.
+? ¿Por qué hoy?
+    Oco: Porque… eh… porque sí. Cosas mías.
+    [burbuja Duna ?]
+? ¿Veinte? ¿Estás loco?
+    Oco: Un poco. Pero es por una buena causa. Bah, por dos buenas causas.
+? Dale, te ayudo.
+    Oco: ¡Gracias! Sabía que tenías cara de buena vendedora.
+Rena: Bueno. Pero yo vendo, vos me seguís, y no te hacés el distraído.
+Oco: ¿Qué?
+Oco: Ah, sí: vos vendés, yo te sigo y no me hago el distraído. Perfecto.
+Oco: Arranquemos por el Aula 12, o por la biblioteca. Las dos están llenas de gente.
+[marcar intro]
+
+# Cuando Rena hace click en Oco: dice una de estas por vez.
+=== oco_charla (lista)
+¿Vamos? Las rifas no se venden solas.
+No, no estoy nervioso. ¿Por qué? ¿Se nota?
+Si vendemos todas hoy, te debo una. Bah, dos.
+Duna vende más que yo. Es la cara.
+
+=== aula_explicacion
+Oco: Es el aula del profe de Análisis. Está dando clase.
+Oco: Regla de oro: mientras escribe en el pizarrón, te movés.
+Oco: Si ves un "!", se está por dar vuelta. Y cuando mira… quedate quieta.
+Oco: Quieta sos una estatua. Invisible. Bah, eso dicen.
+Oco: Clickeá a un alumno para ir a venderle. Yo te espero acá, que el profe me tiene fichado.
+
+=== aula_ya_completa
+Oco: Ahí ya le vendimos a todos. Hasta al profe.
+
+# {atrapada} = cuántas veces la agarró el profe.
+=== vuelta_del_aula
+si atrapada == 0:
+    Oco: ¿¡Ni una vez te vio!? ¿Y encima le vendiste al profe?
+sino si atrapada == 1:
+    Oco: Te vi por la ventana. Te agarró una vez.
+    Oco: Y aun así le vendiste. Sos una genia.
+sino:
+    Oco: Te vi por la ventana. Te agarró {atrapada} veces.
+    Oco: Y aun así le vendiste. Sos una genia.
+
+=== biblio_explicacion
+Oco: Yo no entro. En primer año estornudé ahí adentro y todavía me miran mal.
+Oco: Adentro no se puede hablar. Vas a tener que vender con mímica.
+Oco: Llevate a Duna. Es re silenciosa.
+[burbuja Duna !]
+Oco: …Casi siempre. Si se pone nerviosa, acariciala.
+
+=== biblio_ya_completa
+Oco: Si volvés a entrar, la bibliotecaria nos prohíbe la entrada de por vida.
+
+=== vuelta_de_la_biblio
+Oco: ¿Cómo hiciste para vender ahí adentro?
+Oco: No, mejor no me cuentes.
+
+=== buffet (rotando)
+Oco: El buffet abre en la próxima versión del prototipo.
+Oco: Ahí adentro va la cadena de trueques. Todavía no la programaron.
+Oco: Huele a medialunas. Medialunas imaginarias.
+
+=== cartelera (rotando)
+Oco: A ver qué dice… "Se busca compañero de TP. Requisitos: existir."
+Oco: A ver qué dice… "Clases de apoyo de Análisis II. Aprobá o te devolvemos la angustia."
+Oco: A ver qué dice… "Perdí mi calculadora. Si la encontrás, quedátela, igual no me sirvió."
+
+=== bebedero
+[burbuja Duna glu glu glu]
+[saltar Duna]
+Oco: Duna, ese bebedero es para humanos.
+[burbuja Duna ?]
+
+# Lo que contesta "El que ya compró" cada vez que le hablás (en un globito).
+=== ya_compro (lista)
+Ya compré.
+Ya compré ayer.
+Le compré a tu primo.
+Compré dos. En otra vida.
+¿Rifas? Soy alérgico.
+Ya compré. Creo. Seguro que sí.
+
+# {rifas} = cuántas vendió.
+=== fin_del_prototipo
+Oco: ¡{rifas} rifas! ¡Vamos por la mitad!
+Oco: El buffet, el grupo de estudio y el que "ya compró" van a tener que esperar a la próxima versión del prototipo.
+Oco: Gracias por la ayuda, eh. En serio.
+
+
+# ==============================================================================
+# EL AULA 12
+# ==============================================================================
+
+# Lo que dice cada alumno cuando le vendés (en un globito), en orden de mesa.
+=== alumnos (lista)
+¿Una rifa? Dale, total no entiendo nada de esto.
+Tomá. Pero no le digas al profe.
+¿Qué se gana? …Bueno, no importa, dale.
+Me salvaste de dormirme.
+Si gano, te invito un café. Mentira.
+
+# La primera vez que el profe la agarra moviéndose.
+=== profe_atrapa
+Profe: ¡Señorita! ¿Usted está en esta comisión?
+? Sí, obvio.
+    Profe: No la vi nunca en mi vida.
+? Más o menos.
+    Profe: ¿Más o menos? Eso no existe.
+? Vendo rifas.
+    Profe: …¿Rifas?
+Rena: Son para una misión en Chaco.
+Profe: …
+Profe: Bueno. Deme una. Y siéntese, que esto entra en el parcial.
+
+# Las siguientes veces que la agarra (la última se repite).
+=== profe_atrapa_otra_vez (en orden)
+Profe: ¿Otra vez usted? Ya le compré, eh.
+Profe: Señorita, la integral no se va a resolver sola.
+Profe: Si se mueve una vez más, le tomo lista.
+Profe: Haga lo que quiera. Yo ya me rendí.
+
+# Cuando ya le vendió a todos los alumnos y el profe todavía no compró.
+=== aula_final
+Profe: Señorita.
+Profe: Vi todo.
+Profe: …
+Profe: Deme una. Por la valentía.
+
+# Cuando ya le vendió a todos y el profe ya había comprado.
+=== aula_final_ya_compro
+Profe: ¿Ya está? Bueno. Vaya, vaya. Y suerte en la misión.
+
+
+# ==============================================================================
+# LA BIBLIOTECA
+# ==============================================================================
+
+# {nombre} = el estudiante al que le estás haciendo mímica.
+=== mimica_explicacion
+Narrador: Acá no se puede hablar. Tenés que explicarle a {nombre}, con gestos, que vendés rifas.
+
+# Mímica: tres pasos para explicar "yo vendo rifas".
+# En cada línea: gesto | lo que entiende Mati | lo que entiende Flor | lo que entiende Juanchi
+# La PRIMERA línea de cada paso es el gesto correcto; las otras dos, los que confunden.
+# Si un gesto tiene una sola reacción, la usan los tres.
+# Se pueden agregar más pasos (mimica_paso_4…) o más gestos que confunden.
+=== mimica_paso_1 (lista)
+Señalarte a vos misma | (¿Vos…?)
+Imitar una gallina | (¿Vendés huevos?) | (¿Perdiste una gallina?) | (¿Es un TikTok?)
+Hacer un corazón con los brazos | (¿Te gusto? Tengo novia, perdón.) | (¿Me estás declarando tu amor en silencio?) | (Qué tierna. No entiendo nada.)
+
+=== mimica_paso_2 (lista)
+Frotar los dedos: plata | (…¿vendés algo?)
+Bailar | (¿Hay fiesta? ¿Dónde?) | (¿Es el cumple de alguien?) | (…Ok. ¿Y yo qué hago?)
+Nadar en el aire | (¿Natación? ¿Es un deporte de la facu?) | (¿Te estás ahogando?) | (¿Te vas a Mar del Plata?)
+
+=== mimica_paso_3 (lista)
+Cortar un papelito imaginario | (¡Ahh, una rifa! Dale, te compro.)
+Hacer el robot | (¿Vendés robots?) | (¿Sos de Electrónica?) | (Bip bop.)
+Hacer un volcán en erupción | (¿Geología? ¿Te equivocaste de facultad?) | (¡¿Qué pasó?!) | (Fuaaa.)
+
+# La primera vez que la bibliotecaria hace "Shhh".
+=== shh
+Bibliotecaria: Señorita. Esto es una biblioteca.
+Bibliotecaria: ¿Qué está vendiendo? ¿Rifas?
+Bibliotecaria: Deme una y le doy cinco minutos más. Ni uno más.
+
+# Las siguientes veces (la última se repite).
+=== shh_otra_vez (en orden)
+Bibliotecaria: Última advertencia. Bueno, anteúltima.
+Bibliotecaria: Voy a llamar a seguridad. Mentira, pero mire cómo la miro.
+Bibliotecaria: Ya ni me sorprende. Siga.
+
+# Cuando ya le vendió a los tres y la bibliotecaria todavía no compró.
+# "gallina" = si en algún momento hizo la gallina.
+=== biblio_final
+Bibliotecaria: Señorita.
+si gallina:
+    Bibliotecaria: Vi todo. Muy buena la gallina.
+sino:
+    Bibliotecaria: Vi todo. Muy expresiva usted.
+Bibliotecaria: Deme una. Y váyase antes de que cambie de opinión.
+
+=== biblio_final_ya_compro
+Bibliotecaria: ¿Ya está? Gracias a Dios. Chau.
+
+=== dormido (lista)
+Zzz…
+Zzz… integrales… zzz…
+(Mejor no lo despiertes.)
+
+
+# ==============================================================================
+# TEXTOS SUELTOS (globitos, objetivos de arriba de la pantalla)
+# ==============================================================================
+
+# clave: texto. Cambiá sólo el texto, no la clave.
+=== textos
+objetivo_pasillo: Vendé rifas: probá en el Aula 12 o en la Biblioteca
+objetivo_pasillo_listo: ¡Listo!
+objetivo_aula: Vendele a los alumnos. Cuando el profe se da vuelta: ¡quieta!
+objetivo_aula_listo: ¡Listo! Volvé al pasillo.
+objetivo_biblio: Vendé con mímica, sin hacer ruido. Si Duna se pone nerviosa, acariciala.
+objetivo_biblio_listo: ¡Listo! Volvé al pasillo.
+alumno_ya_compro: Ya te compré, gracias.
+estudiante_ya_compro: (Ya tengo mi rifa. Shhh.)
+mimica_pregunta: ¿Qué gesto le hacés a {nombre}?
+shh_globito: SHHHHHHHH
+duna_ladra: ¡GUAU!
+duna_calma: calma

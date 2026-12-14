@@ -1,0 +1,6 @@
+# Textos que se usan en todas las zonas.
+# Cómo se escribe este archivo: ver dialogos/LEEME.md
+
+# clave: texto. Cambiá sólo el texto, no la clave.
+=== textos
+duna_olfatea: snif snif

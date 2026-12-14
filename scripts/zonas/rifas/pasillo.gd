@@ -4,29 +4,6 @@ extends Sala
 
 var puerta_aula: Bloque
 var puerta_biblio: Bloque
-var _i_ya_compro := 0
-var _i_buffet := 0
-var _i_cartelera := 0
-
-const YA_COMPRO := [
-	"Ya compré.",
-	"Ya compré ayer.",
-	"Le compré a tu primo.",
-	"Compré dos. En otra vida.",
-	"¿Rifas? Soy alérgico.",
-	"Ya compré. Creo. Seguro que sí.",
-]
-const BUFFET := [
-	"El buffet abre en la próxima versión del prototipo.",
-	"Ahí adentro va la cadena de trueques. Todavía no la programaron.",
-	"Huele a medialunas. Medialunas imaginarias.",
-]
-const CARTELERA := [
-	"\"Se busca compañero de TP. Requisitos: existir.\"",
-	"\"Clases de apoyo de Análisis II. Aprobá o te devolvemos la angustia.\"",
-	"\"Perdí mi calculadora. Si la encontrás, quedátela, igual no me sirvió.\"",
-]
-
 
 func construir() -> void:
 	limites = Rect2(20, 100, 440, 150)
@@ -83,17 +60,11 @@ func despues_de_entrar(desde: String) -> void:
 		"aula":
 			if zona.flags.get("aula_completa", false) and not zona.flags.get("reaccion_aula", false):
 				zona.flags["reaccion_aula"] = true
-				var veces: int = zona.stats["atrapada"]
-				if veces == 0:
-					await Dialogo.decir("Oco", "¿¡Ni una vez te vio!? ¿Y encima le vendiste al profe?")
-				else:
-					await Dialogo.decir("Oco", "Te vi por la ventana. Te agarró %d %s." % [veces, "vez" if veces == 1 else "veces"])
-					await Dialogo.decir("Oco", "Y aun así le vendiste. Sos una genia.")
+				await Guion.correr("rifas/vuelta_del_aula", self, {"atrapada": zona.stats["atrapada"]})
 		"biblioteca":
 			if zona.flags.get("biblio_completa", false) and not zona.flags.get("reaccion_biblio", false):
 				zona.flags["reaccion_biblio"] = true
-				await Dialogo.decir("Oco", "¿Cómo hiciste para vender ahí adentro?")
-				await Dialogo.decir("Oco", "No, mejor no me cuentes.")
+				await Guion.correr("rifas/vuelta_de_la_biblio", self)
 	hud_objetivo()
 	zona.comprobar_fin()
 
@@ -104,8 +75,8 @@ func hud_objetivo() -> void:
 
 func texto_objetivo() -> String:
 	if zona.flags.get("aula_completa", false) and zona.flags.get("biblio_completa", false):
-		return "¡Listo!"
-	return "Vendé rifas: probá en el Aula 12 o en la Biblioteca"
+		return Guion.texto("rifas/textos", "objetivo_pasillo_listo")
+	return Guion.texto("rifas/textos", "objetivo_pasillo")
 
 
 func objetivo_olfato() -> Variant:
@@ -119,36 +90,16 @@ func objetivo_olfato() -> Variant:
 # --- Escenas ------------------------------------------------------------------
 
 func _intro() -> void:
-	await Dialogo.decir("Oco", "¡Ey! ¡Vos! Sí, vos.")
-	await Dialogo.decir("Oco", "¿Me ayudás a vender rifas? Son para la misión a Chaco.")
-	await Dialogo.decir("Oco", "Tengo que vender veinte. Hoy. Sí o sí.")
-	var i := await Dialogo.elegir(["¿Por qué hoy?", "¿Veinte? ¿Estás loco?", "Dale, te ayudo."])
-	match i:
-		0:
-			await Dialogo.decir("Oco", "Porque… eh… porque sí. Cosas mías.")
-			Efectos.burbuja(zona.duna, "?", 1.2, zona.duna.tamano.y)
-		1:
-			await Dialogo.decir("Oco", "Un poco. Pero es por una buena causa. Bah, por dos buenas causas.")
-		2:
-			await Dialogo.decir("Oco", "¡Gracias! Sabía que tenías cara de buena vendedora.")
-	await Dialogo.decir("Rena", "Bueno. Pero yo vendo, vos me seguís, y no te hacés el distraído.")
-	await Dialogo.decir("Oco", "¿Qué?")
-	await Dialogo.decir("Oco", "Ah, sí: vos vendés, yo te sigo y no me hago el distraído. Perfecto.")
-	await Dialogo.decir("Oco", "Arranquemos por el Aula 12, o por la biblioteca. Las dos están llenas de gente.")
-	zona.flags["intro"] = true
+	await Guion.correr("rifas/intro", self)
 
 
 func _entrar_aula() -> void:
 	if zona.flags.get("aula_completa", false):
-		await Dialogo.decir("Oco", "Ahí ya le vendimos a todos. Hasta al profe.")
+		await Guion.correr("rifas/aula_ya_completa", self)
 		return
 	if not zona.flags.get("aula_tuto", false):
 		zona.flags["aula_tuto"] = true
-		await Dialogo.decir("Oco", "Es el aula del profe de Análisis. Está dando clase.")
-		await Dialogo.decir("Oco", "Regla de oro: mientras escribe en el pizarrón, te movés.")
-		await Dialogo.decir("Oco", "Si ves un \"!\", se está por dar vuelta. Y cuando mira… quedate quieta.")
-		await Dialogo.decir("Oco", "Quieta sos una estatua. Invisible. Bah, eso dicen.")
-		await Dialogo.decir("Oco", "Clickeá a un alumno para ir a venderle. Yo te espero acá, que el profe me tiene fichado.")
+		await Guion.correr("rifas/aula_explicacion", self)
 	zona.duna.seguir_a = null
 	zona.oco.seguir_a = null
 	zona.duna.ir_a(Vector2(76, 118))
@@ -158,36 +109,26 @@ func _entrar_aula() -> void:
 
 func _entrar_biblio() -> void:
 	if zona.flags.get("biblio_completa", false):
-		await Dialogo.decir("Oco", "Si volvés a entrar, la bibliotecaria nos prohíbe la entrada de por vida.")
+		await Guion.correr("rifas/biblio_ya_completa", self)
 		return
 	if not zona.flags.get("biblio_tuto", false):
 		zona.flags["biblio_tuto"] = true
-		await Dialogo.decir("Oco", "Yo no entro. En primer año estornudé ahí adentro y todavía me miran mal.")
-		await Dialogo.decir("Oco", "Adentro no se puede hablar. Vas a tener que vender con mímica.")
-		await Dialogo.decir("Oco", "Llevate a Duna. Es re silenciosa.")
-		Efectos.burbuja(zona.duna, "!", 1.0, zona.duna.tamano.y)
-		await Dialogo.decir("Oco", "…Casi siempre. Si se pone nerviosa, acariciala.")
+		await Guion.correr("rifas/biblio_explicacion", self)
 	zona.oco.seguir_a = null
 	zona.oco.ir_a(Vector2(270, 112))
 	zona.cambiar_sala("biblioteca", "pasillo")
 
 
 func _buffet() -> void:
-	await Dialogo.decir("Oco", BUFFET[_i_buffet % BUFFET.size()])
-	_i_buffet += 1
+	await Guion.correr("rifas/buffet", self)
 
 
 func _cartelera() -> void:
-	await Dialogo.decir("Oco", "A ver qué dice… " + CARTELERA[_i_cartelera % CARTELERA.size()])
-	_i_cartelera += 1
+	await Guion.correr("rifas/cartelera", self)
 
 
 func _bebedero() -> void:
-	var duna: Personaje = zona.duna
-	Efectos.burbuja(duna, "glu glu glu", 1.2, duna.tamano.y)
-	duna.saltar()
-	await Dialogo.decir("Oco", "Duna, ese bebedero es para humanos.")
-	Efectos.burbuja(duna, "?", 1.0, duna.tamano.y)
+	await Guion.correr("rifas/bebedero", self)
 
 
 func _ya_compro() -> void:
@@ -195,5 +136,4 @@ func _ya_compro() -> void:
 	for c in clickeables:
 		if c is Personaje and c.nombre == "El que ya compró":
 			quien = c
-	Efectos.burbuja(quien, YA_COMPRO[_i_ya_compro % YA_COMPRO.size()], 1.8, quien.tamano.y)
-	_i_ya_compro += 1
+	Efectos.burbuja(quien, Guion.siguiente("rifas/ya_compro"), 1.8, quien.tamano.y)

@@ -73,6 +73,7 @@ func bot() -> void:
 func _ready() -> void:
 	es_bot = "--bot" in OS.get_cmdline_user_args()
 	Dialogo.auto_avance = es_bot
+	Guion.reiniciar_contadores()
 
 	var capa := CanvasLayer.new()
 	capa.layer = 15
@@ -245,7 +246,7 @@ func olfatear() -> void:
 	Efectos.huellitas(sala_actual, origen, destino)
 	if duna_aca:
 		duna.saltar()
-		Efectos.burbuja(duna, "snif snif", 1.2, duna.tamano.y)
+		Efectos.burbuja(duna, Guion.texto("comun/textos", "duna_olfatea"), 1.2, duna.tamano.y)
 
 
 # --- Ayudas -------------------------------------------------------------------

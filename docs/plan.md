@@ -44,7 +44,7 @@ Cada ítem se prueba con las rifas, que ya existen, para no programar a ciegas.
 - [x] **A1 · Zona base.** Sacar de `rifas.gd` lo común a una clase `Zona`: salas y pasar de una a otra con
       fundido, click para caminar, Duna que sigue y se puede acariciar, Oco que sigue, resaltar lo clickeable,
       HUD, olfato. *Listo cuando:* las rifas funcionan igual que hoy pero `rifas.gd` sólo tiene lo propio.
-- [ ] **A2 · Diálogos en archivos de texto.** Un formato simple en `dialogos/` que puedas editar vos sin
+- [x] **A2 · Diálogos en archivos de texto.** Un formato simple en `dialogos/` que puedas editar vos sin
       tocar código: quién habla, con qué expresión, opciones, condiciones ("si ya habló con el profe"),
       y el "¿qué?" que se cuenta solo. *Listo cuando:* todos los textos de las rifas salen de archivos y
       vos podés cambiar una frase, guardar y verla en el juego.
@@ -66,7 +66,8 @@ Cada ítem se prueba con las rifas, que ya existen, para no programar a ciegas.
 - [ ] **A9 · Pantalla de título, pausa y opciones** (volumen y poco más) y **créditos** con el contador del
       "¿qué?".
 - [ ] **A10 · Build web y página privada.** Exportar, subir a la página con contraseña y probar el guardado
-      en el navegador. *Listo cuando:* abrís el link en otra compu, jugás, cerrás, volvés y sigue donde quedó.
+      en el navegador. Ojo: los `.txt` de `dialogos/` hay que incluirlos a mano en el export (filtro de
+      archivos que no son recursos: `dialogos/*.txt`). *Listo cuando:* abrís el link en otra compu, jugás, cerrás, volvés y sigue donde quedó.
 
 ### Fase B · Arte base (en paralelo con la fase A, lo dibuja Fable)
 

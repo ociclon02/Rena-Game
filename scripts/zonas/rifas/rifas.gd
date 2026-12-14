@@ -2,7 +2,8 @@ extends Zona
 ## Prototipo de la zona "Las rifas", en cajas grises. Ver docs/diseno.md, sección 4.1.
 ##
 ## Lo común a todas las zonas (Rena, Duna, Oco, salas, clicks, olfato) está en `Zona`.
-## Acá sólo va lo propio de las rifas: el contador, las frases de Oco y el final.
+## Acá sólo va lo propio de las rifas: el contador, la charla con Oco y el final.
+## Todos los textos están en `dialogos/rifas.txt`.
 ## Cada sala (pasillo, aula, biblioteca) es su propio script en esta carpeta.
 
 const SalaPasillo := preload("res://scripts/zonas/rifas/pasillo.gd")
@@ -11,17 +12,9 @@ const SalaBiblioteca := preload("res://scripts/zonas/rifas/biblioteca.gd")
 
 const META := 20
 
-const FRASES_OCO := [
-	"¿Vamos? Las rifas no se venden solas.",
-	"No, no estoy nervioso. ¿Por qué? ¿Se nota?",
-	"Si vendemos todas hoy, te debo una. Bah, dos.",
-	"Duna vende más que yo. Es la cara.",
-]
-
 var rifas := 0
 var stats := {"atrapada": 0, "shh": 0, "que": 0}
 
-var _i_oco := 0
 
 
 func _init() -> void:
@@ -60,17 +53,14 @@ func vender(a_quien: Node2D, cuantas := 1) -> void:
 
 func hablar_con_oco() -> void:
 	oco.saltar()
-	Efectos.burbuja(oco, FRASES_OCO[_i_oco % FRASES_OCO.size()], 2.2, oco.tamano.y)
-	_i_oco += 1
+	Efectos.burbuja(oco, Guion.siguiente("rifas/oco_charla"), 2.2, oco.tamano.y)
 
 
 func comprobar_fin() -> void:
 	if flags.get("aula_completa", false) and flags.get("biblio_completa", false) and not flags.get("fin", false):
 		flags["fin"] = true
 		bloqueado = true
-		await Dialogo.decir("Oco", "¡%d rifas! ¡Vamos por la mitad!" % rifas)
-		await Dialogo.decir("Oco", "El buffet, el grupo de estudio y el que \"ya compró\" van a tener que esperar a la próxima versión del prototipo.")
-		await Dialogo.decir("Oco", "Gracias por la ayuda, eh. En serio.")
+		await Guion.correr("rifas/fin_del_prototipo", self, {"rifas": rifas})
 		_mostrar_fin()
 
 
