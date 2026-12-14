@@ -11,6 +11,7 @@ const COLORES_FOTO := [
 ]
 
 var puerta_rifas: Bloque
+var puerta_facu: Bloque
 var foto_animando := false
 var _marcos := {}          ## id de zona -> posición del marco (abajo al centro)
 
@@ -28,18 +29,23 @@ func construir() -> void:
 			_poner_foto(ids[i], i)
 	var cama := bloque(Vector2(80, 196), Vector2(78, 40), Color(0.95, 0.8, 0.55), "", "Cama", _cama)
 	cama.punto_llegada_relativo = Vector2(48, -6)
-	puerta_rifas = bloque(Vector2(420, 112), Vector2(40, 64), Color(0.55, 0.4, 0.3), "RIFAS", "Las rifas", _ir_a_rifas)
+	puerta_facu = bloque(Vector2(394, 112), Vector2(40, 64), Color(0.62, 0.45, 0.35), "CUMPLE", "El cumple de Facu", _ir_a.bind("facu"))
+	puerta_facu.punto_llegada_relativo = Vector2(0, 12)
+	puerta_rifas = bloque(Vector2(442, 112), Vector2(40, 64), Color(0.55, 0.4, 0.3), "RIFAS", "Las rifas", _ir_a.bind("rifas"))
 	puerta_rifas.punto_llegada_relativo = Vector2(0, 12)
 	marcas = {
 		"centro": Vector2(240, 190),
-		"puerta_rifas": Vector2(420, 124),
+		"puerta_rifas": Vector2(442, 124),
+		"puerta_facu": Vector2(394, 124),
 		"pared": Vector2(240, 124),
 	}
 
 
 func punto_entrada(desde: String) -> Vector2:
 	if desde == "rifas":
-		return Vector2(420, 128)
+		return Vector2(442, 128)
+	if desde == "facu":
+		return Vector2(394, 128)
 	return Vector2(240, 200)
 
 
@@ -61,6 +67,8 @@ func texto_objetivo() -> String:
 
 
 func objetivo_olfato() -> Variant:
+	if not Estado.zona_completada("facu"):
+		return puerta_facu.punto_llegada()
 	return puerta_rifas.punto_llegada()
 
 
@@ -108,10 +116,10 @@ func _cama() -> void:
 	await Guion.correr("cuarto/cama", self)
 
 
-func _ir_a_rifas() -> void:
+func _ir_a(id: String) -> void:
 	zona.bloqueado = true
 	await zona.fundir(1.0, 0.4)
-	Juego.ir_a("rifas")
+	Juego.ir_a(id)
 
 
 func _draw() -> void:

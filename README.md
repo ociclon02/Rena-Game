@@ -26,7 +26,8 @@ godot --editor --path .
 ## Jugar el prototipo
 
 El juego arranca en la **pantalla de título** (Jugar/Seguir y Opciones). "Jugar" lleva al **cuarto de Rena**
-(provisorio, en cajas grises); desde la puerta se entra a las **rifas**, y al terminarlas aparece el pedazo
+(provisorio, en cajas grises); desde las puertas se entra al **cumple de Facu** (prototipo: se maneja a
+Duna) o a las **rifas**, y al terminarlas aparece el pedazo
 de carta y se vuelve al cuarto con la foto nueva en la pared. Adentro del juego, el botón **II** de arriba a
 la derecha (o Esc) pausa. Los créditos (con el contador del "¿qué?") se ven desde el modo de prueba (F1).
 
@@ -36,7 +37,9 @@ godot --path .
 
 Para entrar directo a una zona: `godot --path . res://escenas/zonas/rifas.tscn`.
 
-Todo se juega con el mouse. `Espacio` también avanza los diálogos, y los números eligen opciones.
+Se juega con el mouse o con el teclado: flechitas/WASD para moverse, Espacio (o E) para usar lo que está
+cerca, Q (o Shift o click derecho) para que Duna ladre. Espacio también avanza los diálogos y los números
+eligen opciones. Para entrar directo al cumple: `godot --path . res://escenas/zonas/facu.tscn`.
 
 ### El bot de prueba
 

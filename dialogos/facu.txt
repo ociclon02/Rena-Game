@@ -1,0 +1,114 @@
+# El cumple de Facu (PROTOTIPO). Ficha de la zona: docs/zonas/cumple_facu.md
+# TODO esto es BORRADOR: los diálogos con la voz de Oco los escribís vos.
+# Personajes de esta zona: Oco (el de esa época), Rena (la de esa época), Joaco (del GM, siempre
+# está charlando con Rena), Facu, y gente del GM.
+
+=== llegada
+[esperar 0.4]
+Facu: ¡Bienvenidos, pasen! Hay picada en la mesa y Coca en la heladera.
+[burbuja Duna ?]
+Facu: …¿Y este perro de quién es?
+Facu: Bueno, no importa. Pasá vos también. Es un cumple, todos invitados.
+[burbuja Oco psst]
+Oco: Psst. Ey. Acá, atrás de la planta.
+Oco: ¿Ves a la chica de los anteojos amarillos? Es Rena, del grupo. No sé cómo hablarle.
+Oco: Cada vez que me acerco, Joaco está ahí hablando con ella. Y yo… me escondo.
+Oco: Necesito que pase algo. Lo que sea. Que nos crucemos.
+Rena: (A Duna, bajito.) Dale, Duna. Hacé tu magia.
+Narrador: Movés a Duna con las flechitas (o haciendo click). Espacio agarra y suelta cosas (¡y a Oco de la manga!); Q ladra. Si chocás a alguien, lo empujás.
+[marcar llegada]
+
+# Cuando Oco y Rena quedan cara a cara. Uno por cada cruce (hacen falta 3).
+=== cruce_1
+Oco: Ehh… hola. Yo soy Oco. Bah, Octavio. Del grupo.
+Rena: Ya sé. Yo soy Rena.
+Oco: ¿Qué?
+Oco: Rena. Sí. Rena. Lindo nombre. Re… Rena.
+Rena: ¿Estás bien?
+Oco: Perfecto. Nunca estuve mejor. Ahora me voy a ir a mirar la pared un rato.
+
+=== cruce_2
+Oco: (A vos, bajito.) ¿Qué música le gusta? Rápido, que me está mirando.
+? [BORRADOR: la música que le gusta a Rena de verdad]
+    Oco: Che… ¿a vos te gusta eso?
+    Rena: ¡¿Sí?! ¿Cómo sabías?
+    Oco: Intuición. Soy muy intuitivo. Mucho.
+? Canto gregoriano
+    Oco: ¿Te gusta el canto gregoriano?
+    Rena: …¿Qué?
+    Oco: ¡Ja! Ahora vos dijiste "¿qué?". Estamos a mano.
+? La música de los cumples de quince
+    Oco: ¿Vos sos más de "Hey, hey, hey" o de "La bomba"?
+    Rena: ¿Eso es una pregunta en serio?
+    Oco: No sé. Estoy nervioso. ¿Se nota?
+
+=== cruce_3
+Oco: (A vos, bajito.) ¿Y qué estudia? Ayudame.
+? [BORRADOR: lo que estudia Rena de verdad]
+    Oco: ¿Vos estudiás eso, no?
+    Rena: ¡Sí! ¿Cómo sabés?
+    Oco: Me lo dijo un perro.
+? Astronauta
+    Oco: ¿Vos estudiás para astronauta?
+    Rena: No. ¿Vos?
+    Oco: Tampoco. Qué casualidad, ¿no? Tenemos un montón en común.
+? Nada, que le pregunte él
+    Oco: ¿Qué estudiás?
+    Rena: [BORRADOR: lo que estudia]. ¿Y vos?
+    Oco: [BORRADOR: lo que estudiabas vos]. Bah, intento.
+Rena: Sos raro, Oco.
+Oco: Gracias.
+Rena: No era un elogio.
+Oco: Igual gracias.
+
+=== fin_del_prototipo
+Facu: ¡Foto grupal! ¡Todos al sillón!
+Narrador: (Acá va la foto del GM, con Duna acomodando a todos: es la próxima parte del prototipo.)
+Oco: Gracias. En serio. Creo que hoy fue el primer día de algo.
+[desaparecer Oco]
+[oscurecer 1]
+
+# Lo que dicen si Duna les hace click (en un globito), uno por vez.
+=== charla_oco (lista)
+¿Qué querés, perro? No ves que me estoy escondiendo.
+Shhh. Soy una planta.
+Si me ve acá atrás, me muero.
+=== charla_rena (lista)
+¡Qué linda! ¿De quién sos?
+Hola, perrita.
+¿Y vos quién sos?
+=== charla_joaco (lista)
+…y entonces le dije al cura…
+Andá, perro, que estoy contando algo.
+=== charla_facu (lista)
+¿Quién quiere más Coca?
+¡Este perro come más que yo!
+No toquen la torta hasta que cantemos.
+=== charla_gm (lista)
+¡Hola, perrito!
+¿Alguien sabe de quién es este perro?
+¿Vamos a cantar o no?
+=== oco_empujado (lista)
+¡Ey! ¿Qué hacés?
+¡No, no, no, para allá no!
+¡Pará, que me ve!
+¿Por qué me empujás? ¿Sos de Joaco?
+=== oco_susto (lista)
+¡Ay! ¡Qué susto!
+¡¿Qué pasó?!
+¡Shhh!
+
+# clave: texto. Cambiá sólo el texto, no la clave.
+=== textos
+objetivo: Hacé que Oco y Rena se crucen
+contador: CRUCES
+rena_anteojos: ¡Ey! ¡Mis anteojos!
+rena_encontro: ¡Acá están!
+rena_cancion: ¡Me encanta esta canción!
+joaco_sanguche: ¡Mi sánguche!
+joaco_recupera: ¡Ja! Mío.
+joaco_come: Bueno, me lo como acá.
+facu_apaga: ¿Quién prendió la tele?
+oco_joaco_estorba: No puedo, está Joaco…
+oco_manga: ¡Ey! ¡Soltame la manga!
+oco_coraje: ¡Ahora o nunca!

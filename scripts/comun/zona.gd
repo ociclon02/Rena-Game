@@ -20,6 +20,8 @@ const COLOR_DUNA := Color(0.62, 0.42, 0.24)
 const INTENTOS_PARA_AYUDA := 2
 ## Después de cuántos segundos sin hacer nada aparece la flechita que señala adónde ir.
 const SEGUNDOS_PARA_FLECHITA := 20.0
+## Qué tan cerca tiene que estar algo para usarlo con Espacio.
+const ALCANCE_TECLADO := 30.0
 
 ## El id de la zona: el mismo de `Calendario`, de `Juego` y de los archivos de `dialogos/`.
 ## Ponerlo en `_init()` de la zona.
@@ -34,6 +36,9 @@ var con_oco := false
 
 var rena: Personaje
 var duna: Personaje
+var jugador: Personaje                     ## a quién maneja la jugadora: Rena, o Duna si `controla_a_duna`
+## Si es true, la jugadora maneja a Duna (Rena se queda quieta). Ponerlo en `_init()` de la zona.
+var controla_a_duna := false
 var oco: Personaje                         ## null si la zona no tiene Oco acompañante
 var hud: Hud
 var salas := {}
@@ -137,6 +142,12 @@ func _ready() -> void:
 	duna.clickeable = true
 	duna.sin_caminar = true
 	duna.al_click = acariciar_duna
+	jugador = rena
+	if controla_a_duna:
+		jugador = duna
+		duna.seguir_a = null
+		duna.clickeable = false
+		duna.velocidad = 150.0
 	if con_oco:
 		oco = nuevo_personaje(Vector2(12, 23), COLOR_OCO, "Oco", 140.0)
 		oco.distancia_seguir = 18.0
@@ -230,11 +241,59 @@ func _activar(sala: Sala, si: bool) -> void:
 # --- Clicks -------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
-		return
 	if bloqueado or Dialogo.activo or sala_actual == null:
 		return
-	click_en(sala_actual.get_local_mouse_position())
+	if event.is_action_pressed("accion"):
+		get_viewport().set_input_as_handled()
+		accion_con_teclado()
+		return
+	if event.is_action_pressed("ladrar"):
+		get_viewport().set_input_as_handled()
+		ladrar()
+		return
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			click_en(sala_actual.get_local_mouse_position())
+		elif event.button_index == MOUSE_BUTTON_RIGHT and controla_a_duna:
+			ladrar()
+
+
+## Espacio (o E): usa lo que esté más cerca de la jugadora. Si no hay nada cerca, la sala decide
+## (por ejemplo, Duna suelta lo que tiene en la boca).
+func accion_con_teclado() -> void:
+	_quieta = 0.0
+	_sacar_flechita()
+	_orden += 1
+	var c = _cercano_al_jugador()
+	if c != null:
+		Sonido.efecto("click")
+		c.rebotar()
+		c.al_click.call()
+	elif sala_actual.has_method("accion_sin_objetivo"):
+		sala_actual.accion_sin_objetivo()
+
+
+## Lo clickeable más cerca de la jugadora, si está al alcance (para jugar con teclado).
+func _cercano_al_jugador():
+	var mejor = null
+	var mejor_d := ALCANCE_TECLADO
+	for c in sala_actual.clickeables:
+		if not is_instance_valid(c) or c == jugador or not c.visible or not c.clickeable or c.get_parent() != sala_actual.mundo:
+			continue
+		var d := minf(jugador.position.distance_to(c.position), jugador.position.distance_to(c.punto_llegada()))
+		if d < mejor_d:
+			mejor_d = d
+			mejor = c
+	return mejor
+
+
+## Duna ladra (Q, Shift o click derecho cuando se la maneja). La sala reacciona en `duna_ladro()`.
+func ladrar() -> void:
+	Sonido.efecto("guau")
+	Efectos.burbuja(duna, Guion.texto("comun/textos", "duna_ladra"), 0.9, duna.tamano.y)
+	duna.saltar()
+	if sala_actual.has_method("duna_ladro"):
+		sala_actual.duna_ladro()
 
 
 ## Un click en el punto `p` de la sala actual: camina hasta ahí, o hasta lo clickeable y lo usa.
@@ -244,14 +303,16 @@ func click_en(p: Vector2) -> void:
 	_sacar_flechita()
 	_orden += 1
 	var mi_orden := _orden
-	if rena.contiene(p):
-		rena.frenar()
+	if jugador.contiene(p):
+		jugador.frenar()
+		if sala_actual.has_method("click_en_jugador"):
+			sala_actual.click_en_jugador()
 		return
 	var c = sala_actual.clickeable_en(p)
 	if c == null:
 		Sonido.efecto("paso")
 		Efectos.marcador_click(sala_actual, p)
-		rena.ir_a(p)
+		jugador.ir_a(p)
 		return
 	Sonido.efecto("click")
 	if c.sin_caminar:
@@ -259,14 +320,14 @@ func click_en(p: Vector2) -> void:
 		c.al_click.call()
 		return
 	var destino: Vector2 = c.punto_llegada()
-	rena.ir_a(destino)
-	await rena.llego
+	jugador.ir_a(destino)
+	await jugador.llego
 	# Si mientras caminaba pasó otra cosa (otro click, un diálogo), no hace nada.
-	if mi_orden != _orden or bloqueado or Dialogo.activo or rena.position.distance_to(rena.objetivo) > 2.0:
+	if mi_orden != _orden or bloqueado or Dialogo.activo or jugador.position.distance_to(jugador.objetivo) > 2.0:
 		return
-	if absf(c.position.x - rena.position.x) > 2.0:
-		rena.mirando = signf(c.position.x - rena.position.x)
-		rena.queue_redraw()
+	if absf(c.position.x - jugador.position.x) > 2.0:
+		jugador.mirando = signf(c.position.x - jugador.position.x)
+		jugador.queue_redraw()
 	c.rebotar()
 	c.al_click.call()
 
@@ -277,7 +338,15 @@ func _process(delta: float) -> void:
 	_contar_quieta(delta)
 	var c = null
 	if not bloqueado and not Dialogo.activo:
+		var dir := Input.get_vector("mover_izquierda", "mover_derecha", "mover_arriba", "mover_abajo")
+		if dir != Vector2.ZERO:
+			_orden += 1            # cancela el click que estuviera en camino
+			_quieta = 0.0
+			_sacar_flechita()
+			jugador.mover_con_teclas(dir, delta)
 		c = sala_actual.clickeable_en(sala_actual.get_local_mouse_position())
+		if c == null:
+			c = _cercano_al_jugador()   # con teclado: se resalta lo que se puede usar con Espacio
 	if c != _resaltado:
 		if _resaltado != null and is_instance_valid(_resaltado):
 			_resaltado.resaltado = false
@@ -349,7 +418,7 @@ func pedir_ayuda(desafio := "") -> void:
 # --- La flechita (si se queda quieta mucho rato) ---------------------------------
 
 func _contar_quieta(delta: float) -> void:
-	if bloqueado or Dialogo.activo or rena.moviendose:
+	if bloqueado or Dialogo.activo or jugador.moviendose:
 		_quieta = 0.0
 		return
 	_quieta += delta
@@ -457,14 +526,14 @@ func _vigia_del_bot() -> void:
 ## Espera a que no haya diálogo ni transición.
 func bot_esperar_libre() -> void:
 	await get_tree().process_frame
-	while Dialogo.activo or bloqueado:
+	while is_inside_tree() and (Dialogo.activo or bloqueado):
 		await get_tree().process_frame
 
 
 ## Espera a que Rena deje de caminar.
 func bot_esperar_quieta() -> void:
 	await get_tree().process_frame
-	while rena.moviendose or Dialogo.activo:
+	while jugador.moviendose or Dialogo.activo:
 		await get_tree().process_frame
 
 

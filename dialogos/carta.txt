@@ -7,3 +7,6 @@
 === rifas (lista)
 [BORRADOR: acá va lo que pensabas el día de las rifas y nunca le dijiste. Lo escribís vos.]
 Por ejemplo: por qué tanto apuro con las veinte rifas, qué te pasaba cuando ella aparecía.
+
+=== facu (lista)
+[BORRADOR: acá va lo que pensabas el día del cumple de Facu, la primera vez que hablaron de verdad. Lo escribís vos.]

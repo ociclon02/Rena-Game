@@ -90,7 +90,9 @@ Es lo que Rena abre el primer día, y es la prueba de que la receta funciona de 
 - [ ] **C3 · Cumple de Facu, la primera zona.** Ficha: [zonas/cumple_facu.md](zonas/cumple_facu.md). Duna hace
       lío en el living para que Oco y Rena se crucen; en cada cruce, "Operación Conquista"; cierra con la foto
       del GM. Introduce la mecánica que se repite en todo el juego: **manejar a Duna para hacer lío con un
-      propósito**.
+      propósito**. Hecho: prototipo del juguete en cajas grises (Duna empuja, ladra, agarra los anteojos,
+      el sánguche, el control y a Oco de la manga; 3 cruces con diálogos borrador; cierre). Falta:
+      que Oco lo juegue y diga si es divertido, las tarjetas de "Operación Conquista", la foto del GM.
 - [ ] **C4 · Subirlo y jugarlo de punta a punta en la web.** A partir de acá, la página siempre tiene la
       última versión que funciona.
 

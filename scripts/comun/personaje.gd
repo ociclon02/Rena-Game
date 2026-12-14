@@ -19,6 +19,7 @@ var de_espaldas := false:
 
 var _t := 0.0
 var _rebote := 0.0
+var _con_teclas := 0.0               ## > 0 mientras se lo mueve con el teclado
 
 
 func ir_a(destino: Vector2) -> void:
@@ -42,6 +43,18 @@ func frenar() -> void:
 		llego.emit()
 
 
+## Un paso con el teclado en la dirección `dir` (largo 0 a 1). Cancela cualquier `ir_a`.
+func mover_con_teclas(dir: Vector2, delta: float) -> void:
+	position += dir * velocidad * delta
+	position = Vector2(
+		clampf(position.x, limites.position.x, limites.end.x),
+		clampf(position.y, limites.position.y, limites.end.y))
+	objetivo = position
+	moviendose = true
+	_con_teclas = 0.08
+	_mirar_hacia(position + dir * 10.0)
+
+
 ## Los personajes no rebotan al click: reaccionan en su escena (saltan, hablan…).
 func rebotar() -> void:
 	pass
@@ -60,6 +73,14 @@ func saltar() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _con_teclas > 0.0:
+		_con_teclas -= delta
+		_rebote = absf(sin(_t * 16.0)) * 2.0
+		if _con_teclas <= 0.0:
+			moviendose = false
+			_rebote = 0.0
+		queue_redraw()
+		return
 	if seguir_a != null and is_instance_valid(seguir_a) and seguir_a.get_parent() == get_parent():
 		var distancia := position.distance_to(seguir_a.position)
 		if distancia > distancia_seguir + 4.0:

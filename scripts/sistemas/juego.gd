@@ -8,11 +8,36 @@ const ESCENAS := {
 	"titulo": "res://escenas/titulo.tscn",
 	"creditos": "res://escenas/creditos.tscn",
 	"cuarto": "res://escenas/cuarto.tscn",
+	"facu": "res://escenas/zonas/facu.tscn",
 	"rifas": "res://escenas/zonas/rifas.tscn",
+}
+
+## Las teclas del juego (además del mouse). WASD por posición física: andan en cualquier teclado.
+const TECLAS := {
+	"mover_izquierda": [KEY_LEFT, KEY_A],
+	"mover_derecha": [KEY_RIGHT, KEY_D],
+	"mover_arriba": [KEY_UP, KEY_W],
+	"mover_abajo": [KEY_DOWN, KEY_S],
+	"accion": [KEY_SPACE, KEY_E],
+	"ladrar": [KEY_Q, KEY_SHIFT],
 }
 
 ## La zona que se acaba de terminar (el cuarto la usa para hacer aparecer su foto). Se vacía al usarla.
 var recien_completada := ""
+
+
+func _ready() -> void:
+	for accion in TECLAS:
+		if InputMap.has_action(accion):
+			continue
+		InputMap.add_action(accion)
+		for tecla in TECLAS[accion]:
+			var ev := InputEventKey.new()
+			if tecla in [KEY_A, KEY_D, KEY_W, KEY_S, KEY_E, KEY_Q]:
+				ev.physical_keycode = tecla
+			else:
+				ev.keycode = tecla
+			InputMap.action_add_event(accion, ev)
 
 
 func ir_a(id: String) -> void:

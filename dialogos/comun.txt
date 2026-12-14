@@ -20,3 +20,4 @@ pausa_seguir: Seguir jugando
 pausa_al_cuarto: Volver al cuarto
 pausa_al_titulo: Ir al título
 pausa_aviso: Lo que hiciste en este recuerdo queda guardado.
+duna_ladra: ¡GUAU!

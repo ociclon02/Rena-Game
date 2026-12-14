@@ -233,7 +233,9 @@ encuentra en su cuarto de esa época, triste y confundida, y entra en su sueño.
 - Guardado automático en cada zona.
 
 ### Controles
-**Todo con el mouse:** click para caminar, click para interactuar y arrastrar para los minijuegos.
+**Mouse o teclado, como le salga más natural (decidido el 14/12, se puede revisar jugando):**
+- Mouse: click para caminar, click para interactuar, arrastrar en los minijuegos; click derecho, Duna ladra.
+- Teclado: flechitas o WASD para moverse, Espacio (o E) para usar lo que está cerca, Q (o Shift) para ladrar.
 
 ---
 
