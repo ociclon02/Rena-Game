@@ -26,6 +26,7 @@ const POR_DEFECTO := {
 	"figuritas": [],           # ids de figuritas encontradas
 	"postales_leidas": [],     # días de postal ya leídos
 	"contador_que": 0,         # cuántas veces Oco dijo "¿qué?"
+	"ayudas_de_oco": 0,        # cuántas veces tocó "Que lo haga Oco" (para los créditos)
 }
 
 var datos := {}

@@ -113,12 +113,12 @@ func _correr_bloque(nodos: Array, contexto: Object, datos: Dictionary, clave: St
 	for nodo in nodos:
 		match nodo.tipo:
 			"linea":
-				await Dialogo.decir(nodo.quien, _rellenar(nodo.texto, datos), nodo.expresion)
+				await Dialogo.decir(_rellenar(nodo.quien, datos), _rellenar(nodo.texto, datos), nodo.expresion)
 			"opciones":
 				var textos := []
 				for op in nodo.opciones:
 					textos.append(_rellenar(op.texto, datos))
-				var i: int = await Dialogo.elegir(textos, nodo.quien, _rellenar(nodo.pregunta, datos), nodo.expresion)
+				var i: int = await Dialogo.elegir(textos, _rellenar(nodo.quien, datos), _rellenar(nodo.pregunta, datos), nodo.expresion)
 				await _correr_bloque(nodo.opciones[i].cuerpo, contexto, datos, clave)
 			"si":
 				for rama in nodo.ramas:

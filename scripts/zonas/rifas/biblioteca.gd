@@ -17,6 +17,7 @@ var vendidos := {}
 var ruido := 0.0
 var biblio_compro := false
 var terminado := false
+var gesto_correcto := ""            ## el del paso actual de la mímica (lo usa el bot de prueba)
 
 var _en_mimica := false
 var _en_shh := false
@@ -46,6 +47,7 @@ func construir() -> void:
 	dormido.punto_llegada_relativo = Vector2(0, 22)
 	var salir := bloque(Vector2(240, 270), Vector2(70, 10), Color(0.5, 0.38, 0.3), "SALIR", "Volver al pasillo", _salir)
 	salir.punto_llegada_relativo = Vector2(0, -16)
+	marcas = {"puerta": Vector2(240, 250)}
 
 
 func punto_entrada(_desde: String) -> Vector2:
@@ -176,12 +178,24 @@ func _mimica(indice: int) -> void:
 	if not _explico:
 		_explico = true
 		await Guion.correr("rifas/mimica_explicacion", self, {"nombre": e.nombre})
+	var desafio := "mimica_" + e.nombre
+	var lo_hizo_oco := false
 	for paso in _pasos_mimica():
 		var opciones: Array = [paso["correcto"]] + paso["otros"].keys()
 		opciones.shuffle()
+		gesto_correcto = paso["correcto"]
 		while true:
-			var i := await Dialogo.elegir(opciones, "", Guion.texto("rifas/textos", "mimica_pregunta", {"nombre": e.nombre}))
-			var gesto: String = opciones[i]
+			# A los 2 gestos equivocados con el mismo estudiante, aparece "Que lo haga Oco".
+			var mostrar := opciones.duplicate()
+			var ayuda: String = zona.opcion_de_ayuda()
+			if zona.puede_ayudar(desafio):
+				mostrar.append(ayuda)
+			var i := await Dialogo.elegir(mostrar, "", Guion.texto("rifas/textos", "mimica_pregunta", {"nombre": e.nombre}))
+			var gesto: String = mostrar[i]
+			if gesto == ayuda and zona.puede_ayudar(desafio):
+				await zona.pedir_ayuda(desafio)
+				lo_hizo_oco = true
+				break
 			zona.rena.saltar()
 			if gesto == paso["correcto"]:
 				var bien: Array = paso["reaccion"]
@@ -192,9 +206,13 @@ func _mimica(indice: int) -> void:
 			e.saltar()
 			var reacciones: Array = paso["otros"][gesto]
 			await Dialogo.decir(e.nombre, reacciones[indice % reacciones.size()])
-			opciones.remove_at(i)
+			opciones.erase(gesto)
+			zona.registrar_fallo(desafio, false)
 			if _sumar_ruido(RUIDO_GESTO):
 				await _shh()
+		if lo_hizo_oco:
+			break
+	zona.desafio_superado(desafio)
 	vendidos[e] = true
 	zona.vender(e)
 	_mostrar_rifa(e)
@@ -202,6 +220,16 @@ func _mimica(indice: int) -> void:
 	_en_mimica = false
 	if vendidos.size() == estudiantes.size():
 		await _final()
+
+
+## "Que lo haga Oco": Oco entra (aunque juró no entrar nunca) y hace una mímica desastrosa.
+## El desafío es "mimica_<nombre del estudiante>".
+func ayuda_de_oco(desafio: String) -> void:
+	await Guion.correr("rifas/oco_ayuda_mimica", self, {"nombre": desafio.trim_prefix("mimica_")})
+	# Oco vuelve a esperar al pasillo.
+	zona.mover_a_sala(zona.oco, zona.salas["pasillo"])
+	zona.oco.position = Vector2(270, 112)
+	zona.oco.visible = true
 
 
 ## Arma los pasos de la mímica desde las listas `mimica_paso_N` del archivo de diálogos.

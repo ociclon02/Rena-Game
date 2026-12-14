@@ -35,8 +35,10 @@ const MARGEN_RETRATO := 16.0          ## distancia al borde de la pantalla
 const A_LA_IZQUIERDA := ["Rena"]      ## los demás hablan desde la derecha
 
 var activo := false
-## Para pruebas automáticas: avanza solo y elige siempre la primera opción.
+## Para pruebas automáticas: avanza solo y elige la primera opción…
 var auto_avance := false
+## …o la que diga esta función (recibe las opciones, devuelve el índice). Sólo para el bot.
+var eleccion_automatica := Callable()
 
 var _mostrando := false
 var _escribiendo := false
@@ -87,6 +89,8 @@ func elegir(opciones: Array, quien := "", texto := "", expresion := "") -> int:
 	var elegido := 0
 	if auto_avance:
 		await get_tree().create_timer(0.5).timeout
+		if eleccion_automatica.is_valid():
+			elegido = eleccion_automatica.call(opciones)
 	else:
 		elegido = await _elegido
 	_con_opciones = false

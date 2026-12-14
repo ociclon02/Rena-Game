@@ -153,6 +153,12 @@ Son textos que el código busca por la **clave** (lo de antes de los dos puntos)
 la pantalla, globitos, etc. **Cambiá sólo el texto**, no la clave.
 `dialogos/comun.txt` tiene los que se usan en todas las zonas.
 
+## "Que lo haga Oco"
+
+Si Rena falla 2 veces en un desafío, aparece el botón (o la opción) **"Que lo haga Oco"**: Oco lo resuelve
+mal, pero lo resuelve. Cada desafío tiene su escena en el archivo de la zona, al final, en la parte
+`"QUE LO HAGA OCO"` (por ejemplo `=== oco_ayuda_aula`). El texto del botón está en `comun.txt`.
+
 ## La carta
 
 `dialogos/carta.txt` tiene la carta, un pedazo por zona: la sección se llama como la zona

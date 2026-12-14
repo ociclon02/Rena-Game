@@ -46,8 +46,13 @@ func punto_entrada(desde: String) -> Vector2:
 
 
 func al_entrar(desde: String) -> void:
+	var oco_estaba_afuera: bool = zona.oco.get_parent() != mundo
 	zona.mover_a_sala(zona.duna, self)
 	zona.mover_a_sala(zona.oco, self)
+	zona.oco.visible = true
+	if oco_estaba_afuera and desde == "aula":
+		# Oco había entrado al aula a distraer al profe: sale con Rena.
+		zona.oco.position = zona.rena.position + Vector2(22, 4)
 	if desde == "inicio" or desde == "continuar":
 		zona.duna.position = Vector2(216, 200)
 		zona.oco.position = Vector2(268, 196)

@@ -59,7 +59,7 @@ Cada ítem se prueba con las rifas, que ya existen, para no programar a ciegas.
 - [x] **A6 · Guardado y calendario completos.** Guardado automático por zona (y a mitad de zona en las
       grandes), qué está abierto según la fecha, y un **modo de prueba** para simular cualquier día y saltar
       a cualquier zona. *Listo cuando:* cerrar el juego en cualquier momento no hace perder más que un ratito.
-- [ ] **A7 · Ayudas anti-frustración.** "Que lo haga Oco" después de 2 intentos, la flechita si se queda
+- [x] **A7 · Ayudas anti-frustración.** "Que lo haga Oco" después de 2 intentos, la flechita si se queda
       quieta, objetivo visible arriba, rastro de huellitas de Duna. Una sola vez, reusable en todo minijuego.
 - [ ] **A8 · Sonido y "juice".** Música con cambios suaves entre zonas, efectos al tocar cosas, y los
       efectos que ya existen (confeti, rebotes) ordenados para usarlos en cualquier lado.

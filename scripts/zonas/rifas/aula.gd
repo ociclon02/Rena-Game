@@ -15,6 +15,7 @@ var vendidos := {}
 var estado := ESCRIBIENDO
 var profe_compro := false
 var terminado := false
+var distraido := false              ## Oco lo distrae ("Que lo haga Oco"): ya no mira más
 
 var _t_estado := 3.0
 var _t := 0.0
@@ -48,6 +49,10 @@ func construir() -> void:
 		bloque(m + Vector2(0, 6), Vector2(36, 14), Color(0.62, 0.46, 0.3))
 	var salir := bloque(Vector2(240, 270), Vector2(70, 10), Color(0.5, 0.38, 0.3), "SALIR", "Volver al pasillo", _salir)
 	salir.punto_llegada_relativo = Vector2(0, -16)
+	marcas = {
+		"puerta": Vector2(240, 250),
+		"profe": Vector2(262, 100),
+	}
 
 
 func punto_entrada(_desde: String) -> Vector2:
@@ -55,7 +60,9 @@ func punto_entrada(_desde: String) -> Vector2:
 
 
 func al_entrar(_desde: String) -> void:
-	if not terminado:
+	if not terminado and not distraido:
+		zona.ofrecer_ayuda("aula")
+	if not terminado and not distraido:
 		_cambiar(ESCRIBIENDO)
 		_t_estado = 3.5   # un respiro al entrar
 
@@ -92,7 +99,7 @@ func ocupado() -> bool:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if terminado or _atrapando or Dialogo.activo or zona.bloqueado:
+	if terminado or _atrapando or distraido or Dialogo.activo or zona.bloqueado:
 		return
 	_t_estado -= delta
 	match estado:
@@ -165,6 +172,16 @@ func _atrapar() -> void:
 	_cambiar(ESCRIBIENDO)
 	_t_estado = 3.0
 	_atrapando = false
+	zona.registrar_fallo("aula")
+
+
+## "Que lo haga Oco": Oco entra y distrae al profe con una "duda" por el resto de la clase.
+func ayuda_de_oco(_desafio: String) -> void:
+	distraido = true
+	Efectos.liberar(_aviso)
+	estado = ESCRIBIENDO
+	queue_redraw()
+	await Guion.correr("rifas/oco_ayuda_aula", self)
 
 
 # --- Ventas -------------------------------------------------------------------
@@ -202,6 +219,7 @@ func _final() -> void:
 	estado = ESCRIBIENDO
 	profe.de_espaldas = true
 	queue_redraw()
+	zona.desafio_superado("aula")
 	zona.flags["aula_completa"] = true
 	zona.guardar_progreso()
 	zona.hud.set_objetivo(texto_objetivo())
@@ -242,7 +260,7 @@ func _draw() -> void:
 	for tiza in _tizas:
 		draw_line(tiza[0], tiza[1], Color(0.95, 0.95, 0.9, 0.85), 1.0)
 	# Lo que ve el profe cuando mira
-	if estado == MIRANDO and not terminado:
+	if estado == MIRANDO and not terminado and not distraido:
 		draw_colored_polygon(PackedVector2Array([
 			Vector2(CENTRO_PROFE - 8, 78), Vector2(CENTRO_PROFE + 8, 78),
 			Vector2(472, LINEA_SEGURA), Vector2(8, LINEA_SEGURA),

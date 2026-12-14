@@ -105,6 +105,9 @@ func bot() -> void:
 	await bot_foto("01_pasillo")
 
 	var args := OS.get_cmdline_user_args()
+	## Con --bot-ayuda: se deja agarrar 2 veces, se equivoca a propósito en la mímica y se queda
+	## quieta 20 segundos, para probar "Que lo haga Oco" y la flechita.
+	var con_ayuda := "--bot-ayuda" in args
 	print("[bot] arranca: rifas=%d marcas=%s" % [rifas, flags.keys()])
 	if not flags.get("aula_completa", false):
 		click_en(pasillo.puerta_aula.position + Vector2(0, -20))
@@ -112,13 +115,22 @@ func bot() -> void:
 		await bot_foto("02_aula")
 		for i in aula.alumnos.size():
 			var alumno: Personaje = aula.alumnos[i]
-			if i == 2:
+			if i == 2 or (con_ayuda and i == 3):
 				while aula.estado != SalaAula.MIRANDO:
 					await get_tree().process_frame
 				click_en(alumno.position + Vector2(0, -8))
 				await get_tree().create_timer(0.9).timeout
-				await bot_foto("03_atrapada")
+				await bot_foto("03_atrapada" if i == 2 else "03b_atrapada_otra_vez")
 				await bot_esperar_libre()
+				if con_ayuda and i == 3:
+					await bot_esperar(0.5)
+					await bot_foto("a1_boton_que_lo_haga_oco")
+					pedir_ayuda()
+					while not Dialogo.activo:
+						await get_tree().process_frame
+					await bot_esperar(1.2)
+					await bot_foto("a2_oco_distrae_al_profe")
+					await bot_esperar_libre()
 			while aula.estado != SalaAula.ESCRIBIENDO or aula.ocupado():
 				await get_tree().process_frame
 			click_en(alumno.position + Vector2(0, -8))
@@ -144,6 +156,23 @@ func bot() -> void:
 			get_tree().quit()
 			return
 
+	if con_ayuda:
+		await bot_esperar(SEGUNDOS_PARA_FLECHITA + 1.0)
+		await bot_foto("c1_flechita")
+		print("[bot] flechita: %s" % (_flechita != null))
+		# Mientras dure la mímica, elegir siempre mal, hasta que aparezca "Que lo haga Oco".
+		var ya_foto := [false]
+		Dialogo.eleccion_automatica = func(opciones: Array) -> int:
+			var ayuda := opcion_de_ayuda()
+			if ayuda in opciones:
+				if not ya_foto[0] and OS.get_environment("RENA_CAPTURAS") != "":
+					ya_foto[0] = true
+					get_viewport().get_texture().get_image().save_png(OS.get_environment("RENA_CAPTURAS").path_join("b1_opcion_que_lo_haga_oco.png"))
+				return opciones.find(ayuda)
+			for k in opciones.size():
+				if opciones[k] != biblio.gesto_correcto:
+					return k
+			return 0
 	olfatear()
 	await get_tree().create_timer(0.6).timeout
 	await bot_foto("07_olfato")
@@ -182,5 +211,5 @@ func bot() -> void:
 		await get_tree().process_frame
 	await bot_esperar(1.3)
 	await bot_foto("12_carta")
-	print("[bot] FIN rifas=%d stats=%s" % [rifas, stats])
+	print("[bot] FIN rifas=%d stats=%s ayudas_de_oco=%d" % [rifas, stats, Estado.datos.ayudas_de_oco])
 	# Sigue solo: la zona vuelve al cuarto, y el bot del cuarto saca la foto de la pared y cierra.

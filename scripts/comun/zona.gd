@@ -16,6 +16,11 @@ const COLOR_RENA := Color(0.93, 0.45, 0.62)
 const COLOR_OCO := Color(0.36, 0.56, 0.9)
 const COLOR_DUNA := Color(0.62, 0.42, 0.24)
 
+## Después de cuántos fallos en un mismo desafío aparece "Que lo haga Oco".
+const INTENTOS_PARA_AYUDA := 2
+## Después de cuántos segundos sin hacer nada aparece la flechita que señala adónde ir.
+const SEGUNDOS_PARA_FLECHITA := 20.0
+
 ## El id de la zona: el mismo de `Calendario`, de `Juego` y de los archivos de `dialogos/`.
 ## Ponerlo en `_init()` de la zona.
 var id_zona := ""
@@ -42,6 +47,10 @@ var flags := {}                            ## estado propio de la zona (qué ya 
 var es_bot := false
 
 var _bloqueado := false
+var _fallos := {}                          ## desafío -> cuántas veces falló
+var _desafio_con_ayuda := ""               ## el desafío que tiene el botón de ayuda prendido
+var _quieta := 0.0                         ## segundos sin que la jugadora haga nada
+var _flechita: Node2D
 var _orden := 0
 var _resaltado: Bloque = null
 var _fundido: ColorRect
@@ -115,6 +124,7 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.olfatear.connect(olfatear)
+	hud.pedir_ayuda.connect(pedir_ayuda)
 
 	rena = nuevo_personaje(Vector2(12, 22), COLOR_RENA, "Rena", 140.0)
 	duna = nuevo_personaje(Vector2(14, 9), COLOR_DUNA, "Duna", 150.0)
@@ -174,6 +184,10 @@ func cambiar_sala(id: String, desde: String) -> void:
 	rena.position = sala_actual.punto_entrada(desde)
 	rena.objetivo = rena.position
 	rena.moviendose = false
+	_sacar_flechita()
+	_quieta = 0.0
+	_desafio_con_ayuda = ""
+	hud.set_ayuda(false)
 	sala_actual.al_entrar(desde)
 	hud.set_objetivo(sala_actual.texto_objetivo())
 	await fundir(0.0)
@@ -221,6 +235,8 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Un click en el punto `p` de la sala actual: camina hasta ahí, o hasta lo clickeable y lo usa.
 ## Público para poder probarlo con el bot.
 func click_en(p: Vector2) -> void:
+	_quieta = 0.0
+	_sacar_flechita()
 	_orden += 1
 	var mi_orden := _orden
 	if rena.contiene(p):
@@ -246,9 +262,10 @@ func click_en(p: Vector2) -> void:
 	c.al_click.call()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if sala_actual == null:
 		return
+	_contar_quieta(delta)
 	var c = null
 	if not bloqueado and not Dialogo.activo:
 		c = sala_actual.clickeable_en(sala_actual.get_local_mouse_position())
@@ -260,6 +277,82 @@ func _process(_delta: float) -> void:
 			c.resaltado = true
 		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if c != null else Input.CURSOR_ARROW)
 		hud.set_hover(c.nombre if c != null else "")
+
+
+# --- "Que lo haga Oco" ----------------------------------------------------------
+#
+# Cada minijuego avisa cuando la jugadora falla (`registrar_fallo`) y cuando lo supera
+# (`desafio_superado`). A los INTENTOS_PARA_AYUDA fallos aparece el botón "Que lo haga Oco";
+# si lo toca, se llama a `ayuda_de_oco(desafio)` de la sala actual (o de la zona), que lo
+# resuelve "mal, pero lo resuelve". Los minijuegos de elegir opciones, en vez del botón,
+# agregan la opción con `opcion_de_ayuda()`.
+
+## Suma un fallo. Con `con_boton` en false no prende el botón (para los minijuegos de elegir
+## opciones, que agregan "Que lo haga Oco" como una opción más).
+func registrar_fallo(desafio: String, con_boton := true) -> void:
+	_fallos[desafio] = _fallos.get(desafio, 0) + 1
+	if con_boton:
+		ofrecer_ayuda(desafio)
+
+
+## Prende el botón "Que lo haga Oco" si ese desafío ya tiene los fallos necesarios
+## (por ejemplo, al volver a entrar a la sala del desafío).
+func ofrecer_ayuda(desafio: String) -> void:
+	if puede_ayudar(desafio) and _desafio_con_ayuda != desafio:
+		_desafio_con_ayuda = desafio
+		hud.set_ayuda(true, opcion_de_ayuda())
+
+
+func desafio_superado(desafio: String) -> void:
+	_fallos.erase(desafio)
+	if _desafio_con_ayuda == desafio:
+		_desafio_con_ayuda = ""
+		hud.set_ayuda(false)
+
+
+func puede_ayudar(desafio: String) -> bool:
+	return _fallos.get(desafio, 0) >= INTENTOS_PARA_AYUDA
+
+
+## El texto del botón / la opción de ayuda.
+func opcion_de_ayuda() -> String:
+	return Guion.texto("comun/textos", "que_lo_haga_oco")
+
+
+## La jugadora tocó "Que lo haga Oco" (el botón, o la opción en un minijuego de elegir).
+func pedir_ayuda(desafio := "") -> void:
+	if desafio == "":
+		desafio = _desafio_con_ayuda
+	if desafio == "" or bloqueado:
+		return
+	_desafio_con_ayuda = ""
+	hud.set_ayuda(false)
+	Estado.datos.ayudas_de_oco += 1
+	for objeto in [sala_actual, self]:
+		if objeto.has_method("ayuda_de_oco"):
+			await objeto.ayuda_de_oco(desafio)
+			break
+	_fallos.erase(desafio)
+
+
+# --- La flechita (si se queda quieta mucho rato) ---------------------------------
+
+func _contar_quieta(delta: float) -> void:
+	if bloqueado or Dialogo.activo or rena.moviendose:
+		_quieta = 0.0
+		return
+	_quieta += delta
+	if _quieta >= SEGUNDOS_PARA_FLECHITA and _flechita == null:
+		var destino = sala_actual.objetivo_olfato()
+		if destino != null:
+			_flechita = Efectos.flechita(sala_actual, destino)
+			Efectos.burbuja(duna, "?", 1.2, duna.tamano.y)
+
+
+func _sacar_flechita() -> void:
+	if _flechita != null and is_instance_valid(_flechita):
+		_flechita.queue_free()
+	_flechita = null
 
 
 # --- Guardado a mitad de zona ---------------------------------------------------

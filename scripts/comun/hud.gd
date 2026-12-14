@@ -4,6 +4,7 @@ extends CanvasLayer
 ## y el botón del olfato de Duna.
 
 signal olfatear
+signal pedir_ayuda
 
 var etiqueta_contador := "RIFAS"
 
@@ -13,6 +14,8 @@ var _panel_objetivo: PanelContainer
 var _objetivo: Label
 var _hover: Label
 var _boton_olfato: Button
+var _boton_ayuda: Button
+var _ayuda_disponible := false
 
 
 func _ready() -> void:
@@ -58,6 +61,18 @@ func _ready() -> void:
 	_boton_olfato.pressed.connect(func() -> void: olfatear.emit())
 	raiz.add_child(_boton_olfato)
 
+	_boton_ayuda = Ui.boton("", 9)
+	_boton_ayuda.anchor_top = 1.0
+	_boton_ayuda.anchor_bottom = 1.0
+	_boton_ayuda.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_boton_ayuda.offset_left = 6
+	_boton_ayuda.offset_bottom = -6
+	_boton_ayuda.offset_top = -6
+	_boton_ayuda.add_theme_stylebox_override("normal", Ui.estilo_panel(Color(1, 0.92, 0.6), Color(0.75, 0.5, 0.15), 6, 4))
+	_boton_ayuda.pressed.connect(func() -> void: pedir_ayuda.emit())
+	_boton_ayuda.hide()
+	raiz.add_child(_boton_ayuda)
+
 
 func set_contador(n: int, meta: int) -> void:
 	_panel_contador.visible = true
@@ -69,6 +84,19 @@ func set_contador(n: int, meta: int) -> void:
 	tw.set_parallel()
 	tw.tween_property(_panel_contador, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(_panel_contador, "modulate", Color.WHITE, 0.35)
+
+
+## Muestra u oculta el botón "Que lo haga Oco" (lo maneja la zona).
+func set_ayuda(disponible: bool, texto := "") -> void:
+	if texto != "":
+		_boton_ayuda.text = texto
+	if disponible and not _ayuda_disponible:
+		# Aparece con un rebote, para que se note.
+		_boton_ayuda.pivot_offset = _boton_ayuda.size / 2.0
+		_boton_ayuda.scale = Vector2(0.4, 0.4)
+		var tw := _boton_ayuda.create_tween()
+		tw.tween_property(_boton_ayuda, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_ayuda_disponible = disponible
 
 
 func set_objetivo(texto: String) -> void:
@@ -103,3 +131,4 @@ func _process(_delta: float) -> void:
 	_hover.position = _hover.get_viewport().get_mouse_position() + Vector2(8, 8)
 	_hover.visible = not Dialogo.activo
 	_boton_olfato.visible = not Dialogo.activo
+	_boton_ayuda.visible = _ayuda_disponible and not Dialogo.activo

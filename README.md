@@ -67,5 +67,8 @@ estación. Si se cierra el juego a la mitad, al volver a entrar a esa zona sigue
 ("Seguís donde habías quedado"). Lo que se estaba haciendo en ese momento (por ejemplo, la mitad del aula)
 arranca de nuevo, sin contar nada dos veces.
 
+Para probar las ayudas: `-- --bot --bot-ayuda` se deja agarrar 2 veces por el profe, se equivoca a
+propósito en la mímica (así aparece "Que lo haga Oco") y se queda quieta 20 segundos (la flechita).
+
 Para probar que se retoma bien: `-- --bot --bot-cortar` juega hasta terminar el aula y corta;
 `-- --bot --bot-continuar` vuelve a abrir esa misma partida y la termina.

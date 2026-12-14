@@ -234,3 +234,37 @@ mimica_pregunta: ¿Qué gesto le hacés a {nombre}?
 shh_globito: SHHHHHHHH
 duna_ladra: ¡GUAU!
 duna_calma: calma
+
+
+# ==============================================================================
+# "QUE LO HAGA OCO" (aparece después de 2 fallos; Oco lo resuelve mal, pero lo resuelve)
+# ==============================================================================
+
+# En el aula, después de que el profe la agarra 2 veces. Oco entra y distrae al profe:
+# después de esto el profe no mira más y Rena vende tranquila.
+# Lugares del aula: puerta, profe.
+=== oco_ayuda_aula
+[aparecer Oco puerta]
+[caminar Oco profe]
+[mirar Profe de Análisis Oco]
+Oco: ¡Profe! Una duda. ¿La integral de cero da cero, o da "C"?
+Profe: …¿Usted está en esta comisión?
+Oco: Estoy en todas, profe. Soy alumno libre de corazón.
+Profe: Siéntese. Le voy a explicar desde el principio. Desde el principio de la matemática.
+[mirar Oco Rena]
+[burbuja Oco ¡dale!]
+Narrador: El profe está ocupado con Oco. Ahora podés vender tranquila.
+
+# En la biblioteca, después de 2 gestos equivocados con el mismo estudiante.
+# {nombre} = el estudiante. Lugares de la biblioteca: puerta.
+=== oco_ayuda_mimica
+[aparecer Oco puerta]
+[caminar Oco {nombre}]
+Narrador: Oco entra en puntas de pie (¿no era que no entraba nunca?) y se pone a hacer mímica.
+[saltar Oco]
+[esperar 0.25]
+[saltar Oco]
+[temblor 2]
+Narrador: Se tira al piso. Se hace el muerto. Revive. Señala la rifa. Llora un poquito.
+{nombre}: (…No entendí nada, pero me diste pena. Dame una.)
+[caminar Oco puerta]

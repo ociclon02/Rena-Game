@@ -122,6 +122,24 @@ static func huellitas(sala: Node2D, desde: Vector2, hasta: Vector2) -> void:
 		tw.tween_callback(pata.queue_free)
 
 
+## Una flecha que rebota arriba de `pos`, señalando hacia abajo. Devuelve el nodo (para sacarla).
+static func flechita(sala: Node2D, pos: Vector2) -> Node2D:
+	var f := Node2D.new()
+	f.position = pos + Vector2(0, -14)
+	var color := Color(1.0, 0.82, 0.25)
+	var forma := PackedVector2Array([Vector2(-7, -10), Vector2(7, -10), Vector2(0, 0)])
+	var borde := _poligono(PackedVector2Array([Vector2(-9, -11.5), Vector2(9, -11.5), Vector2(0, 2)]), Color(0.45, 0.28, 0.15))
+	f.add_child(borde)
+	f.add_child(_poligono(forma, color))
+	f.add_child(_poligono(PackedVector2Array([Vector2(-3, -20), Vector2(3, -20), Vector2(3, -10), Vector2(-3, -10)]), color))
+	f.z_index = 50
+	sala.add_child(f)
+	var tw := f.create_tween().set_loops()
+	tw.tween_property(f, "position:y", f.position.y - 5, 0.35).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(f, "position:y", f.position.y, 0.35).set_trans(Tween.TRANS_SINE)
+	return f
+
+
 static func marcador_click(sala: Node2D, pos: Vector2) -> void:
 	var anillo := Line2D.new()
 	anillo.width = 1.5
