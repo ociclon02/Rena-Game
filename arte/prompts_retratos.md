@@ -4,6 +4,9 @@ Los retratos de diálogo se hacen como ilustraciones con Nano Banana. Los sprite
 (los hace Fable). Todos los retratos tienen que usar el **mismo bloque de estilo**, para que Rena, Oco, Duna y el resto
 parezcan del mismo juego.
 
+Cuando una imagen está aprobada, va a `arte/retratos/originales/<personaje>/<expresion>.jpg` y se prepara
+para el juego como explica [retratos/LEEME.md](retratos/LEEME.md).
+
 ## Bloque de estilo (va igual en todos los personajes)
 
 ```

@@ -5,7 +5,11 @@ extends CanvasLayer
 ##     var i := await Dialogo.elegir(["Sí", "No"], "", "¿Vamos?")
 ##
 ## Los textos no se escriben en el código: salen de `dialogos/` a través de `Guion`.
-## `expresion` es la cara del retrato ("risa", "que"…); se usa cuando haya retratos.
+## `expresion` es la cara del retrato ("risa", "que"…).
+##
+## Retratos: si existe `arte/retratos/<quien>/<expresion>.png`, aparece arriba de la caja
+## (Rena a la izquierda, el resto a la derecha). Si falta esa expresión, usa `neutral.png`;
+## si no hay carpeta para ese personaje, no muestra retrato. Ver arte/fuentes/preparar_retratos.py.
 ##
 ## Mientras está abierta, `activo` es true y el resto del juego no recibe clicks.
 ## Si Oco dice una línea que empieza con "¿Qué?", se suma solo al contador de los créditos.
@@ -24,6 +28,12 @@ const COLORES := {
 }
 const COLOR_POR_DEFECTO := Color(0.35, 0.5, 0.35)
 
+const CARPETA_RETRATOS := "res://arte/retratos"
+const LADO_RETRATO := 112.0
+const SOLAPA_RETRATO := 30.0          ## cuánto del retrato queda tapado por la caja (el pecho)
+const MARGEN_RETRATO := 16.0          ## distancia al borde de la pantalla
+const A_LA_IZQUIERDA := ["Rena"]      ## los demás hablan desde la derecha
+
 var activo := false
 ## Para pruebas automáticas: avanza solo y elige siempre la primera opción.
 var auto_avance := false
@@ -38,6 +48,11 @@ var _nombre: Label
 var _texto: Label
 var _opciones: VBoxContainer
 var _seguir: Label
+var _retrato: TextureRect
+var _retrato_de := ""                 ## "quien/expresion" que se está mostrando
+var _retratos := {}                   ## caché: "quien/expresion" -> Texture2D o null
+var _avisados := {}
+var _entrada := 0.0                   ## desplazamiento de la animación de entrada del retrato
 
 
 func _ready() -> void:
@@ -82,7 +97,7 @@ func elegir(opciones: Array, quien := "", texto := "", expresion := "") -> int:
 	return elegido
 
 
-func _mostrar(quien: String, texto: String, _expresion := "") -> void:
+func _mostrar(quien: String, texto: String, expresion := "") -> void:
 	if quien.begins_with("Oco") and texto.begins_with("¿Qué?"):
 		Estado.oco_dijo_que()
 		oco_dijo_que.emit()
@@ -92,6 +107,7 @@ func _mostrar(quien: String, texto: String, _expresion := "") -> void:
 	_nombre.visible = quien != ""
 	_nombre.text = quien
 	_nombre.add_theme_color_override("font_color", COLORES.get(quien, COLOR_POR_DEFECTO))
+	_poner_retrato(quien, expresion)
 	_texto.visible = texto != ""
 	_texto.text = texto
 	_texto.visible_ratio = 0.0
@@ -122,12 +138,90 @@ func _terminar() -> void:
 func _quizas_ocultar() -> void:
 	if not _mostrando:
 		_panel.hide()
+		_retrato.hide()
+		_retrato_de = ""
 		activo = false
 
 
 ## El panel crece hacia arriba según el contenido; acá se lo achica de nuevo.
 func _ajustar_alto() -> void:
 	_panel.offset_top = _panel.offset_bottom
+
+
+# --- Retratos -----------------------------------------------------------------
+
+func _poner_retrato(quien: String, expresion: String) -> void:
+	var tex := retrato(quien, expresion)
+	if tex == null:
+		_retrato.hide()
+		_nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_retrato_de = ""
+		return
+	var izquierda := quien in A_LA_IZQUIERDA
+	_nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if izquierda else HORIZONTAL_ALIGNMENT_RIGHT
+	var clave := "%s/%s" % [quien, expresion]
+	if clave == _retrato_de and _retrato.visible:
+		return
+	var mismo_personaje := _retrato.visible and _retrato_de.get_slice("/", 0) == quien
+	_retrato_de = clave
+	_retrato.texture = tex
+	_retrato.position.x = MARGEN_RETRATO if izquierda else 480.0 - MARGEN_RETRATO - LADO_RETRATO
+	_retrato.pivot_offset = Vector2(LADO_RETRATO / 2.0, LADO_RETRATO)
+	_retrato.show()
+	var tw := create_tween().set_parallel()
+	if mismo_personaje:
+		# Cambió de cara: un saltito.
+		_retrato.scale = Vector2(1.05, 0.95)
+		tw.tween_property(_retrato, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		# Entra alguien: aparece subiendo un poquito.
+		_retrato.scale = Vector2.ONE
+		_retrato.modulate.a = 0.0
+		_entrada = 8.0
+		tw.tween_property(_retrato, "modulate:a", 1.0, 0.14)
+		tw.tween_property(self, "_entrada", 0.0, 0.16).set_ease(Tween.EASE_OUT)
+	_acomodar_retrato()
+
+
+## El retrato de `quien` con esa cara (o el neutral), o null si no tiene.
+func retrato(quien: String, expresion := "") -> Texture2D:
+	if quien == "":
+		return null
+	var clave := "%s/%s" % [quien, expresion]
+	if _retratos.has(clave):
+		return _retratos[clave]
+	var carpeta := "%s/%s" % [CARPETA_RETRATOS, _nombre_carpeta(quien)]
+	var tex: Texture2D = null
+	for cara in [expresion, "neutral"]:
+		if cara == "":
+			continue
+		var ruta := "%s/%s.png" % [carpeta, cara]
+		if ResourceLoader.exists(ruta):
+			tex = load(ruta)
+			break
+		if cara == expresion and not _avisados.has(ruta) and DirAccess.dir_exists_absolute(carpeta):
+			_avisados[ruta] = true
+			push_warning("Falta el retrato %s: uso el neutral" % ruta)
+	_retratos[clave] = tex
+	return tex
+
+
+## "Oco" -> "oco", "El que ya compró" -> "el_que_ya_compro"
+func _nombre_carpeta(quien: String) -> String:
+	var t := quien.to_lower().strip_edges()
+	for par in [["á", "a"], ["é", "e"], ["í", "i"], ["ó", "o"], ["ú", "u"], ["ü", "u"], ["ñ", "n"], [" ", "_"]]:
+		t = t.replace(par[0], par[1])
+	return t
+
+
+## El retrato se apoya sobre la caja, que cambia de alto según el texto y las opciones.
+func _acomodar_retrato() -> void:
+	_retrato.position.y = _panel.position.y + SOLAPA_RETRATO - LADO_RETRATO + _entrada
+
+
+func _process(_delta: float) -> void:
+	if _retrato.visible:
+		_acomodar_retrato()
 
 
 func _input(event: InputEvent) -> void:
@@ -154,6 +248,16 @@ func _construir() -> void:
 	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(raiz)
+
+	# El retrato va antes que la caja: así la caja le tapa el pecho y parece apoyado.
+	_retrato = TextureRect.new()
+	_retrato.size = Vector2(LADO_RETRATO, LADO_RETRATO)
+	_retrato.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_retrato.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_retrato.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # ilustraciones: suave, no pixelado
+	_retrato.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_retrato.hide()
+	raiz.add_child(_retrato)
 
 	_panel = Ui.panel(Ui.estilo_panel(Ui.CREMA, Ui.MARRON, 6, 7))
 	_panel.anchor_left = 0.0

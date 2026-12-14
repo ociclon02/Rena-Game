@@ -1,0 +1,20 @@
+# Conversación de prueba para la escena escenas/pruebas/retratos.tscn
+# (sirve para ver cómo quedan los retratos y la caja de diálogo; no aparece en el juego).
+
+=== conversacion
+Oco: ¡Hola! Esto es una prueba de retratos.
+Rena: ¿Y yo de qué lado aparezco?
+Oco: Vos a la izquierda. Todos los demás, a la derecha.
+Rena (risa): Me encanta ser la protagonista.
+Oco: ¿Qué?
+Oco: Que sí, que sos la protagonista. Te escuché.
+Narrador: Cuando habla el narrador, no hay retrato.
+Profe: Y si alguien no tiene retrato todavía, tampoco aparece.
+Rena: Una línea larguísima para ver qué pasa cuando el texto ocupa varios renglones y la caja crece hacia arriba: el retrato tiene que subir junto con la caja y no quedar tapado.
+Oco: ¿Elegimos algo?
+? Sí, dale.
+    Oco: Perfecto.
+? No.
+    Oco: Bueno.
+? ¿Qué cosa?
+    Oco: No sé, era para probar las opciones.

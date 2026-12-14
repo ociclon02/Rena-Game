@@ -48,7 +48,7 @@ Cada ítem se prueba con las rifas, que ya existen, para no programar a ciegas.
       tocar código: quién habla, con qué expresión, opciones, condiciones ("si ya habló con el profe"),
       y el "¿qué?" que se cuenta solo. *Listo cuando:* todos los textos de las rifas salen de archivos y
       vos podés cambiar una frase, guardar y verla en el juego.
-- [ ] **A3 · Retratos en la caja de diálogo.** El retrato grande al costado, con su expresión; filtro suave
+- [x] **A3 · Retratos en la caja de diálogo.** El retrato grande al costado, con su expresión; filtro suave
       para las ilustraciones de Nano Banana (no pixelado). *Listo cuando:* Rena y Duna hablan con retrato.
 - [ ] **A4 · Escenas armadas (cinemáticas).** Una forma corta de escribir "Oco camina hasta acá, espera,
       dice esto, fundido a negro". Las vamos a usar en todas las zonas (llegadas, momentos tiernos, finales).

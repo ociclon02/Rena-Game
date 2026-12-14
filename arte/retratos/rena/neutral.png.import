@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwr4q3e4eosnk"
-path="res://.godot/imported/Gemini_Generated_Image_mdb1u3mdb1u3mdb1.jpeg-82ca123369420417f7d356f1a10bfba3.ctex"
+uid="uid://chhekacdgfdff"
+path="res://.godot/imported/neutral.png-17add0b0c24e0b02520a36db12e9dc7b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://arte/personajes/rena/Gemini_Generated_Image_mdb1u3mdb1u3mdb1.jpeg"
-dest_files=["res://.godot/imported/Gemini_Generated_Image_mdb1u3mdb1u3mdb1.jpeg-82ca123369420417f7d356f1a10bfba3.ctex"]
+source_file="res://arte/retratos/rena/neutral.png"
+dest_files=["res://.godot/imported/neutral.png-17add0b0c24e0b02520a36db12e9dc7b.ctex"]
 
 [params]
 
