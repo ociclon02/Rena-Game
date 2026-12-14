@@ -1,0 +1,577 @@
+#!/usr/bin/env python3
+"""Rena -- sprites 24x48 (y los retratos 96x96, que están en rena_retratos.py).
+
+Regenera todo con:  python3 arte/fuentes/rena.py
+
+Misma técnica que duna.py: cada parte es una grilla de letras (cada letra es un
+color de PALETA) y los cuadros se arman pegando partes con corrimientos, así la
+cabeza es la misma píxel a píxel en toda la animación.
+
+Dos diferencias con Duna:
+  * las grillas NO llevan contorno: se dibuja solo al final (`contornear`),
+    1 px por fuera de la silueta. Así las partes se pueden mover sin dejar
+    líneas oscuras adentro del dibujo. Un hueco de 1 px entre dos partes
+    (brazo y cuerpo) se llena solo de contorno y las separa.
+  * las partes son grillas angostas que se pegan en (x, y) del cuadro.
+
+Escala (v2): cuadro de 24x48, Rena mide 44 px (contorno de la fila 4 a la 47)
+y su cintura queda en la fila CINTURA, a la altura de las puntas de las orejas
+de Duna (24x24) parada al lado.
+
+Ropa: la de "Diario" de la ficha (remera marrón oversize, pollera blanca con
+volados, botas de lluvia verdes) con los anteojos de sol redondos SOBRE la
+cabeza, para que se le vean los ojos.
+"""
+import sys
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from duna import cambiar, hoja, ampliar, CREMA, TINTA  # noqa: E402
+
+RAIZ = Path(__file__).resolve().parent.parent
+SALIDA = RAIZ / "personajes" / "rena"
+ANCHO, ALTO = 24, 48
+ESCALA = 6
+CINTURA = 25          # fila de la cintura (para comparar con Duna)
+
+PALETA = {
+    ".": None,
+    "o": "#2e1f1f",                                   # contorno
+    # pelo cobrizo (v2, menos naranja): sombra, base, luz
+    "D": "#9a4526", "H": "#c86a34", "h": "#e59356",
+    # piel (la de la guía), rubor/pecas y boca
+    "s": "#f6d3b8", "S": "#e8b096", "p": "#eeb09a", "m": "#d4857a",
+    "E": "#4a2f2a",                                   # ojos
+    "e": "#a06a48",                                   # cejas castañas
+    # anteojos de sol: marco carey/ámbar, lente oscuro y su reflejo
+    "g": "#c9772e", "G": "#f2b544", "L": "#3a2622", "f": "#8f6048",
+    # remera marrón: sombra, base, luz
+    "T": "#5e4030", "t": "#80583f", "u": "#9c7452",
+    "y": "#f2c14e",                                   # cadenita
+    # pollera blanca
+    "w": "#fff8e8", "W": "#f3e6cf", "c": "#d8bd9c",
+    # botas de lluvia verde oliva: sombra, base, brillo
+    "B": "#4a5a2c", "b": "#6f8440", "l": "#a3b062",
+}
+RGBA = {c: (None if v is None else tuple(int(v[i:i + 2], 16) for i in (1, 3, 5)) + (255,))
+        for c, v in PALETA.items()}
+
+
+def grilla(texto):
+    filas = texto.strip("\n").split("\n")
+    ancho = len(filas[0])
+    for i, f in enumerate(filas):
+        assert len(f) == ancho, f"fila {i} mide {len(f)}, no {ancho}: {f!r}"
+        for ch in f:
+            assert ch in RGBA, f"color desconocido {ch!r} en fila {i}"
+    return filas
+
+
+def pegar(img, g, x=0, y=0):
+    for j, fila in enumerate(g):
+        for i, ch in enumerate(fila):
+            col = RGBA[ch]
+            if col is None:
+                continue
+            px, py = x + i, y + j
+            if 0 <= px < img.width and 0 <= py < img.height:
+                img.putpixel((px, py), col)
+
+
+def contornear(img):
+    """Contorno de 1 px por fuera de la silueta (vecinos en cruz)."""
+    w, h = img.size
+    src = img.load()
+    out = img.copy()
+    for y in range(h):
+        for x in range(w):
+            if src[x, y][3]:
+                continue
+            for qx, qy in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                if 0 <= qx < w and 0 <= qy < h and src[qx, qy][3]:
+                    out.putpixel((x, y), RGBA["o"])
+                    break
+    return out
+
+
+def cuadro(*capas):
+    img = Image.new("RGBA", (ANCHO, ALTO), (0, 0, 0, 0))
+    for capa in capas:
+        if capa is None:
+            continue
+        g, x, y = capa if isinstance(capa, tuple) else (capa, 0, 0)
+        pegar(img, g, x, y)
+    return contornear(img)
+
+
+def lejana(g):
+    """La misma pierna, del lado de allá: más oscura."""
+    t = str.maketrans({"b": "B", "l": "b", "s": "S"})
+    return [f.translate(t) for f in g]
+
+
+# Filas del cuadro (48 de alto; el contorno ocupa la 4 y la 47):
+#   cabeza 5..14 · cuello 15 · remera 16..27 · pollera 28..33
+#   piernas 34..37 · botas 38..46
+Y_CABEZA, Y_CUERPO, Y_BRAZOS, Y_POLLERA, Y_PIERNAS = 5, 15, 17, 28, 34
+
+
+def sin_filas(g, *quitar):
+    return [f for i, f in enumerate(g) if i not in quitar]
+
+
+# ======================================================================
+#  DE FRENTE (abajo)
+# ======================================================================
+# Cabeza: 10 de ancho (columnas 7..16), 10 de alto. Va en x=6.
+CABEZA_F = grilla("""
+..hHHHHHHD..
+.hHfLGGfLHD.
+.hHLLHDLLHD.
+.hHHssssHHD.
+.HHssssssHD.
+.HssEssEssD.
+.HssEssEssD.
+.HspsssspsD.
+.HHssmmssHD.
+.HHHssssHHD.
+""")
+CABEZA_F_PARPADEO = cambiar(CABEZA_F, {(4, 5): "s", (7, 5): "s"})
+
+# cuello y remera, con los dos mechones cayendo por delante de los hombros.
+# Va en x=5 (columnas 5..18). Los brazos van aparte.
+CUERPO_F = grilla("""
+..HHHSssSHHD..
+.uHHtyssytHDT.
+uuHHttyyttHDTT
+..HhttttttHD..
+..HhttttttHD..
+..HhttttttHD..
+..HHttttttHD..
+..HHttttttHD..
+..DHuttttTDD..
+...uttttttT...
+...uttttttT...
+...utttttTT...
+...TTTTTTTT...
+""")
+# al caminar el pelo se hamaca: un mechón queda 1 px más largo y el otro más corto
+CUERPO_F_PASO_IZQ = cambiar(CUERPO_F, {(2, 9): "D", (3, 9): "D", (10, 8): "T", (11, 8): "."})
+CUERPO_F_PASO_DER = cambiar(CUERPO_F, {(10, 9): "D", (11, 9): "D", (3, 8): "u", (2, 8): "."})
+
+BRAZO_F_IZQ = grilla("""
+uu
+ut
+ut
+ut
+uT
+ss
+ss
+ss
+ss
+ss
+sS
+""")
+BRAZO_F_DER = grilla("""
+TT
+tT
+tT
+tT
+TT
+sS
+sS
+sS
+sS
+sS
+SS
+""")
+
+POLLERA_F = grilla("""
+..wwwwwwwwwW..
+.wwwwwwwwwwWW.
+.WcWWcWWcWWcW.
+wwwwwwwwwwwwWW
+wwWwwwWwwwWwwW
+WcWWcWWcWWcWWc
+""")
+
+PIERNA_F_IZQ = grilla("""
+.SSs
+.sss
+.sss
+.sss
+.lbb
+.lbB
+.lbB
+.lbB
+.lbB
+.lbB
+.lbB
+lbbB
+bbBB
+""")
+PIERNA_F_DER = grilla("""
+SSS.
+ssS.
+ssS.
+ssS.
+lbB.
+lbB.
+lbB.
+lbB.
+lbB.
+lbB.
+lbB.
+lbbB
+bbBB
+""")
+
+
+def frente(dy=0, corta_izq=0, corta_der=0, brazos=0, cabeza=CABEZA_F, cuerpo=CUERPO_F):
+    """corta_*: px que se acorta esa pierna (la que está atrás/en el aire).
+    brazos: +1 adelanta el brazo izquierdo (de quien mira), -1 el derecho."""
+    izq = sin_filas(PIERNA_F_IZQ, *range(1, 1 + corta_izq))
+    der = sin_filas(PIERNA_F_DER, *range(1, 1 + corta_der))
+    b_izq = BRAZO_F_IZQ if brazos >= 0 else sin_filas(BRAZO_F_IZQ, 6)
+    b_der = BRAZO_F_DER if brazos <= 0 else sin_filas(BRAZO_F_DER, 6)
+    return cuadro((izq, 7, Y_PIERNAS), (der, 13, Y_PIERNAS),
+                  (POLLERA_F, 5, Y_POLLERA + dy),
+                  (cuerpo, 5, Y_CUERPO + dy),
+                  (b_izq, 5, Y_BRAZOS + dy + (brazos > 0)),
+                  (b_der, 17, Y_BRAZOS + dy + (brazos < 0)),
+                  (cabeza, 6, Y_CABEZA + dy))
+
+
+QUIETA_ABAJO = [
+    frente(),
+    frente(1, cabeza=CABEZA_F_PARPADEO),
+]
+CAMINA_ABAJO = [
+    frente(1, 0, 2, -1, cuerpo=CUERPO_F_PASO_IZQ),
+    frente(0, 0, 1, 0),
+    frente(1, 2, 0, 1, cuerpo=CUERPO_F_PASO_DER),
+    frente(0, 1, 0, 0),
+]
+
+# ======================================================================
+#  DE ESPALDAS (arriba)
+# ======================================================================
+# De atrás es casi todo pelo: una cortina cobriza hasta la cintura.
+CABEZA_E = grilla("""
+..hHHHDHHD..
+.hhHhHDHHDD.
+.hHHhHHHDHD.
+.hHHhHHHDHD.
+.HHHhHHHDHD.
+.HHHhHHHDHD.
+.HHHhHHHDHD.
+.HHHhHHHDHD.
+.HHHhHHHDHD.
+.HHHhHHHDHD.
+""")
+TORSO_E = grilla("""
+..............
+.uttttttttttT.
+uuttttttttttTT
+..tttttttttT..
+..tttttttttT..
+..tttttttttT..
+..tttttttttT..
+..tttttttttT..
+..tttttttttT..
+...uttttttT...
+...uttttttT...
+...utttttTT...
+...TTTTTTTT...
+""")
+# la cortina de pelo sobre la espalda (se pega aparte para poder hamacarla); x=7
+PELO_E = grilla("""
+HHHhHHHDHD
+HHHhHHHDHD
+hHHhHHHDHD
+hHHhHHHDHD
+hHhHHHDHHD
+hHhHHHDHHD
+HHhHHHDHDD
+HHhHHDHHDD
+DHhHHDHHD.
+.DH.HD.DD.
+""")
+N_PELO_FIJO = 5      # filas de arriba de la cortina que no se hamacan
+
+
+def espaldas(dy=0, corta_izq=0, corta_der=0, brazos=0, dx_pelo=0):
+    izq = sin_filas(PIERNA_F_IZQ, *range(1, 1 + corta_izq))
+    der = sin_filas(PIERNA_F_DER, *range(1, 1 + corta_der))
+    b_izq = BRAZO_F_IZQ if brazos >= 0 else sin_filas(BRAZO_F_IZQ, 6)
+    b_der = BRAZO_F_DER if brazos <= 0 else sin_filas(BRAZO_F_DER, 6)
+    return cuadro((izq, 7, Y_PIERNAS), (der, 13, Y_PIERNAS),
+                  (POLLERA_F, 5, Y_POLLERA + dy),
+                  (TORSO_E, 5, Y_CUERPO + dy),
+                  (b_izq, 5, Y_BRAZOS + dy + (brazos > 0)),
+                  (b_der, 17, Y_BRAZOS + dy + (brazos < 0)),
+                  (PELO_E[N_PELO_FIJO:], 7 + dx_pelo, Y_CUERPO + N_PELO_FIJO + dy),
+                  (PELO_E[:N_PELO_FIJO], 7, Y_CUERPO + dy),
+                  (CABEZA_E, 6, Y_CABEZA + dy))
+
+
+QUIETA_ARRIBA = [espaldas(), espaldas(1)]
+CAMINA_ARRIBA = [
+    espaldas(1, 0, 2, -1, 0),
+    espaldas(0, 0, 1, 0, 1),
+    espaldas(1, 2, 0, 1, 0),
+    espaldas(0, 1, 0, 0, -1),
+]
+
+# ======================================================================
+#  DE PERFIL (derecha)
+# ======================================================================
+# x=6: cráneo en las columnas 7..16, la nariz sobresale en la 17.
+CABEZA_P = grilla("""
+..hhHHHHHD..
+.hhHHHGGLLL.
+.hHHHHHHLfL.
+.hHHHHHHsss.
+.HHHHHHHses.
+.HHHHHHssEs.
+.HHHHDHssEs.
+.HHHHDHspsss
+.HHHHDHHssm.
+.HHHHDHHsss.
+""")
+CABEZA_P_PARPADEO = cambiar(CABEZA_P, {(9, 5): "s"})
+# cuello y remera; x=10
+TORSO_P = grilla("""
+...SSs.
+.ttttT.
+ttttttT
+ttttttT
+ttttttT
+ttttttT
+ttttttT
+ttttttT
+ttttttT
+ttttttT
+ttttttT
+ttttTTT
+TTTTTTT
+""")
+# x=8
+POLLERA_P = grilla("""
+..wwwwwwW.
+.wwwwwwwWW
+.cWWcWWcWW
+wwwwwwwwwW
+wwWwwwWwwW
+cWWcWWcWWc
+""")
+# el pelo que cae por la espalda, aparte para que quede atrás al caminar; x=7
+PELO_P = grilla("""
+HHHDH
+hHHDH
+hHHDH
+hHHDH
+hHHD.
+hHHD.
+HHHD.
+HHDD.
+.HD..
+.D...
+""")
+# brazos de perfil; x=11
+BRAZO_P = grilla("""
+.uu...
+.uuT..
+.uuT..
+.uuT..
+.uTT..
+..sS..
+..sS..
+..sS..
+..sS..
+..sS..
+..ss..
+""")
+BRAZO_P_ADELANTE = grilla("""
+.uu...
+.uuT..
+.uuT..
+..uuT.
+..uTT.
+...sS.
+...sS.
+....sS
+....sS
+....ss
+......
+""")
+BRAZO_P_ATRAS = grilla("""
+.uu...
+.uuT..
+.uuT..
+uuT...
+uTT...
+sS....
+sS....
+sS....
+ss....
+......
+......
+""")
+# piernas de perfil: la cadera está en las columnas 4..6 de la grilla; x=8
+PIERNA_P_RECTA = grilla("""
+....SSs.....
+....sss.....
+....sss.....
+....sss.....
+....lbB.....
+....lbB.....
+....lbB.....
+....lbB.....
+....lbB.....
+....lbB.....
+....lbB.....
+....lbbbb...
+....bBBBB...
+""")
+PIERNA_P_ADELANTE = grilla("""
+....SSs.....
+....sss.....
+.....sss....
+.....sss....
+.....lbB....
+.....lbB....
+......lbB...
+......lbB...
+......lbB...
+.......lbB..
+.......lbB.b
+.......lbbbb
+.......bBBB.
+""")
+PIERNA_P_ATRAS = grilla("""
+....SSs.....
+....sss.....
+...sss......
+...sss......
+...lbB......
+..lbB.......
+..lbB.......
+..lbB.......
+.lbB........
+.lbB........
+lbbB........
+lbbbb.......
+.BBBB.......
+""")
+PIERNA_P_ALZADA = grilla("""
+....SSs.....
+....sss.....
+....sss.....
+....sss.....
+....lbB.....
+....lbB.....
+...lbbB.....
+...lbB......
+..lbbB......
+..lbBb......
+..bBBbb.....
+............
+............
+""")
+
+
+def perfil(dy=0, cerca=PIERNA_P_RECTA, lejos=PIERNA_P_RECTA, brazo=BRAZO_P,
+           dx_pelo=0, cabeza=CABEZA_P):
+    return cuadro((lejana(lejos), 7, Y_PIERNAS), (cerca, 8, Y_PIERNAS),
+                  (POLLERA_P, 8, Y_POLLERA + dy),
+                  (TORSO_P, 10, Y_CUERPO + dy),
+                  (PELO_P[N_PELO_FIJO:], 7 + dx_pelo, Y_CUERPO + N_PELO_FIJO + dy),
+                  (PELO_P[:N_PELO_FIJO], 7, Y_CUERPO + dy),
+                  (brazo, 11, Y_BRAZOS + dy), (cabeza, 6, Y_CABEZA + dy))
+
+
+QUIETA_DERECHA = [
+    perfil(),
+    perfil(1, cabeza=CABEZA_P_PARPADEO),
+]
+CAMINA_DERECHA = [
+    perfil(1, PIERNA_P_ADELANTE, PIERNA_P_ATRAS, BRAZO_P_ATRAS, -1),
+    perfil(0, PIERNA_P_RECTA, PIERNA_P_ALZADA, BRAZO_P, 0),
+    perfil(1, PIERNA_P_ATRAS, PIERNA_P_ADELANTE, BRAZO_P_ADELANTE, -1),
+    perfil(0, PIERNA_P_ALZADA, PIERNA_P_RECTA, BRAZO_P, 0),
+]
+
+# ======================================================================
+#  RETRATOS 96x96 (calcados de las fotos, en rena_retratos.py)
+# ======================================================================
+from rena_retratos import RETRATOS  # noqa: E402
+
+# ======================================================================
+#  SALIDA
+# ======================================================================
+HOJAS = {
+    "rena_quieta_abajo": QUIETA_ABAJO,
+    "rena_camina_abajo": CAMINA_ABAJO,
+    "rena_quieta_arriba": QUIETA_ARRIBA,
+    "rena_camina_arriba": CAMINA_ARRIBA,
+    "rena_quieta_derecha": QUIETA_DERECHA,
+    "rena_camina_derecha": CAMINA_DERECHA,
+}
+
+
+def preview(hojas, retratos):
+    fuente = ImageFont.load_default()
+    margen, alto_rotulo = 12, 14
+    filas = [
+        [(n, ampliar(hojas[n], ESCALA)) for n in ("rena_quieta_abajo", "rena_camina_abajo", "rena_quieta_arriba")],
+        [(n, ampliar(hojas[n], ESCALA)) for n in ("rena_camina_arriba", "rena_quieta_derecha", "rena_camina_derecha")],
+    ]
+    nombres = list(retratos)
+    for i in range(0, len(nombres), 3):
+        filas.append([(f"rena_retrato_{n}", ampliar(retratos[n], ESCALA)) for n in nombres[i:i + 3]])
+    W = max(sum(b.width + margen for _, b in f) for f in filas) + margen
+    H = sum(max(b.height for _, b in f) + alto_rotulo + margen for f in filas) + margen
+    img = Image.new("RGBA", (W, H), CREMA)
+    d = ImageDraw.Draw(img)
+    y = margen
+    for f in filas:
+        x = margen
+        for n, b in f:
+            d.text((x, y), n + ".png", fill=TINTA, font=fuente)
+            img.paste(b, (x, y + alto_rotulo), b)
+            x += b.width + margen
+        y += max(b.height for _, b in f) + alto_rotulo + margen
+    return img
+
+
+def gif_caminatas(ruta):
+    caminatas = [CAMINA_ABAJO, CAMINA_DERECHA, CAMINA_ARRIBA]
+    margen = 12
+    cuadros = []
+    for i in range(4):
+        img = Image.new("RGBA", (len(caminatas) * (ANCHO * ESCALA + margen) + margen,
+                                 ALTO * ESCALA + 2 * margen), CREMA)
+        for j, c in enumerate(caminatas):
+            b = ampliar(c[i], ESCALA)
+            img.paste(b, (margen + j * (ANCHO * ESCALA + margen), margen), b)
+        cuadros.append(img.convert("RGB").convert("P", palette=Image.ADAPTIVE, colors=64))
+    cuadros[0].save(ruta, save_all=True, append_images=cuadros[1:], duration=150, loop=0)
+
+
+def main():
+    SALIDA.mkdir(parents=True, exist_ok=True)
+    hojas = {n: hoja(c) for n, c in HOJAS.items()}
+    for n, h in hojas.items():
+        h.save(SALIDA / f"{n}.png")
+    retratos = {n: f() for n, f in RETRATOS.items()}
+    for n, r in retratos.items():
+        r.save(SALIDA / f"rena_retrato_{n}.png")
+    preview(hojas, retratos).save(SALIDA / "preview_rena.png")
+    gif_caminatas(SALIDA / "preview_rena_camina.gif")
+    print("Listo:", ", ".join(sorted(p.name for p in SALIDA.iterdir())))
+
+
+if __name__ == "__main__":
+    main()

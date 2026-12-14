@@ -1,0 +1,7 @@
+# Godot
+.godot/
+*.translation
+# Builds exportados
+build/
+# Fotos personales de referencia: no se suben al repo público (quedan sólo en la compu)
+arte/referencias/*/
