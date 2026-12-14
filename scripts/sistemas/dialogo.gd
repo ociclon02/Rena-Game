@@ -245,7 +245,7 @@ func _sonar_letras() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not _mostrando or auto_avance:
+	if not _mostrando or auto_avance or get_tree().paused:
 		return
 	if _con_opciones:
 		if event is InputEventKey and event.pressed and not event.echo:

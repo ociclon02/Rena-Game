@@ -153,6 +153,11 @@ Son textos que el código busca por la **clave** (lo de antes de los dos puntos)
 la pantalla, globitos, etc. **Cambiá sólo el texto**, no la clave.
 `dialogos/comun.txt` tiene los que se usan en todas las zonas.
 
+## El título, la pausa y los créditos
+
+Los textos del título y de los menús están en `comun.txt` (`titulo`, `subtitulo`, `jugar`…).
+**El nombre del juego** es `titulo` (por ahora "Rena Game"). Los créditos están en `creditos.txt`.
+
 ## "Que lo haga Oco"
 
 Si Rena falla 2 veces en un desafío, aparece el botón (o la opción) **"Que lo haga Oco"**: Oco lo resuelve

@@ -1,0 +1,38 @@
+# Los créditos del final. BORRADOR: los textos los decidís vos.
+# En "rodando", cada línea sube por la pantalla:
+#   * texto   -> título (más grande)
+#   -         -> un renglón vacío
+#   texto     -> una línea normal
+# Datos que se pueden usar: {que} = cuántas veces Oco dijo "¿qué?", {ayudas} = cuántas veces
+# tocó "Que lo haga Oco", {titulo} = el nombre del juego.
+
+=== rodando (lista)
+* {titulo}
+-
+Un regalo de Oco para Rena
+-
+-
+* La idea, los recuerdos y la carta
+Oco
+-
+* Programación
+Claude
+-
+* Dibujos
+Fable y Nano Banana
+-
+* Música y sonidos
+[BORRADOR]
+-
+* Con la participación especial de
+Duna, que no cobró nada (pidió un hueso)
+-
+* Oco hizo cosas por vos
+{ayudas} veces tocaste "Que lo haga Oco"
+-
+-
+
+# Lo que queda quieto en la pantalla al final (hasta que hace click).
+=== final (lista)
+Octavio dijo "¿qué?" {que} veces en este juego.
+Te escuchó las {que}.

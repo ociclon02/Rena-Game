@@ -25,8 +25,10 @@ godot --editor --path .
 
 ## Jugar el prototipo
 
-El juego arranca en el **cuarto de Rena** (provisorio, en cajas grises). Desde la puerta se entra a las
-**rifas**; al terminarlas aparece el pedazo de carta y se vuelve al cuarto con la foto nueva en la pared.
+El juego arranca en la **pantalla de título** (Jugar/Seguir y Opciones). "Jugar" lleva al **cuarto de Rena**
+(provisorio, en cajas grises); desde la puerta se entra a las **rifas**, y al terminarlas aparece el pedazo
+de carta y se vuelve al cuarto con la foto nueva en la pared. Adentro del juego, el botón **II** de arriba a
+la derecha (o Esc) pausa. Los créditos (con el contador del "¿qué?") se ven desde el modo de prueba (F1).
 
 ```bash
 godot --path .
@@ -38,7 +40,8 @@ Todo se juega con el mouse. `Espacio` también avanza los diálogos, y los núme
 
 ### El bot de prueba
 
-Juega solo de punta a punta (cuarto → rifas → carta → cuarto), saca capturas y se cierra.
+Juega solo de punta a punta (título → opciones → cuarto → pausa → rifas → carta → cuarto), saca capturas
+y se cierra. Los créditos tienen su propio bot: `godot --path . res://escenas/creditos.tscn -- --bot`.
 Usa su propia partida (`partida_bot.json`), así que no toca la de verdad.
 
 ```bash

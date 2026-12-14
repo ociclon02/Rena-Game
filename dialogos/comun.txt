@@ -6,3 +6,17 @@
 duna_olfatea: snif snif
 continuar: Seguís donde habías quedado
 que_lo_haga_oco: Que lo haga Oco
+titulo: Rena Game
+subtitulo: [BORRADOR: el nombre del juego lo elegís vos]
+jugar: Jugar
+seguir_jugando: Seguir
+opciones: Opciones
+opcion_musica: Música
+opcion_efectos: Efectos
+opcion_pantalla_completa: Pantalla completa
+volver: Listo
+pausa: Pausa
+pausa_seguir: Seguir jugando
+pausa_al_cuarto: Volver al cuarto
+pausa_al_titulo: Ir al título
+pausa_aviso: Lo que hiciste en este recuerdo queda guardado.

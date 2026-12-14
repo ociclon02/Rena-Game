@@ -63,7 +63,7 @@ Cada ítem se prueba con las rifas, que ya existen, para no programar a ciegas.
       quieta, objetivo visible arriba, rastro de huellitas de Duna. Una sola vez, reusable en todo minijuego.
 - [x] **A8 · Sonido y "juice".** Música con cambios suaves entre zonas, efectos al tocar cosas, y los
       efectos que ya existen (confeti, rebotes) ordenados para usarlos en cualquier lado.
-- [ ] **A9 · Pantalla de título, pausa y opciones** (volumen y poco más) y **créditos** con el contador del
+- [x] **A9 · Pantalla de título, pausa y opciones** (volumen y poco más) y **créditos** con el contador del
       "¿qué?".
 - [ ] **A10 · Build web y página privada.** Exportar, subir a la página con contraseña y probar el guardado
       en el navegador. Ojo: los `.txt` de `dialogos/` hay que incluirlos a mano en el export (filtro de

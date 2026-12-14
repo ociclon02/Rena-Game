@@ -100,7 +100,7 @@ func _texto() -> String:
 
 
 func _input(event: InputEvent) -> void:
-	if not _puede_cerrar:
+	if not _puede_cerrar or get_tree().paused:
 		return
 	var es_click: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 	if es_click or event.is_action_pressed("ui_accept"):

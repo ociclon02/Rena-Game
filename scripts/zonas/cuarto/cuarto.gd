@@ -41,5 +41,10 @@ func bot() -> void:
 		print("[bot] FIN del recorrido")
 		get_tree().quit()
 		return
-	await bot_foto("00_cuarto")
+	await bot_foto("00c_cuarto")
+	Pausa.pausar()
+	await bot_esperar(0.4)
+	await bot_foto("00d_pausa")
+	Pausa.seguir()
+	await bot_esperar(0.3)
 	click_en(hab.puerta_rifas.position + Vector2(0, -20))

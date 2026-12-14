@@ -5,6 +5,8 @@ extends Node
 ##     Juego.volver_al_cuarto("rifas")   # al terminar una zona: el cuarto muestra la foto nueva
 
 const ESCENAS := {
+	"titulo": "res://escenas/titulo.tscn",
+	"creditos": "res://escenas/creditos.tscn",
 	"cuarto": "res://escenas/cuarto.tscn",
 	"rifas": "res://escenas/zonas/rifas.tscn",
 }
