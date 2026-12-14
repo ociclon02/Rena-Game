@@ -26,6 +26,7 @@ func _ready() -> void:
 	_panel_contador.position = Vector2(6, 6)
 	_contador = Ui.etiqueta("", 12, Color(0.45, 0.25, 0.15))
 	_panel_contador.add_child(_contador)
+	_panel_contador.visible = false   # sólo aparece en las zonas que llaman a set_contador
 	raiz.add_child(_panel_contador)
 
 	_panel_objetivo = Ui.panel(Ui.estilo_panel(Color(1, 0.97, 0.92, 0.92), Ui.MARRON, 8, 4))
@@ -59,6 +60,7 @@ func _ready() -> void:
 
 
 func set_contador(n: int, meta: int) -> void:
+	_panel_contador.visible = true
 	_contador.text = "%s  %d/%d" % [etiqueta_contador, n, meta]
 	_panel_contador.pivot_offset = _panel_contador.size / 2.0
 	var tw := _panel_contador.create_tween()

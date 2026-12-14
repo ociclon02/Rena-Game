@@ -1,0 +1,294 @@
+class_name Zona
+extends Node2D
+## Base de todas las zonas: lo que cualquier recuerdo necesita para jugarse.
+##
+## Arma a Rena y a Duna (y a Oco si la zona lo pide), el HUD, el fundido entre salas,
+## el click para caminar y tocar cosas, el resaltado bajo el mouse y el olfato de Duna.
+## Cada zona extiende esta clase y sólo escribe lo propio:
+##
+##   extends Zona
+##   func crear_salas() -> Dictionary: return {"pasillo": SalaPasillo.new(), ...}
+##   func sala_inicial() -> String: return "pasillo"
+##
+## Las salas (ver `Sala`) acceden a todo esto con `zona.rena`, `zona.duna`, `zona.flags`, etc.
+
+const COLOR_RENA := Color(0.93, 0.45, 0.62)
+const COLOR_OCO := Color(0.36, 0.56, 0.9)
+const COLOR_DUNA := Color(0.62, 0.42, 0.24)
+
+## Si es true, el Oco de esta época acompaña a Rena (sigue a Duna). Ponerlo antes de `_ready`,
+## por ejemplo en `_init()` de la zona.
+var con_oco := false
+
+var rena: Personaje
+var duna: Personaje
+var oco: Personaje                         ## null si la zona no tiene Oco acompañante
+var hud: Hud
+var salas := {}
+var sala_actual: Sala
+var bloqueado := false                     ## mientras es true, los clicks no hacen nada
+var flags := {}                            ## estado propio de la zona (qué ya pasó)
+var es_bot := false
+
+var _orden := 0
+var _resaltado: Bloque = null
+var _fundido: ColorRect
+
+
+# --- Para sobrescribir en cada zona -------------------------------------------
+
+## Las salas de la zona: id -> instancia de una subclase de `Sala`.
+func crear_salas() -> Dictionary:
+	return {}
+
+
+## El id de la sala donde arranca la zona.
+func sala_inicial() -> String:
+	return salas.keys()[0]
+
+
+## Se llama una vez, con todo armado pero antes de mostrar la primera sala
+## (acá va, por ejemplo, poner el contador del HUD en cero).
+func preparar() -> void:
+	pass
+
+
+## Se llama una vez, cuando ya se ve la primera sala.
+func al_empezar() -> void:
+	pass
+
+
+## Click en el Oco acompañante.
+func hablar_con_oco() -> void:
+	pass
+
+
+## Recorrido automático de prueba (con `-- --bot`). Ver las ayudas `bot_*` más abajo.
+func bot() -> void:
+	pass
+
+
+# --- Arranque -----------------------------------------------------------------
+
+func _ready() -> void:
+	es_bot = "--bot" in OS.get_cmdline_user_args()
+	Dialogo.auto_avance = es_bot
+
+	var capa := CanvasLayer.new()
+	capa.layer = 15
+	add_child(capa)
+	_fundido = ColorRect.new()
+	_fundido.color = Color(0, 0, 0, 1)
+	_fundido.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fundido.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	capa.add_child(_fundido)
+
+	hud = Hud.new()
+	add_child(hud)
+	hud.olfatear.connect(olfatear)
+
+	rena = nuevo_personaje(Vector2(12, 22), COLOR_RENA, "Rena", 140.0)
+	duna = nuevo_personaje(Vector2(14, 9), COLOR_DUNA, "Duna", 150.0)
+	duna.es_perro = true
+	duna.distancia_seguir = 16.0
+	duna.seguir_a = rena
+	duna.clickeable = true
+	duna.sin_caminar = true
+	duna.al_click = acariciar_duna
+	if con_oco:
+		oco = nuevo_personaje(Vector2(12, 23), COLOR_OCO, "Oco", 140.0)
+		oco.distancia_seguir = 18.0
+		oco.seguir_a = duna
+		oco.clickeable = true
+		oco.sin_caminar = true
+		oco.al_click = hablar_con_oco
+
+	var nuevas := crear_salas()
+	for id in nuevas:
+		var sala: Sala = nuevas[id]
+		sala.name = String(id).capitalize()
+		sala.zona = self
+		salas[id] = sala
+		add_child(sala)
+		_activar(sala, false)
+
+	preparar()
+	await cambiar_sala(sala_inicial(), "inicio")
+	al_empezar()
+	if es_bot:
+		bot()
+
+
+# --- Salas --------------------------------------------------------------------
+
+## Pasa a la sala `id` con fundido a negro. `desde` le dice a la sala por dónde entra Rena.
+## Duna y Oco no se mudan solos: la sala decide en `al_entrar` si los trae (`mover_a_sala`).
+func cambiar_sala(id: String, desde: String) -> void:
+	bloqueado = true
+	if sala_actual != null:
+		await fundir(1.0)
+		sala_actual.al_salir()
+		_activar(sala_actual, false)
+	sala_actual = salas[id]
+	_activar(sala_actual, true)
+	mover_a_sala(rena, sala_actual)
+	rena.position = sala_actual.punto_entrada(desde)
+	rena.objetivo = rena.position
+	rena.moviendose = false
+	sala_actual.al_entrar(desde)
+	hud.set_objetivo(sala_actual.texto_objetivo())
+	await fundir(0.0)
+	bloqueado = false
+	sala_actual.despues_de_entrar(desde)
+
+
+## Pone al personaje `p` en `sala` (lo saca de donde estaba).
+func mover_a_sala(p: Personaje, sala: Sala) -> void:
+	for otra in salas.values():
+		otra.clickeables.erase(p)
+	if p.get_parent() != sala.mundo:
+		if p.get_parent() == null:
+			sala.mundo.add_child(p)
+		else:
+			p.reparent(sala.mundo, false)
+	p.limites = sala.limites
+	if p.clickeable:
+		sala.clickeables.append(p)
+
+
+## Lleva la pantalla a negro (`alfa` = 1) o la vuelve a mostrar (`alfa` = 0).
+func fundir(alfa: float, duracion := 0.25) -> void:
+	var tw := create_tween()
+	tw.tween_property(_fundido, "color:a", alfa, duracion)
+	await tw.finished
+
+
+func _activar(sala: Sala, si: bool) -> void:
+	sala.visible = si
+	sala.process_mode = Node.PROCESS_MODE_INHERIT if si else Node.PROCESS_MODE_DISABLED
+
+
+# --- Clicks -------------------------------------------------------------------
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if bloqueado or Dialogo.activo or sala_actual == null:
+		return
+	click_en(sala_actual.get_local_mouse_position())
+
+
+## Un click en el punto `p` de la sala actual: camina hasta ahí, o hasta lo clickeable y lo usa.
+## Público para poder probarlo con el bot.
+func click_en(p: Vector2) -> void:
+	_orden += 1
+	var mi_orden := _orden
+	if rena.contiene(p):
+		rena.frenar()
+		return
+	var c = sala_actual.clickeable_en(p)
+	if c == null:
+		Efectos.marcador_click(sala_actual, p)
+		rena.ir_a(p)
+		return
+	if c.sin_caminar:
+		c.al_click.call()
+		return
+	var destino: Vector2 = c.punto_llegada()
+	rena.ir_a(destino)
+	await rena.llego
+	# Si mientras caminaba pasó otra cosa (otro click, un diálogo), no hace nada.
+	if mi_orden != _orden or bloqueado or Dialogo.activo or rena.position.distance_to(rena.objetivo) > 2.0:
+		return
+	if absf(c.position.x - rena.position.x) > 2.0:
+		rena.mirando = signf(c.position.x - rena.position.x)
+		rena.queue_redraw()
+	c.al_click.call()
+
+
+func _process(_delta: float) -> void:
+	if sala_actual == null:
+		return
+	var c = null
+	if not bloqueado and not Dialogo.activo:
+		c = sala_actual.clickeable_en(sala_actual.get_local_mouse_position())
+	if c != _resaltado:
+		if _resaltado != null and is_instance_valid(_resaltado):
+			_resaltado.resaltado = false
+		_resaltado = c
+		if c != null:
+			c.resaltado = true
+		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if c != null else Input.CURSOR_ARROW)
+		hud.set_hover(c.nombre if c != null else "")
+
+
+# --- Duna ---------------------------------------------------------------------
+
+func acariciar_duna() -> void:
+	duna.saltar()
+	Efectos.burbuja(duna, "<3", 1.0, duna.tamano.y)
+	if sala_actual.has_method("duna_acariciada"):
+		sala_actual.duna_acariciada()
+
+
+## El botón del olfato: Duna deja huellitas hasta lo que la sala diga en `objetivo_olfato()`.
+func olfatear() -> void:
+	if bloqueado or Dialogo.activo:
+		return
+	var destino = sala_actual.objetivo_olfato()
+	var duna_aca := duna.get_parent() == sala_actual.mundo
+	if destino == null:
+		if duna_aca:
+			Efectos.burbuja(duna, "?", 1.0, duna.tamano.y)
+		return
+	var origen: Vector2 = duna.position if duna_aca else sala_actual.punto_entrada("olfato")
+	Efectos.huellitas(sala_actual, origen, destino)
+	if duna_aca:
+		duna.saltar()
+		Efectos.burbuja(duna, "snif snif", 1.2, duna.tamano.y)
+
+
+# --- Ayudas -------------------------------------------------------------------
+
+func nuevo_personaje(tam: Vector2, col: Color, nom: String, vel: float) -> Personaje:
+	var p := Personaje.new()
+	p.tamano = tam
+	p.color = col
+	p.nombre = nom
+	p.velocidad = vel
+	return p
+
+
+# --- Ayudas para el bot de prueba ---------------------------------------------
+
+## Espera a que no haya diálogo ni transición.
+func bot_esperar_libre() -> void:
+	await get_tree().process_frame
+	while Dialogo.activo or bloqueado:
+		await get_tree().process_frame
+
+
+## Espera a que Rena deje de caminar.
+func bot_esperar_quieta() -> void:
+	await get_tree().process_frame
+	while rena.moviendose or Dialogo.activo:
+		await get_tree().process_frame
+
+
+func bot_esperar_sala(sala: Sala) -> void:
+	while sala_actual != sala or bloqueado:
+		await get_tree().process_frame
+	await get_tree().create_timer(0.3).timeout
+
+
+func bot_esperar(segundos: float) -> void:
+	await get_tree().create_timer(segundos).timeout
+
+
+## Guarda una captura en la carpeta de la variable de entorno RENA_CAPTURAS (si está).
+func bot_foto(nombre: String) -> void:
+	var carpeta := OS.get_environment("RENA_CAPTURAS")
+	if carpeta == "":
+		return
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(carpeta.path_join(nombre + ".png"))

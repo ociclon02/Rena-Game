@@ -41,7 +41,7 @@
 
 Cada ítem se prueba con las rifas, que ya existen, para no programar a ciegas.
 
-- [ ] **A1 · Zona base.** Sacar de `rifas.gd` lo común a una clase `Zona`: salas y pasar de una a otra con
+- [x] **A1 · Zona base.** Sacar de `rifas.gd` lo común a una clase `Zona`: salas y pasar de una a otra con
       fundido, click para caminar, Duna que sigue y se puede acariciar, Oco que sigue, resaltar lo clickeable,
       HUD, olfato. *Listo cuando:* las rifas funcionan igual que hoy pero `rifas.gd` sólo tiene lo propio.
 - [ ] **A2 · Diálogos en archivos de texto.** Un formato simple en `dialogos/` que puedas editar vos sin

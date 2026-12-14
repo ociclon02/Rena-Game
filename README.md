@@ -17,7 +17,7 @@ godot --editor --path .
 | `docs/` | Documento de diseño |
 | `escenas/` | Escenas de Godot (`zonas/`, `minijuegos/`, `ui/`) |
 | `scripts/sistemas/` | Autoloads: `Estado` (guardado y progreso), `Calendario` (qué se abre cada día) y `Dialogo` (la caja de diálogo) |
-| `scripts/comun/` | Piezas que usan todas las zonas: `Personaje`, `Bloque`, `Sala`, `Hud`, `Efectos`, `Ui` |
+| `scripts/comun/` | Piezas que usan todas las zonas: `Zona` (la base de cada recuerdo), `Sala`, `Personaje`, `Bloque`, `Hud`, `Efectos`, `Ui` |
 | `scripts/zonas/` | Una carpeta por zona (por ahora, `rifas/`) |
 | `arte/` | Sprites y tiles (`personajes/`, `escenarios/`, `ui/`) |
 | `audio/` | `musica/` y `sfx/` |
