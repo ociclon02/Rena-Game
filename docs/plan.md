@@ -87,8 +87,10 @@ Es lo que Rena abre el primer día, y es la prueba de que la receta funciona de 
 - [ ] **C2 · El cuarto de Rena (hub):** pared de fotos, puertas a las zonas según la fecha, buzón de
       postales, la carta, las velas, el álbum de figuritas. Al principio con lo mínimo (fotos, puertas,
       carta); lo demás se va prendiendo a medida que se usa.
-- [ ] **C3 · Cumple de Facu, la primera zona** ("Operación Conquista"; propuesta: un rato jugando como Duna
-      y el primer "¿qué?" del juego, que antes estaban en el grupo misionero).
+- [ ] **C3 · Cumple de Facu, la primera zona.** Ficha: [zonas/cumple_facu.md](zonas/cumple_facu.md). Duna hace
+      lío en el living para que Oco y Rena se crucen; en cada cruce, "Operación Conquista"; cierra con la foto
+      del GM. Introduce la mecánica que se repite en todo el juego: **manejar a Duna para hacer lío con un
+      propósito**.
 - [ ] **C4 · Subirlo y jugarlo de punta a punta en la web.** A partir de acá, la página siempre tiene la
       última versión que funciona.
 
@@ -128,6 +130,12 @@ Ninguna toca el hilo principal: se pueden sumar o sacar sin romper nada. Si no l
 ---
 
 ## 4. La receta de cada zona
+
+**Regla nueva (14/12):** cada zona tiene **una mecánica central que sea un "juguete"** (divertida de tocar
+aunque no hubiera chistes). Lo primero que se prototipa de una zona es esa mecánica sola, en cajas grises;
+si no es divertida en 5 minutos, se cambia antes de escribir diálogos. Las rifas actuales no la tienen:
+hay que dársela cuando se pasen a versión final (D1).
+
 
 Toda zona pasa por estos pasos, en este orden. Una zona está **terminada** sólo con los 8 hechos.
 
