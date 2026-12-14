@@ -19,6 +19,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 
 Estado="*res://scripts/sistemas/estado.gd"
 Calendario="*res://scripts/sistemas/calendario.gd"
+Sonido="*res://scripts/sistemas/sonido.gd"
 Dialogo="*res://scripts/sistemas/dialogo.gd"
 Guion="*res://scripts/sistemas/guion.gd"
 Juego="*res://scripts/sistemas/juego.gd"

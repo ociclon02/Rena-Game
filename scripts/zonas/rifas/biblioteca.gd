@@ -55,6 +55,7 @@ func punto_entrada(_desde: String) -> Vector2:
 
 
 func al_entrar(_desde: String) -> void:
+	Sonido.atenuar_musica(true)   # en la biblioteca, silencio
 	zona.mover_a_sala(zona.duna, self)
 	zona.duna.position = Vector2(222, 252)
 	zona.duna.seguir_a = zona.rena
@@ -63,6 +64,7 @@ func al_entrar(_desde: String) -> void:
 
 
 func al_salir() -> void:
+	Sonido.atenuar_musica(false)
 	Efectos.liberar(_burbuja_duna)
 	_nivel_duna = 0
 
@@ -119,6 +121,7 @@ func _ladrido() -> void:
 	Efectos.liberar(_burbuja_duna)
 	_nivel_duna = 0
 	_t_duna = randf_range(10.0, 15.0)
+	Sonido.efecto("guau")
 	Efectos.burbuja(zona.duna, Guion.texto("rifas/textos", "duna_ladra"), 1.2, zona.duna.tamano.y)
 	Efectos.temblor(zona, 5.0, 0.35)
 	if _sumar_ruido(RUIDO_LADRIDO):
@@ -148,6 +151,7 @@ func _shh() -> void:
 		return
 	_en_shh = true
 	zona.stats["shh"] += 1
+	Sonido.efecto("shh")
 	Efectos.burbuja(bibliotecaria, Guion.texto("rifas/textos", "shh_globito"), 1.5, bibliotecaria.tamano.y)
 	bibliotecaria.saltar()
 	Efectos.temblor(zona, 3.0, 0.25)

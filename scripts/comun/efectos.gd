@@ -10,6 +10,7 @@ const COLORES_CONFETI := [
 
 ## Globito sobre la cabeza de un personaje. Con `segundos` = 0 queda fijo hasta que se lo libere.
 static func burbuja(sobre: Node2D, texto: String, segundos := 2.2, alto := 24.0) -> Node2D:
+	Sonido.efecto("pop")
 	var ancla := Node2D.new()
 	ancla.z_index = 50
 	ancla.position = Vector2(0, -alto - 4)
@@ -68,6 +69,7 @@ static func texto_flotante(padre: Node, pos: Vector2, texto: String, color := Co
 
 
 static func confeti(padre: Node, pos: Vector2) -> void:
+	Sonido.efecto("brillo")
 	var p := CPUParticles2D.new()
 	p.z_index = 40
 	p.position = pos
@@ -124,6 +126,7 @@ static func huellitas(sala: Node2D, desde: Vector2, hasta: Vector2) -> void:
 
 ## Una flecha que rebota arriba de `pos`, señalando hacia abajo. Devuelve el nodo (para sacarla).
 static func flechita(sala: Node2D, pos: Vector2) -> Node2D:
+	Sonido.efecto("ding")
 	var f := Node2D.new()
 	f.position = pos + Vector2(0, -14)
 	var color := Color(1.0, 0.82, 0.25)
@@ -159,6 +162,7 @@ static func marcador_click(sala: Node2D, pos: Vector2) -> void:
 
 ## Sacude el nodo (pensado para la raíz de la zona, que vive en el origen).
 static func temblor(nodo: Node2D, fuerza := 4.0, duracion := 0.3) -> void:
+	Sonido.efecto("golpe", linear_to_db(clampf(fuerza / 5.0, 0.2, 1.0)))
 	var tw := nodo.create_tween()
 	var pasos := 6
 	for i in pasos:

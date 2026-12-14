@@ -92,6 +92,7 @@ func _foto_nueva(id: String) -> void:
 	var tw := foto.create_tween().set_parallel()
 	tw.tween_property(foto, "scale", Vector2.ONE, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(foto, "modulate", Color.WHITE, 0.7)
+	Sonido.efecto("campanita", 0.0, 1.0, 0.0)
 	await tw.finished
 	Efectos.confeti(self, foto.position + Vector2(0, -10))
 	zona.bloqueado = false

@@ -54,7 +54,9 @@ var _retrato: TextureRect
 var _retrato_de := ""                 ## "quien/expresion" que se está mostrando
 var _retratos := {}                   ## caché: "quien/expresion" -> Texture2D o null
 var _avisados := {}
-var _entrada := 0.0                   ## desplazamiento de la animación de entrada del retrato
+var _entrada := 0.0
+var _quien := ""                      ## quién habla (para el tono de la "voz")
+var _letras_sonadas := 0                   ## desplazamiento de la animación de entrada del retrato
 
 
 func _ready() -> void:
@@ -81,7 +83,7 @@ func elegir(opciones: Array, quien := "", texto := "", expresion := "") -> int:
 	for hijo in _opciones.get_children():
 		hijo.queue_free()
 	for i in opciones.size():
-		var boton := Ui.boton("%d. %s" % [i + 1, opciones[i]], 9)
+		var boton := Ui.boton("%d. %s" % [i + 1, opciones[i]], 9, "elegir")
 		boton.pressed.connect(func() -> void: _elegido.emit(i))
 		_opciones.add_child(boton)
 	_opciones.show()
@@ -110,6 +112,8 @@ func _mostrar(quien: String, texto: String, expresion := "") -> void:
 	_panel.show()
 	_nombre.visible = quien != ""
 	_nombre.text = quien
+	_quien = quien
+	_letras_sonadas = 0
 	_nombre.add_theme_color_override("font_color", COLORES.get(quien, COLOR_POR_DEFECTO))
 	_poner_retrato(quien, expresion)
 	_texto.visible = texto != ""
@@ -226,6 +230,18 @@ func _acomodar_retrato() -> void:
 func _process(_delta: float) -> void:
 	if _retrato.visible:
 		_acomodar_retrato()
+	if _escribiendo:
+		_sonar_letras()
+
+
+## Mientras se escribe el texto, suena una "letrita" cada tantas letras, con la voz de quien habla.
+func _sonar_letras() -> void:
+	var visibles := int(_texto.visible_ratio * _texto.text.length())
+	if visibles - _letras_sonadas >= 3:
+		_letras_sonadas = visibles
+		var letra := _texto.text.substr(maxi(0, visibles - 1), 1)
+		if letra.strip_edges() != "":
+			Sonido.voz(_quien)
 
 
 func _input(event: InputEvent) -> void:
@@ -236,6 +252,7 @@ func _input(event: InputEvent) -> void:
 			var indice: int = event.keycode - KEY_1
 			if indice >= 0 and indice < _opciones.get_child_count():
 				get_viewport().set_input_as_handled()
+				Sonido.efecto("elegir")
 				_elegido.emit(indice)
 		return
 	var es_click: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT

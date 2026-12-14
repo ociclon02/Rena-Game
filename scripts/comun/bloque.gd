@@ -17,6 +17,29 @@ var resaltado := false:
 		if valor != resaltado:
 			resaltado = valor
 			queue_redraw()
+			if valor:
+				_latido()
+
+var _tween_juice: Tween
+
+
+## Al pasar el mouse: un latidito, para que se note que se puede tocar.
+func _latido() -> void:
+	if _tween_juice and _tween_juice.is_running():
+		return
+	_tween_juice = create_tween()
+	_tween_juice.tween_property(self, "scale", Vector2(1.06, 1.06), 0.07)
+	_tween_juice.tween_property(self, "scale", Vector2.ONE, 0.12)
+
+
+## Al hacer click: se aplasta y rebota (los personajes reaccionan a su manera, con `saltar`).
+func rebotar() -> void:
+	if _tween_juice:
+		_tween_juice.kill()
+	_tween_juice = create_tween()
+	_tween_juice.tween_property(self, "scale", Vector2(1.15, 0.85), 0.05)
+	_tween_juice.tween_property(self, "scale", Vector2(0.95, 1.08), 0.08)
+	_tween_juice.tween_property(self, "scale", Vector2.ONE, 0.1)
 
 
 func rect_local() -> Rect2:

@@ -25,6 +25,9 @@ const SEGUNDOS_PARA_FLECHITA := 20.0
 ## Ponerlo en `_init()` de la zona.
 var id_zona := ""
 
+## La música de la zona (un archivo de audio/musica/). Ponerla en `_init()`.
+var musica := ""
+
 ## Si es true, el Oco de esta época acompaña a Rena (sigue a Duna). Ponerlo antes de `_ready`,
 ## por ejemplo en `_init()` de la zona.
 var con_oco := false
@@ -151,6 +154,7 @@ func _ready() -> void:
 		add_child(sala)
 		_activar(sala, false)
 
+	Sonido.musica(musica)
 	preparar()
 	var desde := "inicio"
 	var guardado := Estado.progreso_de(id_zona) if id_zona != "" else {}
@@ -175,6 +179,7 @@ func _ready() -> void:
 func cambiar_sala(id: String, desde: String) -> void:
 	bloqueado = true
 	if sala_actual != null:
+		Sonido.efecto("puerta")
 		await fundir(1.0)
 		sala_actual.al_salir()
 		_activar(sala_actual, false)
@@ -244,10 +249,13 @@ func click_en(p: Vector2) -> void:
 		return
 	var c = sala_actual.clickeable_en(p)
 	if c == null:
+		Sonido.efecto("paso")
 		Efectos.marcador_click(sala_actual, p)
 		rena.ir_a(p)
 		return
+	Sonido.efecto("click")
 	if c.sin_caminar:
+		c.rebotar()
 		c.al_click.call()
 		return
 	var destino: Vector2 = c.punto_llegada()
@@ -259,6 +267,7 @@ func click_en(p: Vector2) -> void:
 	if absf(c.position.x - rena.position.x) > 2.0:
 		rena.mirando = signf(c.position.x - rena.position.x)
 		rena.queue_redraw()
+	c.rebotar()
 	c.al_click.call()
 
 
@@ -275,6 +284,7 @@ func _process(delta: float) -> void:
 		_resaltado = c
 		if c != null:
 			c.resaltado = true
+			Sonido.efecto("hover")
 		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if c != null else Input.CURSOR_ARROW)
 		hud.set_hover(c.nombre if c != null else "")
 
@@ -291,6 +301,7 @@ func _process(delta: float) -> void:
 ## opciones, que agregan "Que lo haga Oco" como una opción más).
 func registrar_fallo(desafio: String, con_boton := true) -> void:
 	_fallos[desafio] = _fallos.get(desafio, 0) + 1
+	Sonido.efecto("fallo")
 	if con_boton:
 		ofrecer_ayuda(desafio)
 
@@ -397,6 +408,7 @@ func cerrar_zona(escena := "cierre") -> void:
 # --- Duna ---------------------------------------------------------------------
 
 func acariciar_duna() -> void:
+	Sonido.efecto("duna")
 	duna.saltar()
 	Efectos.burbuja(duna, "<3", 1.0, duna.tamano.y)
 	if sala_actual.has_method("duna_acariciada"):

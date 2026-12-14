@@ -42,6 +42,15 @@ func frenar() -> void:
 		llego.emit()
 
 
+## Los personajes no rebotan al click: reaccionan en su escena (saltan, hablan…).
+func rebotar() -> void:
+	pass
+
+
+func _latido() -> void:
+	pass
+
+
 func saltar() -> void:
 	var tw := create_tween()
 	tw.tween_property(self, "scale", Vector2(1.25, 0.75), 0.06)

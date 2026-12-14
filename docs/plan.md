@@ -61,7 +61,7 @@ Cada ítem se prueba con las rifas, que ya existen, para no programar a ciegas.
       a cualquier zona. *Listo cuando:* cerrar el juego en cualquier momento no hace perder más que un ratito.
 - [x] **A7 · Ayudas anti-frustración.** "Que lo haga Oco" después de 2 intentos, la flechita si se queda
       quieta, objetivo visible arriba, rastro de huellitas de Duna. Una sola vez, reusable en todo minijuego.
-- [ ] **A8 · Sonido y "juice".** Música con cambios suaves entre zonas, efectos al tocar cosas, y los
+- [x] **A8 · Sonido y "juice".** Música con cambios suaves entre zonas, efectos al tocar cosas, y los
       efectos que ya existen (confeti, rebotes) ordenados para usarlos en cualquier lado.
 - [ ] **A9 · Pantalla de título, pausa y opciones** (volumen y poco más) y **créditos** con el contador del
       "¿qué?".

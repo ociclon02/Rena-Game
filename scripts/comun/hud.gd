@@ -91,6 +91,7 @@ func set_ayuda(disponible: bool, texto := "") -> void:
 	if texto != "":
 		_boton_ayuda.text = texto
 	if disponible and not _ayuda_disponible:
+		Sonido.efecto("ayuda")
 		# Aparece con un rebote, para que se note.
 		_boton_ayuda.pivot_offset = _boton_ayuda.size / 2.0
 		_boton_ayuda.scale = Vector2(0.4, 0.4)

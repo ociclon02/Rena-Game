@@ -74,6 +74,8 @@ func _ready() -> void:
 	caja.add_child(seguir)
 
 	# Entra subiendo y enderezándose un poco, como un papel que te alcanzan.
+	Sonido.efecto("papel")
+	Sonido.efecto("campanita", -6.0, 1.0, 0.0)
 	_papel.modulate.a = 0.0
 	_papel.rotation = deg_to_rad(-7.0)
 	_papel.position.y += 40.0
@@ -110,6 +112,7 @@ func _cerrar() -> void:
 	if _cerrando:
 		return
 	_cerrando = true
+	Sonido.efecto("papel", -3.0, 1.2)
 	var tw := create_tween().set_parallel()
 	tw.tween_property(_papel, "position:y", _papel.position.y - 30.0, 0.5).set_ease(Tween.EASE_IN)
 	tw.tween_property(_papel, "modulate:a", 0.0, 0.5)

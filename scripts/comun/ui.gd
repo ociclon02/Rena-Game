@@ -27,8 +27,12 @@ static func etiqueta(texto: String, tam := 9, color := TEXTO) -> Label:
 	return l
 
 
-static func boton(texto: String, tam := 9) -> Button:
+## `sonido`: el efecto que suena al apretarlo ("" para ninguno).
+static func boton(texto: String, tam := 9, sonido := "click") -> Button:
 	var b := Button.new()
+	if sonido != "":
+		b.pressed.connect(func() -> void: Sonido.efecto(sonido))
+		b.mouse_entered.connect(func() -> void: Sonido.efecto("hover"))
 	b.text = texto
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.add_theme_font_size_override("font_size", tam)

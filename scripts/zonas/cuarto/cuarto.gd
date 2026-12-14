@@ -13,6 +13,7 @@ var volvio_de := ""
 
 func _init() -> void:
 	id_zona = "cuarto"
+	musica = "cuarto"
 	volvio_de = Juego.recien_completada
 
 

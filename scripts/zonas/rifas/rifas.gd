@@ -22,6 +22,7 @@ var ventas := {}
 
 func _init() -> void:
 	id_zona = "rifas"
+	musica = "rifas"
 	con_oco = true
 
 
@@ -76,6 +77,7 @@ func vender(a_quien: Node2D, cuantas := 1) -> void:
 	var sala_id: String = salas.find_key(sala_actual)
 	ventas[sala_id] = ventas.get(sala_id, 0) + cuantas
 	hud.set_contador(rifas, META)
+	Sonido.efecto("venta")
 	var arriba: Vector2 = a_quien.position + Vector2(0, -a_quien.tamano.y)
 	Efectos.confeti(sala_actual, arriba)
 	Efectos.texto_flotante(sala_actual, arriba + Vector2(16, 4), "+%d" % cuantas)
