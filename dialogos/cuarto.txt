@@ -1,0 +1,31 @@
+# El cuarto de Rena (PROVISORIO: el de verdad se arma en el paso C2 del plan).
+
+# Cuando aparece la foto de una zona recién terminada. {zona} = el nombre del recuerdo.
+=== foto_nueva
+[burbuja Duna !]
+Narrador: Apareció una foto nueva en la pared: "{zona}".
+
+# Cuando hace click en una foto de la pared.
+=== mirar_foto
+Narrador: "{zona}". [BORRADOR: acá Rena puede decir algo de ese recuerdo.]
+
+=== cama (rotando)
+Rena: Ahora no. Tengo que encontrar a Oco.
+Rena: Bueno, cinco minutitos… No. Concentrate, Rena.
+[burbuja Duna zzz]
+
+# clave: texto. Cambiá sólo el texto, no la clave.
+=== textos
+objetivo: Entrá a un recuerdo por la puerta
+foto_grupo: El grupo misionero
+foto_facu: El cumple de Facu
+foto_rifas: Las rifas
+foto_retiro: El retiro
+foto_cena: La cena
+foto_sueno: El sueño
+foto_chaco: Chaco
+foto_puerto_madero: Puerto Madero
+foto_areco: San Antonio de Areco
+foto_tres_arroyos: Tres Arroyos
+foto_presente: El presente
+foto_futuro: El futuro

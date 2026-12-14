@@ -5,7 +5,8 @@ extends Node
 ## En el build web, `user://` se guarda en el navegador (IndexedDB), así que la
 ## partida sobrevive entre visitas mientras Rena use la misma compu y el mismo navegador.
 
-const RUTA_GUARDADO := "user://partida.json"
+## El bot de prueba (`-- --bot`) usa otra partida y la arranca de cero, para no tocar la de verdad.
+var RUTA_GUARDADO := "user://partida.json"
 
 ## Todo lo que se guarda. Si se agrega un campo nuevo, ponerle un valor por defecto acá:
 ## las partidas viejas lo toman de este diccionario al cargar.
@@ -21,6 +22,10 @@ var datos := {
 
 
 func _ready() -> void:
+	if "--bot" in OS.get_cmdline_user_args():
+		RUTA_GUARDADO = "user://partida_bot.json"
+		if FileAccess.file_exists(RUTA_GUARDADO):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(RUTA_GUARDADO))
 	cargar()
 
 
@@ -48,6 +53,12 @@ func completar_zona(id_zona: String) -> void:
 
 func zona_completada(id_zona: String) -> bool:
 	return id_zona in datos.zonas_completadas
+
+
+func agregar_pedazo_de_carta(id_zona: String) -> void:
+	if id_zona not in datos.pedazos_carta:
+		datos.pedazos_carta.append(id_zona)
+	guardar()
 
 
 ## Llamar cada vez que un Oco dice "¿qué?". Sale en los créditos.

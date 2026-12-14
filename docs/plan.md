@@ -53,7 +53,7 @@ Cada ítem se prueba con las rifas, que ya existen, para no programar a ciegas.
 - [x] **A4 · Escenas armadas (cinemáticas).** Una forma corta de escribir "Oco camina hasta acá, espera,
       dice esto, fundido a negro". Las vamos a usar en todas las zonas (llegadas, momentos tiernos, finales).
       *Listo cuando:* el final de las rifas está hecho con esto.
-- [ ] **A5 · Cierre de zona.** El esqueleto común del final: momento tierno → pedazo de la carta →
+- [x] **A5 · Cierre de zona.** El esqueleto común del final: momento tierno → pedazo de la carta →
       el Oco se desvanece → vuelve al cuarto → aparece la foto en la pared. *Listo cuando:* al terminar las
       rifas pasa todo eso y queda guardado.
 - [ ] **A6 · Guardado y calendario completos.** Guardado automático por zona (y a mitad de zona en las

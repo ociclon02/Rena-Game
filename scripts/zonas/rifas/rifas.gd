@@ -18,6 +18,7 @@ var stats := {"atrapada": 0, "shh": 0, "que": 0}
 
 
 func _init() -> void:
+	id_zona = "rifas"
 	con_oco = true
 
 
@@ -59,42 +60,7 @@ func hablar_con_oco() -> void:
 func comprobar_fin() -> void:
 	if flags.get("aula_completa", false) and flags.get("biblio_completa", false) and not flags.get("fin", false):
 		flags["fin"] = true
-		bloqueado = true
-		await Guion.correr("rifas/fin_del_prototipo", self, {"rifas": rifas})
-		_mostrar_fin()
-		flags["fin_mostrado"] = true
-
-
-func _mostrar_fin() -> void:
-	var capa := CanvasLayer.new()
-	capa.layer = 30
-	add_child(capa)
-	var fondo := ColorRect.new()
-	fondo.color = Color(0, 0, 0, 0.55)
-	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	capa.add_child(fondo)
-	var panel := Ui.panel(Ui.estilo_panel(Ui.CREMA, Ui.MARRON, 8, 12))
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	capa.add_child(panel)
-	var caja := VBoxContainer.new()
-	caja.add_theme_constant_override("separation", 4)
-	panel.add_child(caja)
-	var titulo := Ui.etiqueta("Fin del prototipo", 14, Ui.ROSA)
-	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caja.add_child(titulo)
-	for linea in [
-		"Rifas vendidas: %d/%d" % [rifas, META],
-		"Veces que te agarró el profe: %d" % stats["atrapada"],
-		"Veces que la bibliotecaria hizo \"Shhh\": %d" % stats["shh"],
-		"Oco dijo \"¿qué?\": %d" % stats["que"],
-	]:
-		caja.add_child(Ui.etiqueta(linea, 9))
-	var boton := Ui.boton("Jugar de nuevo", 9)
-	boton.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	boton.pressed.connect(func() -> void: get_tree().reload_current_scene())
-	caja.add_child(boton)
+		await cerrar_zona("fin_del_prototipo")
 
 
 # --- Bot de prueba (sólo con el argumento --bot) --------------------------------
@@ -172,9 +138,9 @@ func bot() -> void:
 		await get_tree().process_frame
 	await bot_esperar(0.25)
 	await bot_foto("11_oco_se_va")
-	while not flags.get("fin_mostrado", false):
+	while not flags.get("carta_abierta", false):
 		await get_tree().process_frame
-	await bot_esperar(0.3)
-	await bot_foto("12_fin")
+	await bot_esperar(1.3)
+	await bot_foto("12_carta")
 	print("[bot] FIN rifas=%d stats=%s" % [rifas, stats])
-	get_tree().quit()
+	# Sigue solo: la zona vuelve al cuarto, y el bot del cuarto saca la foto de la pared y cierra.

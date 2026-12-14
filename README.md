@@ -25,18 +25,31 @@ godot --editor --path .
 
 ## Jugar el prototipo
 
-Por ahora el juego arranca directo en el **prototipo de las rifas** (cajas grises):
+El juego arranca en el **cuarto de Rena** (provisorio, en cajas grises). Desde la puerta se entra a las
+**rifas**; al terminarlas aparece el pedazo de carta y se vuelve al cuarto con la foto nueva en la pared.
 
 ```bash
 godot --path .
 ```
 
+Para entrar directo a una zona: `godot --path . res://escenas/zonas/rifas.tscn`.
+
 Todo se juega con el mouse. `Espacio` también avanza los diálogos, y los números eligen opciones.
 
-Para probarlo de punta a punta sin jugar (abre una ventana, saca capturas y se cierra solo):
+### El bot de prueba
+
+Juega solo de punta a punta (cuarto → rifas → carta → cuarto), saca capturas y se cierra.
+Usa su propia partida (`partida_bot.json`), así que no toca la de verdad.
 
 ```bash
 RENA_CAPTURAS=/una/carpeta godot --path . --resolution 960x540 -- --bot
+```
+
+Sin pantalla (más rápido, sin capturas; sirve también con la compu bloqueada, que si no deja al juego
+esperando a que se dibuje la ventana):
+
+```bash
+godot --headless --path . -- --bot
 ```
 
 ## Probar fechas sin esperar

@@ -152,3 +152,14 @@ objetivo_aula: Vendele a los alumnos. Cuando el profe se da vuelta: ¡quieta!
 Son textos que el código busca por la **clave** (lo de antes de los dos puntos): el objetivo de arriba de
 la pantalla, globitos, etc. **Cambiá sólo el texto**, no la clave.
 `dialogos/comun.txt` tiene los que se usan en todas las zonas.
+
+## La carta
+
+`dialogos/carta.txt` tiene la carta, un pedazo por zona: la sección se llama como la zona
+(`=== rifas (lista)`) y cada línea es un párrafo. Aparece en un papelito al final de cada recuerdo.
+
+## El final de cada zona
+
+Cada zona termina igual: corre la escena `=== cierre` de su archivo (el momento tierno, el Oco que se
+despide y `[desaparecer Oco]`), después aparece el pedazo de carta y Rena vuelve a su cuarto, donde
+aparece la foto del recuerdo en la pared.

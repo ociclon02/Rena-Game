@@ -16,6 +16,10 @@ const COLOR_RENA := Color(0.93, 0.45, 0.62)
 const COLOR_OCO := Color(0.36, 0.56, 0.9)
 const COLOR_DUNA := Color(0.62, 0.42, 0.24)
 
+## El id de la zona: el mismo de `Calendario`, de `Juego` y de los archivos de `dialogos/`.
+## Ponerlo en `_init()` de la zona.
+var id_zona := ""
+
 ## Si es true, el Oco de esta época acompaña a Rena (sigue a Duna). Ponerlo antes de `_ready`,
 ## por ejemplo en `_init()` de la zona.
 var con_oco := false
@@ -230,6 +234,26 @@ func _process(_delta: float) -> void:
 			c.resaltado = true
 		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if c != null else Input.CURSOR_ARROW)
 		hud.set_hover(c.nombre if c != null else "")
+
+
+# --- Cierre de la zona ---------------------------------------------------------
+
+## El final común de todos los recuerdos:
+##   1. la escena de cierre (`dialogos/<zona>.txt`, sección `escena`): el momento tierno,
+##      el Oco de esa época que se desvanece "hacia adelante"…
+##   2. el pedazo de la carta (`dialogos/carta.txt`, sección con el id de la zona),
+##   3. se guarda la zona como terminada,
+##   4. vuelta al cuarto, donde aparece la foto de este recuerdo en la pared.
+func cerrar_zona(escena := "cierre") -> void:
+	bloqueado = true
+	flags["cerrando"] = true
+	if Guion.existe("%s/%s" % [id_zona, escena]):
+		await Guion.correr("%s/%s" % [id_zona, escena], self)
+	await fundir(1.0, 0.8)
+	flags["carta_abierta"] = true
+	await PedazoDeCarta.mostrar(self, id_zona)
+	Estado.completar_zona(id_zona)
+	Juego.volver_al_cuarto(id_zona)
 
 
 # --- Duna ---------------------------------------------------------------------

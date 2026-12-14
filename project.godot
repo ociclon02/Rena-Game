@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Rena Game"
 config/description="Un regalo para Rena."
-run/main_scene="res://escenas/zonas/rifas.tscn"
+run/main_scene="res://escenas/cuarto.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [autoload]
@@ -21,6 +21,7 @@ Estado="*res://scripts/sistemas/estado.gd"
 Calendario="*res://scripts/sistemas/calendario.gd"
 Dialogo="*res://scripts/sistemas/dialogo.gd"
 Guion="*res://scripts/sistemas/guion.gd"
+Juego="*res://scripts/sistemas/juego.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]
