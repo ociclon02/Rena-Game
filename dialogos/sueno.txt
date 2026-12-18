@@ -1,0 +1,146 @@
+# El parque y el sueño. Ficha de la zona: docs/zonas/sueno.md
+# TODO esto es BORRADOR: los diálogos con tu voz los escribís vos.
+# Lo que pasó de verdad: en Parque Saavedra, sentados juntos charlando, Oco dijo lo de ser amigos.
+# Ninguno de los dos quería ser sólo amigos, pero los dos quedaron en eso. Ella se puso muy mal.
+# El sueño NO existió: es un recurso del juego. La abuela de Rena se llamaba Susana; su lugar es Cuenca /
+# Tres Algarrobos, un pueblito chiquito y viejo. El jazmín la representa a ella.
+# "Rena:" es la jugadora; "Rena de antes:" es la de ese momento (sin paréntesis: eso es la cara del retrato). En el parque, la jugadora vive
+# la escena con los ojos de la Rena de esa época (como en la cena).
+
+# --- 1. El parque ---
+# Acciones: [responder] (las respuestas que se escapan), [deshojar] (el jazmín pierde los pétalos).
+=== parque
+Narrador: Parque Saavedra. Un tiempo después de la cena.
+Narrador: Estaban sentados en el pasto, charlando, como si nada.
+Oco: [BORRADOR: algo de lo que charlaban.]
+? Reírte.
+    Oco: ¿Qué? ¿De qué te reís?
+? Mirar los árboles.
+    Narrador: Hacía un ratito largo que ninguno decía nada.
+Oco: Che… te quería decir algo.
+Oco: Yo creo que… lo mejor es que seamos amigos. ¿No?
+[responder]
+Rena: Bueno… sí. Amigos.
+Oco: Amigos.
+Narrador: Ninguno de los dos quería. Y los dos dijeron que sí.
+[deshojar]
+[oscurecer 1.5]
+[sala noche]
+
+# Lo que ella querría contestar (se escapan). La ÚLTIMA es la única que se puede elegir.
+=== respuestas_parque (lista)
+No quiero ser tu amiga.
+Me gustás.
+¿Y si no?
+Bueno… sí. Amigos.
+
+# --- 2. Esa noche ---
+=== noche_intro
+[aclarar]
+Narrador: Esa noche, Rena estaba muy mal.
+
+=== noche_no_te_ve (rotando)
+Narrador: Le hablás. No te escucha: todavía no te puede ver.
+Rena: Ey… soy yo. Bueno, vos. Ya sé. Ya sé.
+Narrador: No te ve. Pero al perro, quizás sí.
+
+# El perro desconocido se sube a la cama. [acostar_duna] lo acuesta al lado.
+=== noche_duna
+[acostar_duna]
+Rena de antes: …¿Y vos? ¿De dónde saliste?
+Rena de antes: Bueno. Quedate. Pero sólo esta noche, eh.
+[esperar 1]
+Narrador: Y de a poco, se quedó dormida.
+Rena: Duna… vamos. Esta vez entramos nosotras.
+[oscurecer 2]
+[sala calle_1]
+
+# --- 3. El sueño: Cuenca ---
+=== sueno_intro
+[aclarar 2]
+Narrador: Un pueblito chiquito y viejo. Olor a jazmín.
+Narrador: Duna sigue el perfume.
+[marcar sueno_intro]
+
+# Las dos Renas se encuentran. [acompanar] hace que la de esa época camine con vos.
+=== encuentro
+[mirar Rena de antes Rena]
+Rena de antes: …¿Sos yo?
+? Sí. Un poco más grande.
+    Rena de antes: ¿Y qué hacés en mi sueño?
+? Más o menos.
+    Rena de antes: Eso es un sí.
+Rena: Vine a acompañarte. Vamos, caminemos.
+Rena de antes: Tengo esto. Se le cayeron todos los pétalos.
+[acompanar]
+
+=== charla_1
+Rena de antes: Le dije que sí. Que amigos. Y no quería.
+? Ya sé.
+    Rena de antes: Claro que sabés.
+? Él tampoco quería.
+    Rena de antes: ¿Cómo sabés?
+    Rena: Te lo juro.
+Narrador: Los jazmines de la calle empiezan a abrirse.
+
+=== charla_2
+Rena de antes: ¿Sale todo bien? Decime que sale bien.
+? No te puedo contar todo.
+    Rena de antes: Ah, sos re mala.
+? Sí. Sale bien.
+    Rena de antes: …¿En serio?
+Narrador: Un perro desconocido camina adelante, olfateando. Ninguna de las dos le dice nada.
+
+=== charla_3
+Rena de antes: Este lugar lo conozco.
+Rena: Yo también.
+Rena de antes: Huele a…
+Rena: A la abuela.
+
+=== charla_4
+Rena de antes: ¿Vos creés que está?
+? Vamos a ver.
+? Sí.
+Narrador: Al final de la calle, un portón abierto. Y un patio lleno de jazmines.
+
+# --- 4. El patio de Susana ---
+# Acciones: [dar_jazmin], [regar], [devolver_jazmin], [abrazo], [foto], [despertar].
+# Lugares del patio: susana, centro, entrada.
+=== patio
+Narrador: Un patio viejo, todo cubierto de jazmines. Y regándolos, Susana.
+[caminar Rena de antes susana]
+Rena de antes: ¿Abuela?
+[mirar Susana Rena de antes]
+Susana: [BORRADOR: algo cortito, como lo diría ella.] A ver… ¿qué traés ahí?
+[dar_jazmin]
+[regar]
+[esperar 0.5]
+[devolver_jazmin]
+[abrazo]
+Susana: Todo va a estar bien, Renatita.
+[foto]
+[esperar 1]
+[mirar Susana Rena]
+Narrador: Susana te miró a vos también. Y sonrió.
+Rena de antes: ¿Y ahora qué hago?
+? Mandale para adelante.
+    Rena: Sale todo bien. Te lo prometo.
+? Esperá. Ya va a llegar.
+    Rena: No le cierres la puerta.
+? Cuidá ese jazmín.
+    Rena: Que va a florecer de nuevo.
+[esperar 0.5]
+[despertar]
+
+# Después del sueño, antes del pedazo de carta.
+=== cierre
+Narrador: Rena se despertó con olor a jazmín.
+Narrador: Después del parque, casi no hablaron. Hasta la misión.
+
+=== textos
+pregunta_amigos: ¿Amigos?
+nombre_rena_cama: Rena de antes
+objetivo_noche: Estuvo muy mal esa noche. Acompañala.
+objetivo_noche_duna: No te ve… pero a lo mejor al perro sí. (Acariciá a Duna)
+objetivo_calle_1: Seguí el perfume a jazmín.
+objetivo_calle_2: Seguí el perfume a jazmín.

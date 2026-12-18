@@ -23,6 +23,8 @@ const LETRAS_POR_SEGUNDO := 50.0
 const COLORES := {
 	"Oco": Color(0.22, 0.42, 0.8),
 	"Rena": Color(0.8, 0.28, 0.48),
+	"Rena de antes": Color(0.85, 0.45, 0.25),
+	"Susana": Color(0.55, 0.4, 0.7),
 	"Profe": Color(0.35, 0.35, 0.42),
 	"Bibliotecaria": Color(0.5, 0.3, 0.65),
 }

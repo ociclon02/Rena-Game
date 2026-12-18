@@ -96,7 +96,8 @@ Cada ítem es los pasos 1 a 4 de la receta (sección 4). Listo cuando: se juega 
       la tarde con "Rezar" y las constelaciones a la noche. Falta: que lo juegues, y de qué charlaron.
 - [x] **B4 · La cena + "amigos"** (18/12, falta que la juegues): vestidor, la mesa de frente (miradas, bocado y
   pregunta, frases, el jazmín), el cambio de silla y el chat con el juego de ritmo. Ficha: `docs/zonas/cena.md`.
-- [ ] **B5 · El sueño** (sin minijuego: el corazón es la escena; Jesús, la abuela, las dos Renas)
+- [x] **B5 · El parque y el sueño** (18/12, falta que lo juegues): Parque Saavedra con las respuestas que se
+  escapan, la noche, Cuenca llena de jazmines y el patio de Susana. Jesús pasa a la misión. Ficha: `docs/zonas/sueno.md`.
 - [ ] **B6 · Chaco** ("La cocina de la misión", la misa, el mástil)
 - [ ] **B7 · Puerto Madero** (el ensayo con "¿qué?", "Que nada arruine el momento")
 - [ ] **B8 · El presente** (la revelación)

@@ -13,6 +13,7 @@ const ESCENAS := {
 	"rifas": "res://escenas/zonas/rifas.tscn",
 	"retiro": "res://escenas/zonas/retiro.tscn",
 	"cena": "res://escenas/zonas/cena.tscn",
+	"sueno": "res://escenas/zonas/sueno.tscn",
 }
 
 ## Las teclas del juego (además del mouse). WASD por posición física: andan en cualquier teclado.

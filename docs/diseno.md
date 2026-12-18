@@ -136,7 +136,7 @@ Tamaño: **C** = corta (~5 min), **M** = mediana (~8 min), **G** = grande (~12 m
 | 3 | Las rifas (en la **facultad**). Ficha: [zonas/rifas.md](zonas/rifas.md) | G | **"Hoy no salgo de acá sin venderlas todas":** 40 rifas contra reloj, venta al paso con rachas y estaciones (ver 4.1) | "Me quedé sin rifas": todo ese día fue por ella | ⏳ falta qué facultad, qué lugares y qué gente |
 | 4 | Retiro espiritual. Ficha: [zonas/retiro.md](zonas/retiro.md) | M | **Sigilo con Duna** en el desierto: cruzar el parque sin despertar a nadie y sin que Tincho la vea, hasta encontrar a Oco. La patadita, y las **constelaciones** a la noche | La tarde hablando de Dios ("Rezar") y la primera charla mano a mano | ⏳ falta de qué charlaron |
 | 5 | La cena + "amigos" | C | **Rompe el top-down.** Vestirse (Oco hace un cumplido torpe); la cena de frente, en primera persona: **las miradas** (si se cruzan, el jazmín se mueve), **bocado y pregunta**, frases ambiguas; **el cambio de silla** (Oco pensaba lo mismo). "Amigos": el chat con las canciones de Josiah Queen y un **juego de ritmo** | El jazmín (su flor favorita) se cierra al final de la cena; se abre años después | ✅ |
-| 5b | El sueño | C | Sin minijuego | Ver 4.2 | ⏳ falta lo de la abuela |
+| 5b | El parque y el sueño | C | **Parque Saavedra:** "seamos amigos" (lo dijo Oco); las respuestas que ella querría dar se escapan y el jazmín se deshoja. Esa noche está muy mal; el perro desconocido la acompaña. **El sueño** (no existió): Cuenca / Tres Algarrobos llena de jazmines, las dos Renas caminan charlando hasta el patio de **Susana**, que riega el jazmín y la abraza | "Todo va a estar bien, Renatita"; después casi no hablan hasta la misión | ✅ (18/12) |
 | 6 | Misión a Chaco, Lote 20 | G | **"La cocina de la misión":** cortar clickeando, revolver en círculos, servir arrastrando; pedidos ridículos, un perro desconocido (Duna) roba el chorizo, se mete una gallina (un *Overcooked* sin perder) | Misa, rezar juntos y **el mástil**: la jugadora controla a la Rena del pasado y se sienta al lado de Oco | ✅ (se puede enriquecer) |
 | 6b | Jobs (de las primeras salidas) | M | **Una cita con juegos dentro de un juego.** Un local de minijuegos: **bowling** (arrastrar y soltar, con pinos que vuelan exagerados), **pool** (apuntar con una guía larga, física de verdad) y un **juego de mesa** (¿cuál?). Ninguno se pierde. Idea: como ya pasó el sueño, la jugadora y la Rena del pasado juegan **en equipo contra Oco**. Chiste meta: *"¿Viste? Un juego adentro de un juego."* | | ⏳ falta qué pasó, quién ganó, qué juego de mesa, si va antes de Puerto Madero |
 | 7 | Puerto Madero (lugar de pastas) | M | Oco ensaya con la jugadora, que le puede contestar "¿qué?". Después, **"Que nada arruine el momento":** micro-crisis (el mozo, el celular, Duna y el pan) | La otra Rena dice que sí; la jugadora mira desde la mesa de al lado | ✅ |
@@ -183,29 +183,25 @@ Contador gigante *"Rifas: 3/20"*, música que se acelera y un Oco cada vez más 
 versión final: diálogos mucho más graciosos y únicos (con la voz de Oco), arranque en el campus con Oco
 nervioso, contrarreloj, un poco más de dificultad y más variedad en la mímica.
 
-### 4.2 El sueño (zona 5b)
+### 4.2 El parque y el sueño (zona 5b)
 
-Después de lo de "amigos", **por primera vez la que está trabada es la Rena del pasado.** La jugadora la
-encuentra en su cuarto de esa época, triste y confundida, y entra en su sueño.
+Lo real (18/12): en la cena no se dijeron nada; en **Parque Saavedra**, sentados charlando, **Oco dijo lo
+de ser amigos** y ella dijo que sí, aunque ninguno de los dos quería. **Ella se puso muy mal.** El sueño
+**no existió**: es un recurso del juego. Ficha completa: `docs/zonas/sueno.md`.
 
-- Estilo visual propio: colores suaves, más luz, otra música. Idealmente en un lugar de la abuela.
-- **Jesús aparece de forma literal** (es un sueño). Sentado con ella, sin entrada épica, como un amigo que
-  ya estaba ahí. Basado en una imagen que ellos quieran (por ejemplo, el Jesús de la Misericordia).
-  **Sus palabras salen del Evangelio** ("No tengas miedo", "Yo estoy con ustedes todos los días", Mt 28,20).
-- **La abuela de Rena.** Le da fuerzas a la Rena del pasado para seguir adelante con la relación. Es la única,
-  junto con Jesús, que ve a las dos Renas: mira a la jugadora y le dice que está orgullosa de ella.
-  - Que hable como hablaba ella (cómo le decía a Rena, frases, costumbres). Pocas palabras y cálidas:
-    acompañar, no destrozar.
-- **Las dos Renas se encuentran por primera vez:** *"…¿Sos yo?"*. La jugadora elige qué decirle a su yo
-  del pasado (*"Mandale para adelante. Sale todo bien."*).
-- Opción de rezar dentro del sueño.
+- **El jazmín es Susana**, la abuela de Rena: la flor que más le hace acordar a ella.
+- **El sueño es en Cuenca / Tres Algarrobos**, el pueblito de Susana: calles chiquitas y viejas llenas de
+  jazmines. Las dos Renas se encuentran por primera vez (*"…¿Sos yo?"*) y caminan charlando.
+- **Susana**, en su patio, regando sus jazmines: le pide a Rena el jazmín sin pétalos, lo riega, vuelve a
+  florecer, y la abraza: *"Todo va a estar bien, Renatita."* Pocas palabras.
+- **Jesús no está en el sueño** (decidido 18/12): queda para la misión.
 
 ---
 
 ## 5. La fe en el juego
 
 - **Fuera del sueño, simbólica:** luz, la cruz, el Santísimo, la Palabra.
-- **En el sueño, Jesús de forma literal** (ver 4.2).
+- **Jesús de forma literal: en la misión** (no en el sueño; decidido 18/12). Basado en el de *The Chosen*.
 - **El juego "hace silencio":** en el retiro y en Chaco hay momentos sin objetivo ni minijuego (la capilla,
   la misa). La música cambia y aparece un versículo.
 - **Rezar como mecánica:** en lugares puntuales aparece la opción **"Rezar"** y ella elige por qué rezar
