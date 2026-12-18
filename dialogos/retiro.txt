@@ -1,0 +1,176 @@
+# El retiro. Ficha de la zona: docs/zonas/retiro.md
+# TODO esto es BORRADOR: los diálogos con tu voz los escribís vos.
+# Lo que pasó de verdad: después de una charla, en el desierto, Oco estaba acostado en el pasto con
+# los ojos cerrados; Rena lo despertó con una patadita en el brazo, se sentó y charlaron un montón
+# (de Dios). A la noche, la primera charla solos, mano a mano.
+# Personajes: Tincho (el cura), Oco, Rena (la de esa época) y el GM. "Rena:" en la galería es la
+# jugadora (le habla a Duna); en el resto, es la de esa época.
+
+# --- La galería: termina la charla y arranca el desierto ---
+# Lugares de la galería: casa, parque, galeria.
+=== intro
+Tincho: …y por eso les digo: Dios no grita. Dios habla bajito. Hay que hacer silencio para escucharlo.
+Tincho: Así que ahora, desierto. Cuarenta minutos. Cada uno solo, en el parque. Sin hablar.
+Tincho: [BORRADOR: alguna muletilla de Tincho.]
+Oco: (Bajito.) Yo voy a hacer el desierto acostado. Es más profundo así.
+[caminar Oco parque sin esperar]
+[caminar Rena (la de esa época) parque sin esperar]
+[caminar Tincho casa]
+[desaparecer Tincho]
+[desaparecer Oco]
+[desaparecer Rena (la de esa época)]
+Narrador: Veinte minutos después, medio GM estaba dormido en el pasto.
+Rena: (A Duna, bajito.) Duna… vos sabés dónde se metió, ¿no? Andá a buscarlo. Pero en silencio, eh.
+Narrador: Sobre el pasto, Duna no hace ruido. Las hojas secas crujen, las piedritas un poco, y las ramitas hacen ¡crac!
+Narrador: La barrita roja arriba de cada uno es cuánto le falta para despertarse. En el pasto alto y en los arbustos, nadie te ve.
+[marcar intro]
+
+# --- Cuando un durmiente está por despertarse (globito) ---
+=== medio_dormido (lista)
+Mmm…
+¿Mamá…?
+Cinco minutitos más…
+Zzz… ¿Tincho?…
+Mmmh… ¿qué fue eso?
+
+# --- Cuando se despierta del todo y ve a Duna (globito) ---
+=== despierta (lista)
+¡DUNA! ¿Qué hacés acá? ¡Vení, chiquita!
+¡Ay, un perro! ¡Chicos, un perrito!
+¿Eh? ¿Ya terminó el desierto? ¡Hola, Duna!
+¡Duna! ¡Me asustaste!
+
+# --- Cuando un vigía la ve (globito) ---
+=== visto_tincho (lista)
+¿Duna? ¿Qué hacés acá?
+¡Ajá! Te vi.
+¡Duna! ¡Ni el desierto te frena!
+=== visto_galletitas (lista)
+¡Duna! ¡Vení, tomá una galletita!
+¡Pss! ¡Duna! ¿Querés? ¡Son de chocolate!
+¡DUNA! Shh. Digo: duna.
+=== visto_rosario (lista)
+¿Duna? …Dios te salve, María… ¡Duna!
+¡Me hiciste perder la cuenta! ¿Iba por el tercer misterio o por el cuarto?
+=== visto_pensando (lista)
+¡Duna! Justo estaba pensando en vos. Mentira.
+¿Duna? ¿Qué hacés por acá?
+=== visto_lector (lista)
+¡Uy, Duna! Perdí la página.
+¿Duna? ¿Vos también hacés el desierto?
+¡Hola, Duna! Shhh.
+
+# --- Tincho la lleva de vuelta (después de que la descubren) ---
+=== tincho_reta (lista)
+Duna. Es un desierto. Silencio, mi amor.
+A ver, Duna… El desierto es para encontrarse con Dios, no con los del grupo.
+Vení, que te llevo. Despacito esta vez, ¿eh?
+Duna, el Señor habla en el silencio. Vos no estás ayudando.
+
+# --- "Que lo haga Oco": desde el fondo del parque, un ronquido tremendo ---
+=== oco_ronca
+Narrador: Desde el fondo del parque llega un ronquido tremendo.
+Narrador: Es Oco. Haciendo el desierto. "Muy profundo".
+Narrador: Por un rato, con ese ruido, nadie va a oír a Duna. Y los que miran se van a ver quién ronca así.
+
+# --- Duna encontró a Oco ---
+# Lugares de la arboleda: al_lado_de_oco, al_lado_de_duna.
+=== encontrado
+Narrador: Ahí está. Acostado en el pasto, con los ojos cerrados.
+[caminar Rena (la de esa época) al_lado_de_oco]
+[mirar Rena (la de esa época) Oco]
+Rena: (Bajito.) ¿Duna? ¿Qué encontraste?
+Rena: …Ah. Oco.
+Narrador: Oco no se mueve.
+Narrador: Despertalo. Una patadita en el brazo: ni muy suave, ni muy fuerte.
+[patadita]
+si patadita_fuerte:
+    Oco: ¡AY! ¿Qué pasó? ¿Terminó el desierto? ¿Hay un incendio?
+    Rena: Perdón. Te pegué muy fuerte.
+    Oco: No, no. Está bien. Ya no siento el brazo, pero está bien.
+sino:
+    Oco: ¿Eh?
+    Oco: …Hola.
+    Rena: Hola. ¿Te desperté?
+    Oco: No. Estaba… rezando. Con los ojos cerrados. Muy profundo.
+    Rena: Roncabas.
+    Oco: ¿Qué?
+    Rena: Nada.
+Rena: ¿Me puedo sentar?
+Oco: Sí. Obvio. Sentate.
+
+# Si la patadita fue muy suave (se prueba otra vez).
+=== patadita_suave
+Narrador: Nada. Ni se mueve.
+Rena: (Bajito.) Oco…
+
+# --- La tarde: charlaron un montón, de Dios ---
+=== tarde
+[atardecer]
+Narrador: Se quedaron charlando hasta que bajó el sol.
+Rena: [BORRADOR: de qué hablaron de Dios. Lo escribís vos.]
+Oco: [BORRADOR]
+Rena: [BORRADOR]
+Narrador: ¿Querés rezar?
+? Rezar por ellos dos
+    Narrador: «Porque donde hay dos o tres reunidos en mi Nombre, yo estoy presente en medio de ellos.» (Mt 18,20)
+? Dar gracias por este día
+    Narrador: «Den gracias a Dios en toda ocasión.» (1 Tes 5,18)
+? Seguir mirando el cielo
+    Narrador: El cielo se pone naranja. Nadie dice nada. Está bien así.
+[oscurecer 1.5]
+
+# --- La noche: la primera charla solos, mano a mano ---
+=== noche
+Narrador: Esa noche se sentaron afuera, solos. [BORRADOR: dónde se sentaron.]
+Narrador: Era la primera vez que charlaban solos, mano a mano.
+Narrador: Uní las estrellas para dibujar constelaciones: click en una estrella y después en otra (o el brillito con las flechitas y Espacio).
+
+# Una por constelación (cuando la terminás). Cada vez un poco más profundo.
+=== estrellas_duna
+Oco: ¿Esa no parece un perro?
+Rena: Parece Duna.
+Oco: Tiene razón. La constelación de la Duna. La descubrimos nosotros.
+Rena: [BORRADOR: algo de lo que charlaron esa noche.]
+
+=== estrellas_cruz
+Rena: Mirá. Una cruz.
+Oco: [BORRADOR: algo de la fe, de por qué están en el grupo.]
+Rena: [BORRADOR]
+
+=== estrellas_patadita
+Oco: Esa parece… un pie.
+Rena: Es la patadita.
+Oco: ¿Por qué me despertaste hoy?
+Rena: [BORRADOR: por qué.]
+
+=== estrellas_corazon
+Narrador: [BORRADOR: lo más lindo que se dijeron esa noche.]
+Narrador: Se quedaron callados un rato largo. No hacía falta decir nada.
+
+# El cierre de la zona (después viene el pedazo de carta y la vuelta al cuarto).
+=== cierre
+Oco: (A vos, bajito.) Gracias por traerla. Bueno, por traer a Duna. Bueno… gracias.
+[desaparecer Oco]
+[oscurecer 1]
+
+# clave: texto. Cambiá sólo el texto, no la clave.
+=== textos
+objetivo_sigilo: Encontrá a Oco sin despertar a nadie y sin que te vean
+objetivo_oco: Oco tiene que estar por acá…
+objetivo_estrellas: Uní las estrellas
+crac: ¡crac!
+cuac: ¡CUAC!
+ronquido: ZZZRRR
+ronquido_oco: ¡ZZZZRRRRR!
+patadita: La patadita: ¡ni muy suave, ni muy fuerte! (Espacio o click)
+patadita_suave_etiqueta: suave
+patadita_justa_etiqueta: justa
+patadita_fuerte_etiqueta: fuerte
+patadita_suave: Muy suave…
+patadita_justa: ¡Justa!
+patadita_fuerte: ¡Uy! Muy fuerte.
+constelacion_duna: La Duna
+constelacion_cruz: La Cruz
+constelacion_patadita: La Patadita
+constelacion_corazon: ♥

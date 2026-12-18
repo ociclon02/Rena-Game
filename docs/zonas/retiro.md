@@ -1,7 +1,7 @@
 # Zona: el retiro
 
-> Ficha de zona. **Lo de "El recuerdo" es lo que contó Oco; todo lo demás es una propuesta mía** para que
-> sea divertido, a aprobar o cambiar. Lo marcado con ❓ es información que falta.
+> Ficha de zona. "El recuerdo" es lo que contó Oco; el resto es cómo lo convertimos en juego.
+> Lo marcado con ❓ es información que falta.
 
 ## El recuerdo (lo que pasó de verdad)
 
@@ -14,44 +14,53 @@
 - **La noche:** se sentaron y charlaron **solos, mano a mano. La primera vez que charlaron solos así.**
 - No hubo fogón ni nada con linternas (eso era un invento mío y se sacó).
 
-## Propuesta: cuatro momentos, de lo más gracioso a lo más tierno
+## Cómo es el nivel (corazón jugable, 18/12)
 
-### 1. La charla de Tincho: "Que nadie se duerma" (el juguete gracioso)
-Tincho da la charla. Uno por uno, los del GM empiezan a **cabecear**: la cabeza baja de a poco, y si llega
-abajo, **roncan**. Hay que despertarlos antes (click o Espacio con Duna al lado: Duna les da un lengüetazo).
-Es un "pegarle al topo" tranquilo que se va acelerando: al principio cabecea uno, al final cuatro a la vez.
-- Si alguien ronca, Tincho frena, lo mira, y dice algo (nunca se pierde: lo peor que pasa es un comentario).
-- **Oco es el que más se duerme**: cabecea más rápido que nadie. (Así se entiende por qué después está
-  acostado en el pasto con los ojos cerrados.)
-- La charla termina en un tiempo fijo (~1 minuto y medio), haya ido como haya ido.
+Lo decidió Oco: **el centro es un nivel de sigilo con Duna**, y le encantaron las constelaciones y la
+patadita. Las nubes se sacaron (hablaron de Dios: eso va en la charla de la tarde, con "Rezar").
 
-### 2. El desierto: "Silencio en el parque"
-El parque, en silencio. Cada uno del GM está solo en algún rincón, rezando o pensando… o no tanto: uno come
-galletitas a escondidas, otro le habla bajito a una paloma, otro se durmió abrazado a la Biblia. La jugadora
-maneja a **Duna** (como en el cumple) y tiene que **encontrar a Oco**, que está acostado en algún lado del
-parque, y **llevar a la Rena de esa época hasta él**, sin romper el silencio:
-- Duna caminando no hace ruido; **corriendo, sí**, y ladrar es un escándalo.
-- Si hay mucho ruido cerca de alguien, se queja; si Tincho la ve corriendo, la "reta" y la lleva de vuelta
-  al principio del caminito (con cariño; se vuelve a intentar enseguida).
-- Para llevar a Rena: lo mismo que en el cumple (agarrarle algo y que te siga), pero en silencio.
+### 1. La galería (intro + tutorial)
+Termina la charla de Tincho ("Dios habla bajito: hay que hacer silencio para escucharlo") y arranca el
+desierto. Oco se va a hacer el desierto "acostado, que es más profundo". Veinte minutos después, medio GM
+está dormido en el pasto. La jugadora le pide a Duna que lo encuentre, en silencio. Esta primera parte no
+tiene a nadie mirando: sirve para aprender el ruido.
 
-### 3. La patadita y las nubes
-- Rena llega hasta Oco. **La patadita** es un mini-juego de un segundo: la barrita de fuerza. Muy suave, no se
-  despierta; muy fuerte, "¡AY!"; justo, abre los ojos y la ve.
-- Ella se sienta y se acuestan a charlar mirando el cielo. Pasan **nubes**; en cada una, la jugadora elige a
-  qué se parece ("un perro", "Tincho", "una empanada"…) y eso arranca un pedacito de charla. Se ve que pasa
-  el tiempo: el sol baja.
+### 2. El sigilo (galería → parque grande → arboleda)
+- **El ruido:** el pasto no suena; las **hojas secas** crujen, las **piedritas** un poco, las **ramitas**
+  hacen ¡crac! (una vez) y **ladrar** es un escándalo. Se ven los círculos del ruido.
+- **Los que duermen:** cada ruido cerca les llena la barrita roja ("Mmm… ¿mamá?"); si se llena, se
+  despiertan, ven a Duna y la llaman a los gritos.
+- **Los que miran,** con su cono de vista (los árboles y arbustos lo tapan):
+  - **Tincho** da vueltas alrededor del árbol grande del parque;
+  - **alguien comiendo galletitas a escondidas**, que mira para un lado y para el otro (si la ve:
+    "¡Duna! ¡Vení, tomá una galletita!");
+  - **alguien que camina leyendo** de un lado al otro en la arboleda.
+  Si Duna se queda en el cono, se llena el "?" hasta el "!". Además **oyen**: van a ver de dónde vino un
+  ruido, y eso sirve para distraerlos.
+- **Para esconderse:** el **pasto alto** y los **arbustos** (Duna se ve medio transparente: nadie la ve).
+- **Ayudas del parque:** al lado del que **ronca** no se oyen los pasos; los **patos** del estanque hacen
+  ¡CUAC! si Duna se acerca (un ruido lejos de ella, para distraer).
+- **Si la descubren:** Tincho la lleva de vuelta al principio de esa parte ("Duna, el Señor habla en el
+  silencio. Vos no estás ayudando."). A las dos veces aparece **"Que lo haga Oco"**: desde el fondo del
+  parque, Oco ronca tan fuerte que tapa todo, y los que miran se van a ver quién ronca así.
 
-### 4. La noche: las estrellas
-La primera charla mano a mano. Arriba, las estrellas: la jugadora las **une para dibujar constelaciones**
-(con el mouse o las flechitas). Cada constelación terminada es un tema de la charla, cada vez más profundo.
-Es el momento tierno de la zona, sin apuro y sin forma de equivocarse. Cierra con el pedazo de carta.
+### 3. La patadita y la tarde
+Duna encuentra a Oco atrás de unos arbustos; llega la Rena de esa época. **La patadita**: la barrita de
+fuerza (muy suave, no se despierta; muy fuerte, "¡AY! ¿Hay un incendio?"; justa, "…Hola"). Se sienta, y se
+quedan charlando hasta que baja el sol: hablaron de Dios. Al final, **"¿Querés rezar?"**: por ellos dos
+(Mt 18,20), dar gracias por el día (1 Tes 5,18), o seguir mirando el cielo.
+
+### 4. La noche: las constelaciones
+La primera charla solos. La jugadora **une estrellas** (click en una y después en otra, o el brillito con
+las flechitas y Espacio). Cada constelación es un tema: **la Duna**, **la Cruz**, **la Patadita**, y la
+última, que aparece al final, **un corazón**. Las líneas que no van se borran solas; si pasa un rato sin
+unir nada, una línea que falta aparece punteada. Cierra con el pedazo de carta.
 
 ## Lo que falta saber ❓
 
 - **Tincho:** cómo es, alguna muletilla o algo gracioso; de qué fue la charla.
-- **De qué charlaron** en el pasto y de qué charlaron a la noche (son los temas de las nubes y las
-  estrellas).
+- **De qué charlaron** en el pasto (de Dios: ¿qué cosas?) y a la noche (son los temas de las estrellas).
 - **Dónde se sentaron a la noche** (¿un banco, unos escalones, el pasto?).
-- Si hubo **capilla, misa o un momento de rezar** que quieras que esté.
+- Si los **versículos** del "Rezar" están bien o preferís otros.
+- Si querés que **alguien del GM** tenga su gag (el de las galletitas, el que lee, el que ronca).
 - **El pedazo de carta:** qué pensabas ese día.

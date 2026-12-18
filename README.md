@@ -18,7 +18,7 @@ godot --editor --path .
 | `escenas/` | Escenas de Godot (`zonas/`, `minijuegos/`, `ui/`) |
 | `scripts/sistemas/` | Autoloads: `Estado` (guardado y progreso), `Calendario` (qué se abre cada día), `Dialogo` (la caja de diálogo), `Guion` (lee los diálogos de `dialogos/`), `Sonido` (música y efectos), `Juego` (pasar de una pantalla a otra) y `Pruebas` (el modo de prueba, F1) |
 | `scripts/comun/` | Piezas que usan todas las zonas: `Zona` (la base de cada recuerdo), `Sala`, `Personaje`, `Bloque`, `Hud`, `Efectos`, `Ui` |
-| `scripts/zonas/` | Una carpeta por zona (`cuarto/`, `facu/`, `rifas/`) |
+| `scripts/zonas/` | Una carpeta por zona (`cuarto/`, `facu/`, `rifas/`, `retiro/`) |
 | `arte/` | Sprites y tiles (`personajes/`, `escenarios/`, `ui/`) |
 | `audio/` | `musica/` y `sfx/`. Qué es cada sonido y cómo reemplazarlos: [audio/LEEME.md](audio/LEEME.md) |
 | `dialogos/` | Los diálogos, en texto. Cómo se escriben: [dialogos/LEEME.md](dialogos/LEEME.md) |
@@ -35,7 +35,7 @@ la derecha (o Esc) pausa. Los créditos (con el contador del "¿qué?") se ven d
 godot --path .
 ```
 
-Para entrar directo a una zona: `godot --path . res://escenas/zonas/rifas.tscn`.
+Para entrar directo a una zona: `godot --path . res://escenas/zonas/rifas.tscn` (o `facu.tscn`, `retiro.tscn`).
 
 Se juega con el mouse o con el teclado: flechitas/WASD para moverse, Espacio (o E) para usar lo que está
 cerca, Q (o Shift o click derecho) para que Duna ladre. Espacio también avanza los diálogos y los números
