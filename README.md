@@ -18,24 +18,25 @@ godot --editor --path .
 | `escenas/` | Escenas de Godot (`zonas/`, `minijuegos/`, `ui/`) |
 | `scripts/sistemas/` | Autoloads: `Estado` (guardado y progreso), `Calendario` (qué se abre cada día), `Dialogo` (la caja de diálogo), `Guion` (lee los diálogos de `dialogos/`), `Sonido` (música y efectos), `Juego` (pasar de una pantalla a otra) y `Pruebas` (el modo de prueba, F1) |
 | `scripts/comun/` | Piezas que usan todas las zonas: `Zona` (la base de cada recuerdo), `Sala`, `Personaje`, `Bloque`, `Hud`, `Efectos`, `Ui` |
-| `scripts/zonas/` | Una carpeta por zona (`cuarto/`, `facu/`, `rifas/`, `retiro/`) |
+| `scripts/zonas/` | Una carpeta por zona (`prologo/`, `cuarto/`, `facu/`, `rifas/`, `retiro/`) |
 | `arte/` | Sprites y tiles (`personajes/`, `escenarios/`, `ui/`) |
 | `audio/` | `musica/` y `sfx/`. Qué es cada sonido y cómo reemplazarlos: [audio/LEEME.md](audio/LEEME.md) |
 | `dialogos/` | Los diálogos, en texto. Cómo se escriben: [dialogos/LEEME.md](dialogos/LEEME.md) |
 
 ## Jugar el prototipo
 
-El juego arranca en la **pantalla de título** (Jugar/Seguir y Opciones). "Jugar" lleva al **cuarto de Rena**
-(provisorio, en cajas grises); desde las puertas se entra al **cumple de Facu** (prototipo: se maneja a
-Duna) o a las **rifas**, y al terminarlas aparece el pedazo
-de carta y se vuelve al cuarto con la foto nueva en la pared. Adentro del juego, el botón **II** de arriba a
+El juego arranca en la **pantalla de título** (Jugar/Seguir y Opciones). La primera vez, "Jugar" arranca el
+**prólogo** (el tutorial); después lleva al **cuarto de Rena** (todo en cajas grises). En el cuarto se entra a
+los recuerdos tocando los **marcos que brillan** en la pared de fotos (cumple de Facu, rifas, retiro); al
+terminar uno aparece el pedazo de carta y se vuelve al cuarto con la foto nueva en la pared. El buzón tiene
+una postal por día, el escritorio la carta y la mesita las velas. Antes del 13/01 está todo abierto. Adentro del juego, el botón **II** de arriba a
 la derecha (o Esc) pausa. Los créditos (con el contador del "¿qué?") se ven desde el modo de prueba (F1).
 
 ```bash
 godot --path .
 ```
 
-Para entrar directo a una zona: `godot --path . res://escenas/zonas/rifas.tscn` (o `facu.tscn`, `retiro.tscn`).
+Para entrar directo a una zona: `godot --path . res://escenas/zonas/rifas.tscn` (o `prologo.tscn`, `facu.tscn`, `retiro.tscn`).
 
 Se juega con el mouse o con el teclado: flechitas/WASD para moverse, Espacio (o E) para usar lo que está
 cerca, Q (o Shift o click derecho) para que Duna ladre. Espacio también avanza los diálogos y los números
@@ -43,7 +44,7 @@ eligen opciones. Para entrar directo al cumple: `godot --path . res://escenas/zo
 
 ### El bot de prueba
 
-Juega solo de punta a punta (título → opciones → cuarto → pausa → rifas → carta → cuarto), saca capturas
+Juega solo de punta a punta (título → opciones → prólogo → cuarto → pausa, buzón, carta, velas → cumple de Facu → carta → cuarto), saca capturas
 y se cierra. Los créditos tienen su propio bot: `godot --path . res://escenas/creditos.tscn -- --bot`.
 Usa su propia partida (`partida_bot.json`), así que no toca la de verdad.
 

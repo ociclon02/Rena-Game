@@ -3,6 +3,7 @@
 
 # clave: texto. Cambiá sólo el texto, no la clave.
 === textos
+cerrar: Cerrar
 duna_olfatea: snif snif
 continuar: Seguís donde habías quedado
 que_lo_haga_oco: Que lo haga Oco

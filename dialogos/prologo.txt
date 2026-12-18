@@ -1,0 +1,71 @@
+# El prólogo: "El día que te fuiste". Ver docs/diseno.md, sección 3.4.
+# TODO esto es BORRADOR: los textos con tu voz los escribís vos.
+# Pasa en el cuarto de Rena, el día que Oco se va de viaje. Es el tutorial.
+# Lugares del cuarto: centro, puerta, pared.
+
+=== inicio
+Narrador: 13 de enero. Hoy Oco se fue de viaje. Un mes entero.
+Rena: Bueno. Un mes. No es tanto. Son… treinta días. Treinta y un días. Muchos días.
+Narrador: Movete con las flechitas (o haciendo click en el piso). Para mirar o usar algo, acercate y apretá Espacio, o hacé click encima.
+[marcar inicio]
+
+# Mirar las cosas del cuarto (a la segunda, suena el timbre).
+=== mirar_ventana
+Rena: Ya debe estar en el aeropuerto. O comiendo algo carísimo en el aeropuerto.
+
+=== mirar_cama
+Rena: Podría dormir todo el mes y despertarme cuando vuelva.
+Rena: …No.
+
+=== mirar_escritorio
+Rena: Las cosas de la facu. Como cuarenta materias. Ahora no.
+
+=== mirar_mesita
+Rena: Mi mesita de luz. Un cargador, una vela, un caramelo de hace tres meses.
+
+=== mirar_buzon
+Rena: Vacío. ¿Qué esperabas, Rena? Se fue hace una hora.
+
+=== mirar_puerta
+Rena: No. No lo voy a ir a buscar al aeropuerto.
+
+=== timbre
+[temblor 2]
+Narrador: ¡Riiing!
+Rena: ¿Y ahora? ¿Quién toca el timbre?
+[marcar timbre]
+
+=== duna_llega
+[burbuja Duna ¡guau!]
+Rena: ¿Duna?
+[caminar Duna centro]
+Rena: ¿Qué hacés acá sola? ¿Y Oco? ¿Cómo llegaste?
+Narrador: Duna trae algo en la boca. Lo deja en el piso, a tus pies.
+
+=== regalo
+Narrador: Es una caja envuelta, medio torcida. Tiene un post-it pegado:
+Narrador: «No toques esto, todavía no está terminado. —Oco»
+Rena: …
+? Tocarlo
+    Rena: Bueno. Una tocadita nada más.
+    [abrir_regalo]
+    Oco: (Desde adentro, muy lejos.) ¿Duna? ¿Llegaste?
+    Oco: Bueno… creo que estoy adentro. ¿Me venís a buscar?
+    Rena: ¿Oco? ¿¡OCO!?
+? No tocarlo
+    Rena: No. Dice que no. Respeto los post-its.
+    [duna_empuja]
+    Narrador: Duna empuja la caja hacia vos con el hocico. Y te mira.
+
+=== despues
+Narrador: En la pared apareció un corcho lleno de marcos vacíos. Uno brilla.
+Rena: ¿Qué es esto? ¿Fotos? ¿Nuestras?
+[burbuja Duna !]
+Narrador: Si no sabés qué hacer, tocá "Olfato de Duna": te muestra el camino. Y a Duna se la puede acariciar (click en ella). Mucho. Siempre.
+Rena: Está bien, Duna. Vamos a buscarlo.
+
+# clave: texto. Cambiá sólo el texto, no la clave.
+=== textos
+objetivo_cuarto: Mirá tu cuarto
+objetivo_puerta: Alguien toca el timbre
+objetivo_regalo: ¿Qué trajo Duna?

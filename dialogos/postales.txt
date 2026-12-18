@@ -1,0 +1,10 @@
+# LAS POSTALES. Las escribe Oco, "desde adentro de los recuerdos": una por día del viaje.
+# Rena las encuentra en el buzón de su cuarto (si un día no juega, se acumulan).
+# Una línea por día, en orden: la primera es la del día 1 (el 13/01), la segunda la del día 2…
+# Cortitas: un chiste, una pista, algo lindo. Se leen en 20 segundos.
+# Si falta la de un día, aparece "[BORRADOR: la postal del día N]".
+
+=== postales (lista)
+[BORRADOR] Día 1. Si estás leyendo esto, ya tocaste lo que no tenías que tocar. Bien hecho.
+[BORRADOR] Día 2. Acá adentro hace calor. Y hay un perro que se parece mucho a Duna. Raro.
+[BORRADOR] Día 3. Hoy me acordé de algo que dijiste hace mucho. Te lo cuento cuando nos veamos.

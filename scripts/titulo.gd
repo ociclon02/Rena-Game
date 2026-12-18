@@ -85,7 +85,8 @@ func _jugar() -> void:
 	var tw := create_tween()
 	tw.tween_property(_fundido, "color:a", 1.0, 0.5)
 	await tw.finished
-	Juego.ir_a("cuarto")
+	# La primera vez, el prólogo; después, directo al cuarto.
+	Juego.ir_a("cuarto" if Estado.zona_completada("prologo") else "prologo")
 
 
 func _dibujar_fondo() -> void:

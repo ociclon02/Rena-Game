@@ -8,6 +8,7 @@ const ESCENAS := {
 	"titulo": "res://escenas/titulo.tscn",
 	"creditos": "res://escenas/creditos.tscn",
 	"cuarto": "res://escenas/cuarto.tscn",
+	"prologo": "res://escenas/zonas/prologo.tscn",
 	"facu": "res://escenas/zonas/facu.tscn",
 	"rifas": "res://escenas/zonas/rifas.tscn",
 	"retiro": "res://escenas/zonas/retiro.tscn",

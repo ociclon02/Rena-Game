@@ -1,4 +1,4 @@
-# El cuarto de Rena (PROVISORIO: el de verdad se arma en el paso C2 del plan).
+# El cuarto de Rena (el hub). Las postales están en postales.txt y la carta en carta.txt.
 
 # Cuando aparece la foto de una zona recién terminada. {zona} = el nombre del recuerdo.
 === foto_nueva
@@ -14,9 +14,52 @@ Rena: Ahora no. Tengo que encontrar a Oco.
 Rena: Bueno, cinco minutitos… No. Concentrate, Rena.
 [burbuja Duna zzz]
 
+# La ventana: qué día del viaje es. {dia} = el día (1 = el 13/01), {faltan} = días para que vuelva.
+=== ventana
+si antes:
+    Rena: Todavía no se fue. [Esto sólo se ve antes del 13/01, probando: está todo abierto.]
+sino si vuelve_hoy:
+    Rena: Hoy vuelve. ¡HOY VUELVE!
+sino si faltan == 1:
+    Rena: Día {dia} del viaje. Mañana vuelve.
+sino:
+    Rena: Día {dia} del viaje. Faltan {faltan} días.
+
+=== puerta (rotando)
+Rena: No. No lo voy a ir a buscar al aeropuerto.
+Rena: Si salgo por esa puerta, ¿lo encuentro? No. Está adentro de los recuerdos.
+
+# Las velas (una por día). Lo que escribe NO se guarda.
+=== vela_ya
+Narrador: Hoy ya prendiste una. Mañana podés prender otra.
+
+=== vela_prendida
+Narrador: La vela queda prendida. (Ya van {velas}.)
+
 # clave: texto. Cambiá sólo el texto, no la clave.
 === textos
-objetivo: Entrá a un recuerdo por la puerta
+objetivo: Tocá un marco que brilla para entrar a ese recuerdo
+objetivo_postal: Llegó una postal: está en el buzón
+objetivo_todo: Ya están abiertos todos los recuerdos
+objetivo_esperar: El próximo recuerdo se abre en {dias} días. Mientras, el buzón y la carta.
+marco_cerrado: Todavía no se abre
+falta_un_dia: Este se abre mañana.
+faltan_dias: Este se abre en {dias} días.
+todavia_no: [Este recuerdo todavía no está hecho.]
+buzon_vacio: No hay postales. Mañana llega otra.
+postales_todas: Las postales
+postal_titulo: Postal del día {dia}
+postal_firma: — Oco, desde adentro de los recuerdos
+postal_falta: [BORRADOR: la postal del día {dia}. La escribís vos.]
+dia: Día
+carta_vacia: Todavía no tengo ningún pedazo de la carta.
+carta_titulo: La carta
+carta_pie: {n} de {total} pedazos
+vela_titulo: ¿Por qué querés rezar hoy? Si querés, escribilo (o no escribas nada).
+vela_placeholder: …
+vela_aviso: Esto no se guarda en ningún lado y nadie lo va a leer nunca. Sólo queda la vela prendida.
+vela_ahora_no: Ahora no
+vela_prender: Prender una vela
 foto_facu: El cumple de Facu
 foto_rifas: Las rifas
 foto_retiro: El retiro

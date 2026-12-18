@@ -23,6 +23,7 @@ const POR_DEFECTO := {
 	"pedazos_carta": [],       # ids de los pedazos de la carta que ya tiene
 	"oraciones": {},           # lugar -> intención elegida (nunca texto libre)
 	"velas": 0,                # cuántas veces rezó en su cuarto (el texto NO se guarda)
+	"ultima_vela": -999,       # el día del viaje en que prendió la última (una por día)
 	"figuritas": [],           # ids de figuritas encontradas
 	"postales_leidas": [],     # días de postal ya leídos
 	"contador_que": 0,         # cuántas veces Oco dijo "¿qué?"

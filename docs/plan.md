@@ -100,7 +100,12 @@ Cada ítem es los pasos 1 a 4 de la receta (sección 4). Listo cuando: se juega 
 - [ ] **B7 · Puerto Madero** (el ensayo con "¿qué?", "Que nada arruine el momento")
 - [ ] **B8 · El presente** (la revelación)
 - [ ] **B9 · El futuro** (construir los planes, fin de la carta, el cordón)
-- [ ] **B10 · Prólogo + cuarto de Rena** (tutorial; el hub con puertas por fecha, la carta, las postales)
+- [ ] **B10 · Prólogo + cuarto de Rena.** Hecho (18/12): el prólogo como tutorial (mirar el cuarto, el
+      timbre, Duna con el regalo, el post-it, la voz de Oco, el olfato) y el hub: se entra a los recuerdos
+      por los marcos que brillan en la pared de fotos (según la fecha), el buzón con una postal por día, la
+      carta con los pedazos juntados, las velas (una por día; lo escrito no se guarda) y la ventana con el
+      día del viaje. Antes del 13/01 está todo abierto, para probar. Falta: las postales y la carta (tuyas),
+      el álbum de figuritas, y que lo juegues.
 - [ ] **B11 · Zonas de margen, si hay con qué:** Jobs (6b), Areco (8), Tres Arroyos (9). Ninguna toca el
       hilo principal: se pueden sumar o sacar sin romper nada.
 

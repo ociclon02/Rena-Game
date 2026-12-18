@@ -253,7 +253,9 @@ encuentra en su cuarto de esa época, triste y confundida, y entra en su sueño.
   dibujito). Se leen en 20 segundos; si un día no juega, se acumulan.
 - **La carta:** pantalla donde se van uniendo los pedazos.
 - **Las velas** (ver 5) y **el álbum de figuritas** (ver 6).
-- **Puertas a las zonas:** se abren según la fecha.
+- **Puertas a las zonas:** se abren según la fecha. *Hecho así (18/12):* no hay puertas; **se entra por
+  los marcos de la pared de fotos**. El marco de un recuerdo abierto brilla; el de uno cerrado dice en
+  cuántos días se abre; el de uno terminado tiene su foto. Antes del 13/01 está todo abierto (para probar).
 
 ---
 

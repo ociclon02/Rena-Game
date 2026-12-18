@@ -1,20 +1,33 @@
 extends Sala
-## La habitación de Rena (provisoria). La pared de fotos tiene un marco por recuerdo, en el orden
-## del juego; cada zona terminada pone su foto. La foto de la zona recién terminada aparece animada.
+## El cuarto de Rena (el hub), en cajas grises. Desde acá se entra a todo:
+##   - **La pared de fotos:** un marco por recuerdo, en el orden del juego. El marco de un recuerdo que
+##     ya se abrió (según la fecha) **brilla**: tocándolo se entra. El de uno terminado tiene su foto
+##     (tocándola se mira). El de uno que todavía no se abrió dice en cuántos días.
+##   - **El buzón:** una postal de Oco por día (las de los días sin jugar se acumulan).
+##   - **El escritorio:** la carta, con los pedazos que ya juntó.
+##   - **Las velas:** rezar con una velita, una por día. Lo que escribe no se guarda nunca.
+##   - **La ventana:** qué día del viaje es y cuánto falta para que vuelva Oco.
+## La foto de la zona recién terminada aparece animada. Textos en `dialogos/cuarto.txt`.
+## El prólogo usa esta misma habitación (prologo/cuarto_prologo.gd).
 
 const MARCO := Vector2(28, 20)
-const PARED_FOTOS := Rect2(126, 16, 228, 64)
+const PARED_FOTOS := Rect2(126, 28, 228, 62)
 const COLORES_FOTO := [
 	Color(0.95, 0.72, 0.45), Color(0.9, 0.55, 0.5), Color(0.98, 0.85, 0.45), Color(0.6, 0.75, 0.55),
 	Color(0.55, 0.65, 0.85), Color(0.95, 0.9, 0.75), Color(0.85, 0.6, 0.4), Color(0.45, 0.5, 0.75),
 	Color(0.75, 0.6, 0.8), Color(0.6, 0.8, 0.8), Color(0.95, 0.65, 0.6), Color(1.0, 0.95, 0.85),
 ]
 
-var puerta_rifas: Bloque
-var puerta_facu: Bloque
-var puerta_retiro: Bloque
 var foto_animando := false
-var _marcos := {}          ## id de zona -> posición del marco (abajo al centro)
+var marcos_bloque := {}     ## id de zona -> el bloque clickeable de su marco (o su foto)
+var buzon: Bloque
+var escritorio: Bloque
+var mesita: Bloque
+var ventana: Bloque
+var puerta: Bloque
+var con_pared := true       ## el prólogo la apaga hasta que se abre el regalo
+var _marcos := {}           ## id de zona -> posición del marco (abajo al centro)
+var _t := 0.0
 
 
 func construir() -> void:
@@ -23,32 +36,44 @@ func construir() -> void:
 	for i in ids.size():
 		var columna := i % 6
 		var fila := i / 6
-		var x := PARED_FOTOS.position.x + 16 + columna * 39
-		var y := PARED_FOTOS.position.y + 26 + fila * 30
-		_marcos[ids[i]] = Vector2(x, y)
-		if ids[i] in Estado.datos.zonas_completadas and ids[i] != Juego.recien_completada:
-			_poner_foto(ids[i], i)
+		_marcos[ids[i]] = Vector2(PARED_FOTOS.position.x + 16 + columna * 39, PARED_FOTOS.position.y + 26 + fila * 30)
 	var cama := bloque(Vector2(80, 196), Vector2(78, 40), Color(0.95, 0.8, 0.55), "", "Cama", _cama)
 	cama.punto_llegada_relativo = Vector2(48, -6)
-	puerta_facu = bloque(Vector2(373, 112), Vector2(34, 64), Color(0.62, 0.45, 0.35), "CUMPLE", "El cumple de Facu", _ir_a.bind("facu"))
-	puerta_facu.punto_llegada_relativo = Vector2(0, 12)
-	puerta_rifas = bloque(Vector2(411, 112), Vector2(34, 64), Color(0.55, 0.4, 0.3), "RIFAS", "Las rifas", _ir_a.bind("rifas"))
-	puerta_rifas.punto_llegada_relativo = Vector2(0, 12)
-	puerta_retiro = bloque(Vector2(449, 112), Vector2(34, 64), Color(0.45, 0.55, 0.4), "RETIRO", "El retiro", _ir_a.bind("retiro"))
-	puerta_retiro.punto_llegada_relativo = Vector2(0, 12)
-	marcas = {
-		"centro": Vector2(240, 190),
-		"puerta_rifas": Vector2(411, 124),
-		"puerta_facu": Vector2(373, 124),
-		"puerta_retiro": Vector2(449, 124),
-		"pared": Vector2(240, 124),
-	}
+	ventana = bloque(Vector2(58, 76), Vector2(60, 50), Color(0, 0, 0, 0), "", "Ventana", _ventana)
+	ventana.punto_llegada_relativo = Vector2(0, 48)
+	puerta = bloque(Vector2(432, 116), Vector2(40, 66), Color(0.6, 0.42, 0.3), "", "Puerta", _puerta)
+	puerta.punto_llegada_relativo = Vector2(0, 10)
+	buzon = bloque(Vector2(394, 92), Vector2(20, 16), Color(0.85, 0.35, 0.3), "", "Buzón", _buzon)
+	buzon.punto_llegada_relativo = Vector2(0, 32)
+	escritorio = bloque(Vector2(370, 200), Vector2(64, 26), Color(0.62, 0.45, 0.32), "", "Escritorio", _carta)
+	escritorio.punto_llegada_relativo = Vector2(0, 14)
+	mesita = bloque(Vector2(150, 172), Vector2(22, 18), Color(0.7, 0.52, 0.36), "", "Mesita de luz", _velas)
+	mesita.punto_llegada_relativo = Vector2(0, 14)
+	marcas = {"centro": Vector2(240, 190), "puerta": Vector2(432, 128), "pared": Vector2(240, 124)}
+	if con_pared:
+		armar_pared()
+
+
+## Los marcos de la pared: foto (terminada), marco que brilla (abierta) o cerrado.
+func armar_pared() -> void:
+	con_pared = true
+	var ids := _recuerdos()
+	for i in ids.size():
+		var id: String = ids[i]
+		if id in Estado.datos.zonas_completadas and id != Juego.recien_completada:
+			marcos_bloque[id] = _poner_foto(id, i)
+		elif id not in Estado.datos.zonas_completadas:
+			var abierto := Calendario.zona_abierta(id)
+			var nombre := Guion.texto("cuarto/textos", "foto_" + id) if abierto else Guion.texto("cuarto/textos", "marco_cerrado")
+			var b := bloque(_marcos[id], MARCO - Vector2(2, 2), Color(1, 1, 1, 0.0), "", nombre, _tocar_marco.bind(id))
+			b.punto_llegada_relativo = Vector2(0, 124 - _marcos[id].y)
+			marcos_bloque[id] = b
+	queue_redraw()
 
 
 func punto_entrada(desde: String) -> Vector2:
-	var puertas := {"facu": 373, "rifas": 411, "retiro": 449}
-	if puertas.has(desde):
-		return Vector2(puertas[desde], 128)
+	if _marcos.has(desde):
+		return Vector2(_marcos[desde].x, 132)
 	return Vector2(240, 200)
 
 
@@ -63,21 +88,45 @@ func despues_de_entrar(_desde: String) -> void:
 	if nueva != "" and _marcos.has(nueva):
 		Juego.recien_completada = ""
 		await _foto_nueva(nueva)
+	zona.hud.set_objetivo(texto_objetivo())
 
 
 func texto_objetivo() -> String:
-	return Guion.texto("cuarto/textos", "objetivo")
+	if not con_pared:
+		return ""
+	if _proximo_recuerdo() != "":
+		return Guion.texto("cuarto/textos", "objetivo")
+	if _postal_nueva() >= 0:
+		return Guion.texto("cuarto/textos", "objetivo_postal")
+	var prox := Calendario.proxima_apertura()
+	if prox.is_empty():
+		return Guion.texto("cuarto/textos", "objetivo_todo")
+	return Guion.texto("cuarto/textos", "objetivo_esperar", {"dias": prox.dias})
 
 
 func objetivo_olfato() -> Variant:
-	if not Estado.zona_completada("facu"):
-		return puerta_facu.punto_llegada()
-	if not Estado.zona_completada("rifas"):
-		return puerta_rifas.punto_llegada()
-	return puerta_retiro.punto_llegada()
+	var id := _proximo_recuerdo()
+	if id != "":
+		return marcos_bloque[id].punto_llegada()
+	if _postal_nueva() >= 0:
+		return buzon.punto_llegada()
+	return null
 
 
-# --- Fotos --------------------------------------------------------------------
+## El primer recuerdo abierto que todavía no se jugó ("" si no hay).
+func _proximo_recuerdo() -> String:
+	for id in _recuerdos():
+		if Calendario.zona_abierta(id) and not Estado.zona_completada(id) and Juego.ESCENAS.has(id):
+			return id
+	return ""
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	queue_redraw()   # el brillo de los marcos abiertos y las velitas
+
+
+# --- Fotos y marcos -------------------------------------------------------------
 
 func _recuerdos() -> Array:
 	var ids := []
@@ -85,6 +134,18 @@ func _recuerdos() -> Array:
 		if id != "prologo":
 			ids.append(id)
 	return ids
+
+
+func _tocar_marco(id: String) -> void:
+	if not Calendario.zona_abierta(id):
+		var dias := Calendario.dias_para_abrir(id)
+		Efectos.burbuja(zona.rena, Guion.texto("cuarto/textos", "falta_un_dia" if dias == 1 else "faltan_dias",
+				{"dias": dias}), 1.8, zona.rena.tamano.y)
+		return
+	if not Juego.ESCENAS.has(id):
+		Efectos.burbuja(zona.rena, Guion.texto("cuarto/textos", "todavia_no"), 1.8, zona.rena.tamano.y)
+		return
+	_ir_a(id)
 
 
 func _poner_foto(id: String, indice: int) -> Bloque:
@@ -112,7 +173,11 @@ func _foto_nueva(id: String) -> void:
 	foto_animando = true
 	zona.bloqueado = true
 	await zona.get_tree().create_timer(0.5).timeout
+	if marcos_bloque.has(id):
+		clickeables.erase(marcos_bloque[id])
+		marcos_bloque[id].queue_free()
 	var foto := _poner_foto(id, _recuerdos().find(id))
+	marcos_bloque[id] = foto
 	foto.scale = Vector2(2.2, 2.2)
 	foto.modulate = Color(3, 3, 3, 0)
 	var tw := foto.create_tween().set_parallel()
@@ -135,14 +200,114 @@ func _mirar_foto(id: String) -> void:
 		grande.cerrar()
 
 
-func _cama() -> void:
-	await Guion.correr("cuarto/cama", self)
-
-
 func _ir_a(id: String) -> void:
 	zona.bloqueado = true
 	await zona.fundir(1.0, 0.4)
 	Juego.ir_a(id)
+
+
+# --- El buzón (las postales) ----------------------------------------------------
+
+## El primer día con postal sin leer (-1 si no hay).
+func _postal_nueva() -> int:
+	for dia in Calendario.postales_disponibles():
+		if dia not in Estado.datos.postales_leidas:
+			return dia
+	return -1
+
+
+func _buzon() -> void:
+	var dia := _postal_nueva()
+	var postales := Guion.lista("postales/postales")
+	if dia < 0:
+		if Estado.datos.postales_leidas.is_empty():
+			Efectos.burbuja(zona.rena, Guion.texto("cuarto/textos", "buzon_vacio"), 1.8, zona.rena.tamano.y)
+			return
+		# Releer las que ya leyó.
+		var todas := []
+		var leidas: Array = Estado.datos.postales_leidas.duplicate()
+		leidas.sort()
+		for d in leidas:
+			todas.append("%s %d: %s" % [Guion.texto("cuarto/textos", "dia"), int(d) + 1, _texto_postal(postales, int(d))])
+		zona.bloqueado = true
+		await Hoja.mostrar(zona, Guion.texto("cuarto/textos", "postales_todas"), todas)
+		zona.bloqueado = false
+		return
+	zona.bloqueado = true
+	Sonido.efecto("papel")
+	await Hoja.mostrar(zona, Guion.texto("cuarto/textos", "postal_titulo", {"dia": dia + 1}),
+			[_texto_postal(postales, dia)], Guion.texto("cuarto/textos", "postal_firma"))
+	Estado.datos.postales_leidas.append(dia)
+	Estado.guardar()
+	zona.bloqueado = false
+	zona.hud.set_objetivo(texto_objetivo())
+
+
+func _texto_postal(postales: Array, dia: int) -> String:
+	if dia < postales.size():
+		return postales[dia]
+	return Guion.texto("cuarto/textos", "postal_falta", {"dia": dia + 1})
+
+
+# --- La carta -------------------------------------------------------------------
+
+func _carta() -> void:
+	var tiene: Array = Estado.datos.pedazos_carta
+	if tiene.is_empty():
+		Efectos.burbuja(zona.rena, Guion.texto("cuarto/textos", "carta_vacia"), 1.8, zona.rena.tamano.y)
+		return
+	var parrafos := []
+	var hueco := false
+	var total := 0
+	for id in Calendario.APERTURA_ZONAS:
+		if not Guion.existe("carta/" + id):
+			continue
+		total += 1
+		if id in tiene:
+			parrafos.append_array(Guion.lista("carta/" + id))
+			hueco = false
+		elif not hueco:
+			parrafos.append("( … )")
+			hueco = true
+	zona.bloqueado = true
+	await Hoja.mostrar(zona, Guion.texto("cuarto/textos", "carta_titulo"), parrafos,
+			Guion.texto("cuarto/textos", "carta_pie", {"n": tiene.size(), "total": total}))
+	zona.bloqueado = false
+
+
+# --- Las velas ------------------------------------------------------------------
+
+func _velas() -> void:
+	var hoy := Calendario.dia_del_viaje()
+	if Estado.datos.ultima_vela == hoy:
+		await Guion.correr("cuarto/vela_ya", self)
+		return
+	zona.bloqueado = true
+	var prendio := await RezarConVela.mostrar(zona)
+	zona.bloqueado = false
+	if prendio:
+		Estado.datos.velas += 1
+		Estado.datos.ultima_vela = hoy
+		Estado.guardar()
+		Sonido.efecto("campanita")
+		Efectos.texto_flotante(self, mesita.position + Vector2(0, -26), "✦", Color(1, 0.85, 0.4))
+		await Guion.correr("cuarto/vela_prendida", self, {"velas": Estado.datos.velas})
+
+
+# --- Lo demás -----------------------------------------------------------------
+
+func _cama() -> void:
+	await Guion.correr("cuarto/cama", self)
+
+
+func _ventana() -> void:
+	var dia := Calendario.dia_del_viaje()
+	await Guion.correr("cuarto/ventana", self, {"antes": Calendario.antes_del_viaje(), "dia": dia + 1,
+			"faltan": maxi(0, Calendario.dia_de_la_vuelta() - dia), "vuelve_hoy": dia >= Calendario.dia_de_la_vuelta()})
+
+
+func _puerta() -> void:
+	await Guion.correr("cuarto/puerta", self)
 
 
 func _draw() -> void:
@@ -154,10 +319,31 @@ func _draw() -> void:
 	draw_rect(Rect2(28, 26, 60, 50), Color(0.75, 0.88, 0.98))         # ventana
 	draw_rect(Rect2(28, 26, 60, 50), Color(0.85, 0.68, 0.5), false, 2.0)
 	draw_line(Vector2(58, 26), Vector2(58, 76), Color(0.85, 0.68, 0.5), 2.0)
-	# La pared de fotos: un corcho con los marcos vacíos
+	# El picaporte de la puerta
+	draw_circle(Vector2(442, 84), 2.0, Color(0.95, 0.85, 0.45))
+	# Las velas en la mesita (una por cada vez que rezó; todas prendidas)
+	var velas: int = mini(Estado.datos.velas, 24)
+	for k in velas:
+		var p := mesita.position + Vector2(-8 + (k % 6) * 3.2, -18 - (k / 6) * 0.0 - 2.0 * (k / 6))
+		draw_rect(Rect2(p, Vector2(2, 4)), Color(0.98, 0.96, 0.9))
+		draw_circle(p + Vector2(1, -1.5 + sin(_t * 8.0 + k) * 0.4), 1.2, Color(1.0, 0.75, 0.3))
+	# El buzón con postal nueva
+	if con_pared and _postal_nueva() >= 0:
+		draw_string(ThemeDB.fallback_font, buzon.position + Vector2(-3, -20 + sin(_t * 4.0) * 1.5), "!",
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.85, 0.25, 0.3))
+	if not con_pared:
+		return
+	# La pared de fotos: un corcho con los marcos
 	draw_rect(PARED_FOTOS, Color(0.82, 0.66, 0.46))
 	draw_rect(PARED_FOTOS, Color(0.6, 0.45, 0.3), false, 2.0)
 	for id in _marcos:
 		var p: Vector2 = _marcos[id]
-		draw_rect(Rect2(p - Vector2(MARCO.x / 2.0, MARCO.y), MARCO), Color(1, 1, 1, 0.25))
-		draw_rect(Rect2(p - Vector2(MARCO.x / 2.0, MARCO.y), MARCO), Color(0.55, 0.4, 0.28, 0.6), false, 1.0)
+		var r := Rect2(p - Vector2(MARCO.x / 2.0, MARCO.y), MARCO)
+		var abierto := Calendario.zona_abierta(id) and not Estado.zona_completada(id)
+		draw_rect(r, Color(1, 1, 1, 0.25) if not abierto else Color(1, 0.95, 0.7, 0.55 + 0.25 * sin(_t * 3.0)))
+		draw_rect(r, Color(0.55, 0.4, 0.28, 0.6), false, 1.0)
+		if abierto and Juego.ESCENAS.has(id):
+			draw_rect(r.grow(1.5 + sin(_t * 3.0)), Color(1, 0.85, 0.35, 0.8), false, 1.5)
+		elif not Calendario.zona_abierta(id):
+			draw_string(ThemeDB.fallback_font, r.position + Vector2(0, 14), "%dd" % Calendario.dias_para_abrir(id),
+					HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 8, Color(0.5, 0.4, 0.35, 0.8))

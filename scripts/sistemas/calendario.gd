@@ -39,15 +39,28 @@ func dia_del_viaje() -> int:
 	return floori(float(segundos_hoy - segundos_inicio) / 86400.0)
 
 
+## true antes del 13/01: todavía no arrancó el viaje. Mientras tanto está todo abierto, para que Oco
+## pueda probar el juego entero (también en la página). Rena recibe el link el día 0.
+func antes_del_viaje() -> bool:
+	return dia_del_viaje() < 0
+
+
 func zona_abierta(id_zona: String) -> bool:
 	if not APERTURA_ZONAS.has(id_zona):
 		push_warning("Zona desconocida: %s" % id_zona)
 		return false
-	return dia_del_viaje() >= APERTURA_ZONAS[id_zona]
+	return antes_del_viaje() or dia_del_viaje() >= APERTURA_ZONAS[id_zona]
+
+
+## El día del viaje en que vuelve Oco (cuando se abre "El futuro").
+func dia_de_la_vuelta() -> int:
+	return APERTURA_ZONAS["futuro"]
 
 
 ## Días que faltan para que se abra una zona (0 si ya está abierta).
 func dias_para_abrir(id_zona: String) -> int:
+	if antes_del_viaje():
+		return 0
 	return maxi(0, APERTURA_ZONAS.get(id_zona, 0) - dia_del_viaje())
 
 
@@ -69,5 +82,8 @@ func proxima_apertura() -> Dictionary:
 
 
 ## Cuántas postales hay disponibles: una por día desde que se fue (las de días sin jugar se acumulan).
+## Antes del viaje están todas (para probar).
 func postales_disponibles() -> int:
-	return maxi(0, dia_del_viaje() + 1)
+	if antes_del_viaje():
+		return dia_de_la_vuelta() + 1
+	return mini(maxi(0, dia_del_viaje() + 1), dia_de_la_vuelta() + 1)
