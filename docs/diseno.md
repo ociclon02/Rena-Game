@@ -131,7 +131,7 @@ Tamaño: **C** = corta (~5 min), **M** = mediana (~8 min), **G** = grande (~12 m
 | ~~1~~ | ~~Grupo misionero~~ | | **Sacada (14/12):** Oco prefiere que el juego arranque directo en el cumple de Facu. Lo bueno que tenía se pasa al cumple (ver abajo) | | |
 | 2 | **Cumple de Facu** (el primo de Oco): **la primera zona**. Ficha: [zonas/cumple_facu.md](zonas/cumple_facu.md) | M | **Duna haciendo lío** en el living (8 travesuras) para que Oco y Rena se crucen; en cada cruce, **"Operación Conquista"** (armar la frase de Oco con tarjetas: principio + tema + remate); cierra con la **foto del GM** (10 segundos para reacomodar la fila) | "El primer día de verdad". El **primer "¿qué?" del juego** (ella dice su nombre, él dice "¿qué?" y lo repite perfecto) | ⏳ falta la música, los estudios, el GM y Facu |
 | 3 | Las rifas (en la **facultad**). Ficha: [zonas/rifas.md](zonas/rifas.md) | G | **"Hoy no salgo de acá sin venderlas todas":** 40 rifas contra reloj, venta al paso con rachas y estaciones (ver 4.1) | "Me quedé sin rifas": todo ese día fue por ella | ⏳ falta qué facultad, qué lugares y qué gente |
-| 4 | Retiro espiritual | M | **"La noche de las linternas":** mapa a oscuras, sólo se ve lo que alumbra la linterna; sustos graciosos. Fogón con música | Capilla en silencio, primer "Rezar" | ⏳ falta qué lo hizo especial |
+| 4 | Retiro espiritual | M | ❓ A definir con lo que pasó de verdad. (*"La noche de las linternas" y el fogón eran una propuesta inventada: **no pasaron**, se descartan el 18/12.*) | ❓ (¿capilla, primer "Rezar"? a confirmar) | ⏳ falta qué pasó |
 | 5 | La cena + "amigos" | C | **"La cena donde no pasó nada":** barra de silencio incómodo y temas cada vez más absurdos (*el clima → el clima en Noruega → ¿te gustan las piedras?*). En la parte de "amigos", lo que Oco dice vs. lo que piensa; se lo puede pellizcar para que diga la verdad, pero se acobarda | Llueve un poco al salir; carta: lo que sentía de verdad | ✅ |
 | 5b | El sueño | C | Sin minijuego | Ver 4.2 | ⏳ falta lo de la abuela |
 | 6 | Misión a Chaco, Lote 20 | G | **"La cocina de la misión":** cortar clickeando, revolver en círculos, servir arrastrando; pedidos ridículos, Duna roba el chorizo, se mete una gallina (un *Overcooked* sin perder) | Misa, rezar juntos y **el mástil**: la jugadora controla a la Rena del pasado (la única vez) y se sienta al lado de Oco | ✅ (se puede enriquecer) |
@@ -336,7 +336,7 @@ El orden de trabajo (sin fechas) está en [plan.md](plan.md).
 - [ ] **Duna:** fotos (color, orejas, cola) y manías.
 - [ ] **Fecha exacta de vuelta** del viaje.
 - [ ] **Planes a futuro** para la zona 11.
-- [ ] **Canciones** importantes para ustedes (para el fogón, el karaoke o la música de fondo).
+- [ ] **Canciones** importantes para ustedes (para el karaoke o la música de fondo).
 - [ ] **La carta** (Oco).
 - [ ] **Las postales**: unas 30 líneas cortas (Oco, con ayuda).
 
