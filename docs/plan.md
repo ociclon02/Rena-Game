@@ -184,8 +184,8 @@ integro la anterior.
 7. **Chaco y Puerto Madero:** detalles que quieras sumar.
 8. **El futuro:** la lista de planes.
 9. **La carta** (un pedazo por zona; conviene escribirla entera de una, para que tenga un hilo, y
-    después cortarla).
-10. **Las postales** (~30 líneas cortas).
+    después cortarla). **Decidido el 18/12: la carta y las postales las escribís al final de todo.**
+10. **Las postales** (~30 líneas cortas), también al final.
 11. **Canciones** importantes para ustedes.
 
 Si algo de esto no llega a tiempo para su zona, yo dejo un borrador marcado con `[BORRADOR]` y seguimos:
