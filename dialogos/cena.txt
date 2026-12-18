@@ -166,14 +166,15 @@ Ok, ahora sí me miró.
 ¿Por qué me pongo colorado? Es una cena. Una cena normal.
 ¿Y si le gusto? ¿Y si no?
 
-# El final de la cena. [mirarse] hace que se crucen las miradas; [jazmin_cerrar] lo cierra.
+# El final de la cena. En la cena de verdad no se dijeron nada (ni "amigos": eso fue después, en el parque).
+# [mirarse] hace que se crucen las miradas; [jazmin_cerrar] lo cierra.
 === final
 Narrador: Ya casi no quedaba nada en los platos.
 Oco: (Pensando) Decile. Decile algo. Ahora.
 [mirarse]
 Oco: Bueno… me encantó, eh. Sos re… re…
 Rena: ¿Re qué?
-Oco: Re buena… amiga.
+Oco: Re… ¿pedimos la cuenta?
 [jazmin_cerrar]
 Narrador: Él pensaba lo mismo que ella. Y ninguno de los dos lo dijo.
 Narrador: El jazmín se cerró. Por ahora.

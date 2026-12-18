@@ -18,7 +18,9 @@
 - **En la época de "amigos", mientras veían si se gustaban, compartían mucha música.**
 - **Se mandaban las canciones por WhatsApp, links de Spotify.** Las dos principales, que le mandó Oco:
   **"Watch Your Mouth"** y **"Fishes and Loaves"**, de **Josiah Queen** (130 BPM en 4/4 y 72 BPM en 6/8).
-- ❓ Dónde fue y cómo terminó la cena de verdad (el final del juego, "re buena… amiga", es invento mío).
+- **En la cena no se dijeron nada explícito** (ni "amigos": eso fue después, en el parque; ver `sueno.md`).
+- **El jazmín le hace acordar mucho a su abuela, Susana:** la representa a ella.
+- ❓ Dónde fue.
 
 ## Lo que pidió Oco (17-18/12)
 
@@ -51,7 +53,7 @@ primer nivel que **no es top-down**. Todo lo que no está en "El recuerdo" es in
      las papas a Oco.
 3. **El cambio de silla** (la misma `mesa.gd`, desde el lado de Oco): ahora se ve a Rena (con la ropa que
    eligió) y los pensamientos de él, que son casi los mismos que los de ella. Al final él casi le dice
-   algo: "Sos re… re… buena amiga". **El jazmín se cierra, pase lo que pase.** De acá sale la foto de la
+   algo: "Sos re… re… ¿pedimos la cuenta?". **El jazmín se cierra, pase lo que pase.** De acá sale la foto de la
    pared: Rena del otro lado de la mesa.
 4. **"Amigos"** (`chat.gd` + `ritmo.gd`): el celular de Rena, el chat con Oco. Él le manda "Watch Your
    Mouth"; se toca y arranca el **juego de ritmo** (flechitas que bajan, sin perder). Ella contesta, pasan
