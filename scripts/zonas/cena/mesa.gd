@@ -506,6 +506,11 @@ func bot() -> void:
 		await get_tree().process_frame
 	await zona.bot_esperar(0.5)
 	await zona.bot_foto("c03_mesa" if not desde_oco else "c06_silla")
+	if not desde_oco:
+		# Primero, sin comer: que le pregunte algo con la boca vacía.
+		arriba = false
+		while preguntas == 0 and jugando:
+			await get_tree().process_frame
 	var vueltas := 0
 	while jugando and is_inside_tree():
 		if Dialogo.activo or zona.escenas_activas > 0:
