@@ -123,7 +123,8 @@ Los pasos 5 a 8 de la receta, zona por zona, en orden de apertura. Lo que es com
       ladrar, sentarse), y después los de cada zona.
 - [ ] **C3 · Retratos base** (vos, con Nano Banana): Rena y Oco aprobados; las demás expresiones y los
       personajes nuevos, cuando una zona los necesite.
-- [ ] **C4 · Zona por zona:** escenarios y sprites, diálogos con tu voz y su pedazo de carta, música,
+- [ ] **C4 · Zona por zona:** (ojo: el sueño en Cuenca tiene que ser **muy hermoso y muy detallado**, casi todo
+  flores y jazmines, poca tierra; ver `docs/zonas/sueno.md`) escenarios y sprites, diálogos con tu voz y su pedazo de carta, música,
       sonidos, juice, figuritas escondidas y la pasada de control. Se sube a la web al terminar cada una.
 
 ### Fase D · Cierre

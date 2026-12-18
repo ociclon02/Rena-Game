@@ -47,6 +47,14 @@ Renas, Susana regando, el jazmín roto que vuelve a florecer y el abrazo. Lo dem
    a estar bien, Renatita."* Mira a la jugadora y sonríe. La jugadora elige qué decirle a su yo del
    pasado, todo se pone blanco y se despierta. La foto de la pared es el abrazo.
 
+## Para el arte (fase C) — pedido de Oco, 18/12: **muy importante que sea muy hermoso**
+
+- Cuenca en el sueño: **un pasillito cortito de tierra**, pero **principalmente flores**: jazmines y otras
+  flores de ese mismo estilo. **Lleno de color, lleno de cosas hermosas**, árboles y algunas casas, pero
+  **muy hermosas**. Hacerlo muy detallado.
+- Hoy las calles son mucha casa y mucha tierra: en la fase C se da vuelta la proporción (poca tierra,
+  muchísimas flores).
+
 ## Lo que falta
 
 - Las palabras de Susana: pocas, y las escribís vos (o alguien de la familia te pasa una frase suya).
