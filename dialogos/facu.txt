@@ -1,7 +1,8 @@
 # El cumple de Facu. Ficha de la zona: docs/zonas/cumple_facu.md
 # TODO esto es BORRADOR: los diálogos con la voz de Oco los escribís vos.
 # Personajes de esta zona: Oco (el de esa época), Rena (la de esa época), Joaco (del GM, siempre
-# está charlando con Rena), Facu, y gente del GM.
+# está charlando con Rena), Facu, y los del GM: Cata, Valentín, Mori, Santi, Nico, Tete y Tomi.
+# Rena estudia en la UNA (y se queja de la cantidad absurda de materias); Oco, en San Andrés.
 
 === llegada
 [esperar 0.4]
@@ -45,6 +46,9 @@ Oco: Igual gracias.
 === cruce_3
 Oco: (A vos, bajito.) Tercera vez. Ya somos casi amigos. Preguntale qué estudia. No, preguntale vos. No, yo. Ayudame.
 [conquista]
+Rena: ¿Sabés cuántas materias tiene mi carrera? Yo tampoco. Perdí la cuenta en la treinta.
+Rena: Cuando me reciba voy a tener ochenta años. Voy a ir a la entrega del título en andador.
+Oco: Yo te voy a ir a aplaudir. Con mi andador.
 Rena: ¿Sabés qué? Me caés bien.
 Oco: ¿Qué?
 Rena: Que me caés bien.
@@ -79,10 +83,10 @@ remate | …pero no se lo digas a nadie. | -1 | ¿Por qué es un secreto?
 principio | Che… | 0
 principio | Hablando de todo un poco… | 1
 principio | Te hago una pregunta y no te enojes: | -1 | Eso me pone nerviosa.
-tema | ¿vos qué estudiás? | 1 | [BORRADOR: lo que estudia Rena]. ¿Y vos?
+tema | ¿vos qué estudiás? | 1 | Estoy en la UNA. Tengo como cuarenta materias. Me voy a recibir en el año 3000. ¿Y vos?
 tema | ¿vos estudiás para astronauta? | -1 | No. ¿Vos?
 tema | ¿cuál es tu materia favorita del colegio? | 0 | Ya terminé el colegio, Oco.
-remate | Yo estudio [BORRADOR: lo que estudiabas vos]. | 2 | ¡Ah, mirá! ¿Y te gusta?
+remate | Yo estoy en San Andrés. | 2 | ¿Y cuántas materias te quedan? No, no me digas. Me deprime.
 remate | …me lo dijo un perro. | -1 | ¿Qué perro?
 remate | Ojalá lo mismo que yo. | 1
 

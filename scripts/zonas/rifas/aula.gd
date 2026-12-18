@@ -47,7 +47,7 @@ func construir() -> void:
 			alumnos.append(alumno)
 			k += 1
 		bloque(m + Vector2(0, 6), Vector2(36, 14), Color(0.62, 0.46, 0.3))
-	var salir := bloque(Vector2(240, 270), Vector2(70, 10), Color(0.5, 0.38, 0.3), "SALIR", "Volver al pasillo", _salir)
+	var salir := bloque(Vector2(240, 270), Vector2(70, 10), Color(0.5, 0.38, 0.3), "SALIR", "Volver al patio", _salir)
 	salir.punto_llegada_relativo = Vector2(0, -16)
 	marcas = {
 		"puerta": Vector2(240, 250),
@@ -175,6 +175,14 @@ func _atrapar() -> void:
 	zona.registrar_fallo("aula")
 
 
+## Duna ladra (Q) en plena clase: el profe se da vuelta de golpe. Si Rena se estaba moviendo…
+func duna_ladro() -> void:
+	if terminado or distraido or _atrapando:
+		return
+	Efectos.burbuja(profe, Guion.texto("rifas/textos", "profe_perro"), 1.4, profe.tamano.y)
+	_cambiar(MIRANDO)
+
+
 ## "Que lo haga Oco": Oco entra y distrae al profe con una "duda" por el resto de la clase.
 func ayuda_de_oco(_desafio: String) -> void:
 	distraido = true
@@ -245,7 +253,7 @@ func restaurar_completa() -> void:
 
 
 func _salir() -> void:
-	zona.cambiar_sala("pasillo", "aula")
+	zona.cambiar_sala("patio", "aula")
 
 
 func _draw() -> void:

@@ -83,11 +83,16 @@ pensaba ese día ❓, lo escribe Oco) y el Oco de esa época se desvanece "hacia
   la Rena del pasado (ropa de esa época ❓); el Oco del pasado.
 - **Objetos:** control de la tele, picada, almohadones, anteojos, celular de la foto.
 
+## Lo que ya sabemos (18/12)
+
+- **El GM en el cumple:** Valentín, Mori, Cata, Joaco, Santi, Nico, Tete y Tomi.
+- **Qué estudian:** lo mismo que hoy. Rena, en la **UNA** (Universidad Nacional de las Artes), y se queja de
+  la cantidad absurda de materias ("me voy a recibir en mil años"). Oco, en **San Andrés**.
+
 ## Lo que falta saber ❓
 
 - **Qué música le gusta a Rena** (artistas, canciones) y **qué música te gusta a vos**.
-- **Qué estudia ella y qué estudiás vos** (o qué estudiaban en ese momento).
-- **Nombres y un rasgo de 3 o 4 integrantes del GM** (o si preferís que sean genéricos).
+- **Un rasgo de cada uno del GM** (opcional: por ahora son todos iguales menos Joaco).
 - **Facu:** cómo es, alguna muletilla o algo gracioso de él.
 - **Cómo estaba vestida ella ese día**, si te acordás (o la ropa típica de esa época).
 - **El pedazo de carta:** qué pensabas vos ese día.

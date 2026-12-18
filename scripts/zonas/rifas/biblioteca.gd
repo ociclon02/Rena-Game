@@ -45,7 +45,7 @@ func construir() -> void:
 	var dormido := personaje(Vector2(335, 202), Vector2(12, 20), Color(0.6, 0.6, 0.65), "Alguien durmiendo", _dormido)
 	dormido.de_espaldas = true
 	dormido.punto_llegada_relativo = Vector2(0, 22)
-	var salir := bloque(Vector2(240, 270), Vector2(70, 10), Color(0.5, 0.38, 0.3), "SALIR", "Volver al pasillo", _salir)
+	var salir := bloque(Vector2(240, 270), Vector2(70, 10), Color(0.5, 0.38, 0.3), "SALIR", "Volver al patio", _salir)
 	salir.punto_llegada_relativo = Vector2(0, -16)
 	marcas = {"puerta": Vector2(240, 250)}
 
@@ -128,6 +128,15 @@ func _ladrido() -> void:
 		_shh()
 
 
+## Rena hizo ladrar a Duna (Q). En una biblioteca. Bueno.
+func duna_ladro() -> void:
+	if terminado or _en_mimica or _en_shh:
+		return
+	Efectos.temblor(zona, 4.0, 0.3)
+	if _sumar_ruido(RUIDO_LADRIDO):
+		_shh()
+
+
 ## La llama la zona cuando Rena acaricia a Duna.
 func duna_acariciada() -> void:
 	if _nivel_duna > 0:
@@ -185,7 +194,9 @@ func _mimica(indice: int) -> void:
 	var desafio := "mimica_" + e.nombre
 	var lo_hizo_oco := false
 	for paso in _pasos_mimica():
-		var opciones: Array = [paso["correcto"]] + paso["otros"].keys()
+		var otros: Array = paso["otros"].keys()
+		otros.shuffle()
+		var opciones: Array = [paso["correcto"]] + otros.slice(0, 2)
 		opciones.shuffle()
 		gesto_correcto = paso["correcto"]
 		while true:
@@ -230,9 +241,9 @@ func _mimica(indice: int) -> void:
 ## El desafío es "mimica_<nombre del estudiante>".
 func ayuda_de_oco(desafio: String) -> void:
 	await Guion.correr("rifas/oco_ayuda_mimica", self, {"nombre": desafio.trim_prefix("mimica_")})
-	# Oco vuelve a esperar al pasillo.
-	zona.mover_a_sala(zona.oco, zona.salas["pasillo"])
-	zona.oco.position = Vector2(270, 112)
+	# Oco vuelve a esperar al patio.
+	zona.mover_a_sala(zona.oco, zona.salas["patio"])
+	zona.oco.position = Vector2(206, 116)
 	zona.oco.visible = true
 
 
@@ -268,7 +279,7 @@ func _final() -> void:
 		zona.vender(bibliotecaria)
 	else:
 		await Guion.correr("rifas/biblio_final_ya_compro", self)
-	zona.flags["biblio_completa"] = true
+	zona.flags["biblioteca_completa"] = true
 	zona.guardar_progreso()
 	zona.hud.set_objetivo(texto_objetivo())
 
@@ -301,7 +312,7 @@ func restaurar_completa() -> void:
 
 
 func _salir() -> void:
-	zona.cambiar_sala("pasillo", "biblioteca")
+	zona.cambiar_sala("patio", "biblioteca")
 
 
 func _draw() -> void:

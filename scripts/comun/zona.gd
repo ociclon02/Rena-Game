@@ -325,6 +325,8 @@ func click_en(p: Vector2) -> void:
 	# Si mientras caminaba pasó otra cosa (otro click, un diálogo), no hace nada.
 	if mi_orden != _orden or bloqueado or Dialogo.activo or jugador.position.distance_to(jugador.objetivo) > 2.0:
 		return
+	if not is_instance_valid(c):
+		return   # lo que se clickeó ya no está (alguien que se fue)
 	if absf(c.position.x - jugador.position.x) > 2.0:
 		jugador.mirando = signf(c.position.x - jugador.position.x)
 		jugador.queue_redraw()

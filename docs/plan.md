@@ -86,8 +86,11 @@ Cada ítem es los pasos 1 a 4 de la receta (sección 4). Listo cuando: se juega 
       Oco de la manga), Facu que interrumpe, retos si Duna se sube a la mesa, 3 cruces con "Operación
       Conquista" (tarjetas y química) y la foto del GM (10 segundos para reacomodar la fila), que después
       aparece de verdad en la pared del cuarto. Falta tu parte: los datos reales (ver la ficha).
-- [ ] **B2 · Las rifas:** darle el juguete (contrarreloj blando, buffet con cadena de trueques, mímica con
-      más variedad, grupo de estudio, "el que ya compró") y el arranque en el campus.
+- [ ] **B2 · Las rifas.** Ficha: [zonas/rifas.md](zonas/rifas.md). Hecho (18/12): 40 rifas contra reloj
+      blando (5:30) por el campus; venta al paso con la barrita (rachas, Duna con ojitos, apurados,
+      auriculares, parejas); grupo de estudio y cadena de trueques (resaltador → destapador → buffet →
+      medialuna para el hambriento o +30 s para Oco); aula y biblioteca (mímica con más variedad); el que
+      "ya compró"; final en la parroquia. Falta: que lo juegues y calibrar tiempo y dificultad.
 - [ ] **B3 · Retiro** ("La noche de las linternas", fogón, capilla y el primer "Rezar")
 - [ ] **B4 · La cena + "amigos"** (la barra de silencio incómodo, lo que Oco dice vs. lo que piensa)
 - [ ] **B5 · El sueño** (sin minijuego: el corazón es la escena; Jesús, la abuela, las dos Renas)

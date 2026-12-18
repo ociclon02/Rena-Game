@@ -55,10 +55,13 @@ const ASIENTOS := [Vector2(60, 168), Vector2(84, 168), Vector2(108, 168)]
 const FUERA_DEL_SILLON := [Vector2(164, 192), Vector2(150, 230)]
 const SILLON := Rect2(36, 148, 96, 28)
 const MESA := Rect2(300, 128, 130, 46)
-const FILA_X := 48.0
+const FILA_X := 40.0
 const FILA_Y := 204.0
-const FILA_PASO := 22.0
-const ENCUADRE_FOTO := Rect2(26, 112, 240, 135)   ## lo que sale en la foto (16:9)
+const FILA_PASO := 20.0
+const ENCUADRE_FOTO := Rect2(16, 106, 256, 144)   ## lo que sale en la foto (16:9)
+## Los del GM que están en el cumple (además de Joaco). El 0 es el que se quiere poner en el medio
+## de la foto; el 3 y el 4 empiezan sentados en el sillón.
+const NOMBRES_GM := ["Cata", "Valentín", "Mori", "Santi", "Nico", "Tete", "Tomi"]
 
 var oco_pasado: Personaje
 var rena_pasado: Personaje
@@ -144,10 +147,12 @@ func construir() -> void:
 	joaco.mirando = -1.0
 	facu = personaje(Vector2(330, 120), Vector2(13, 24), Color(0.85, 0.75, 0.3), "Facu", _hablar.bind("facu"))
 	var colores := [Color(0.7, 0.55, 0.8), Color(0.5, 0.65, 0.85), Color(0.9, 0.6, 0.6),
-			Color(0.6, 0.8, 0.75), Color(0.8, 0.65, 0.5)]
-	var lugares := [Vector2(326, 200), Vector2(352, 204), Vector2(390, 196), ASIENTOS[0], ASIENTOS[2]]
-	for i in 5:
-		var g := personaje(lugares[i], Vector2(12, 20 + i % 3), colores[i], "Alguien del GM", _hablar.bind("gm"))
+			Color(0.6, 0.8, 0.75), Color(0.8, 0.65, 0.5), Color(0.95, 0.75, 0.55), Color(0.55, 0.55, 0.75)]
+	var lugares := [Vector2(326, 200), Vector2(352, 204), Vector2(390, 196), ASIENTOS[0], ASIENTOS[2],
+			Vector2(160, 218), Vector2(404, 238)]
+	for i in NOMBRES_GM.size():
+		var g := personaje(lugares[i], Vector2(12, 20 + i % 3), colores[i], NOMBRES_GM[i] + " (del GM)",
+				_hablar.bind("gm"))
 		g.mirando = 1.0 if i % 2 == 0 else -1.0
 		casa[g] = lugares[i]
 		gm.append(g)
@@ -1101,7 +1106,7 @@ func foto_del_gm() -> void:
 	if not is_inside_tree():
 		return
 	# Todos a la fila, frente al sillón. Oco, bien lejos de Rena (y Joaco, pegado a ella).
-	fila = [gm[1], oco_pasado, gm[2], facu, gm[0], gm[3], joaco, rena_pasado, gm[4]]
+	fila = [gm[1], oco_pasado, gm[2], facu, gm[5], gm[0], gm[3], joaco, rena_pasado, gm[4], gm[6]]
 	for i in fila.size():
 		var p: Personaje = fila[i]
 		p.clickeable = false
@@ -1191,8 +1196,9 @@ func _proceso_foto(delta: float) -> void:
 	if _t_colado <= 0.0:
 		_t_colado = 3.4
 		var sc := fila.find(gm[0])
-		if sc != 4:
-			_cambiar_en_fila(sc, sc + int(signf(4 - sc)))
+		var medio := fila.size() / 2
+		if sc != medio:
+			_cambiar_en_fila(sc, sc + int(signf(medio - sc)))
 			Efectos.burbuja(gm[0], Guion.texto("facu/textos", "gm_al_medio"), 1.0, gm[0].tamano.y)
 
 

@@ -130,7 +130,7 @@ Tamaño: **C** = corta (~5 min), **M** = mediana (~8 min), **G** = grande (~12 m
 | 0 | Prólogo: el cuarto de Rena | C | Tutorial: caminar, tocar cosas, Duna | Duna trae el regalo | ✅ |
 | ~~1~~ | ~~Grupo misionero~~ | | **Sacada (14/12):** Oco prefiere que el juego arranque directo en el cumple de Facu. Lo bueno que tenía se pasa al cumple (ver abajo) | | |
 | 2 | **Cumple de Facu** (el primo de Oco): **la primera zona**. Ficha: [zonas/cumple_facu.md](zonas/cumple_facu.md) | M | **Duna haciendo lío** en el living (8 travesuras) para que Oco y Rena se crucen; en cada cruce, **"Operación Conquista"** (armar la frase de Oco con tarjetas: principio + tema + remate); cierra con la **foto del GM** (10 segundos para reacomodar la fila) | "El primer día de verdad". El **primer "¿qué?" del juego** (ella dice su nombre, él dice "¿qué?" y lo repite perfecto) | ⏳ falta la música, los estudios, el GM y Facu |
-| 3 | Las rifas (en la **facultad**) | G | **"Hoy no salgo de acá sin venderlas todas":** mapa abierto con estaciones (ver 4.1) | "Me quedé sin rifas": todo ese día fue por ella | ⏳ falta qué facultad, qué lugares y qué gente |
+| 3 | Las rifas (en la **facultad**). Ficha: [zonas/rifas.md](zonas/rifas.md) | G | **"Hoy no salgo de acá sin venderlas todas":** 40 rifas contra reloj, venta al paso con rachas y estaciones (ver 4.1) | "Me quedé sin rifas": todo ese día fue por ella | ⏳ falta qué facultad, qué lugares y qué gente |
 | 4 | Retiro espiritual | M | **"La noche de las linternas":** mapa a oscuras, sólo se ve lo que alumbra la linterna; sustos graciosos. Fogón con música | Capilla en silencio, primer "Rezar" | ⏳ falta qué lo hizo especial |
 | 5 | La cena + "amigos" | C | **"La cena donde no pasó nada":** barra de silencio incómodo y temas cada vez más absurdos (*el clima → el clima en Noruega → ¿te gustan las piedras?*). En la parte de "amigos", lo que Oco dice vs. lo que piensa; se lo puede pellizcar para que diga la verdad, pero se acobarda | Llueve un poco al salir; carta: lo que sentía de verdad | ✅ |
 | 5b | El sueño | C | Sin minijuego | Ver 4.2 | ⏳ falta lo de la abuela |
@@ -145,7 +145,11 @@ Tamaño: **C** = corta (~5 min), **M** = mediana (~8 min), **G** = grande (~12 m
 **Prioridad absoluta:** 0, 2 a 7, más 10 y 11. **Margen:** 6b, 8 y 9. **Todo se termina antes del viaje** (decidido el 14/12): Oco no va a trabajar en el
 juego durante el mes.
 
-### 4.1 Las rifas en la facultad: estaciones (borrador)
+### 4.1 Las rifas en la facultad: estaciones
+
+> **Actualizado el 18/12:** lo que está hecho y cómo se juega está en [zonas/rifas.md](zonas/rifas.md)
+> (40 rifas en 5:30, venta al paso con barrita y rachas, cadena de trueques, final en la parroquia).
+> Lo de abajo es el borrador original.
 
 **Arranque:** la zona no empieza con Oco hablándole. Rena camina por el campus y ve, de lejos, a un chico
 que llama muchísimo la atención: va rápido de una persona a otra, nervioso, con un taco de rifas en la mano,

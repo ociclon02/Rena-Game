@@ -1,42 +1,197 @@
-# Diálogos de la zona "Las rifas" (prototipo en cajas grises).
+# Diálogos de la zona "Las rifas" (en cajas grises). Ficha: docs/zonas/rifas.md
 # Cómo se escribe este archivo: ver dialogos/LEEME.md
+# TODO es BORRADOR: los textos con tu voz los escribís vos.
 # Si cambiás algo con el juego abierto, se ve la próxima vez que pase esa escena.
 
 
 # ==============================================================================
-# EL PASILLO
+# EL PATIO
 # ==============================================================================
 
+# Cuando Rena se acerca a Oco (que estaba vendiendo solo y todos lo esquivaban).
 === intro
-Oco: ¡Ey! ¡Vos! Sí, vos.
+Oco: ¡Ey! ¡Vos! Sí, vos. La del perro.
 Oco: ¿Me ayudás a vender rifas? Son para la misión a Chaco.
-Oco: Tengo que vender veinte. Hoy. Sí o sí.
-? ¿Por qué hoy?
+Oco: Tengo que vender cuarenta. Hoy. En cinco minutos y medio.
+? ¿Por qué tan rápido?
     Oco: Porque… eh… porque sí. Cosas mías.
     [burbuja Duna ?]
-? ¿Veinte? ¿Estás loco?
+? ¿Cuarenta? ¿En cinco minutos? ¿Estás loco?
     Oco: Un poco. Pero es por una buena causa. Bah, por dos buenas causas.
 ? Dale, te ayudo.
     Oco: ¡Gracias! Sabía que tenías cara de buena vendedora.
 Rena: Bueno. Pero yo vendo, vos me seguís, y no te hacés el distraído.
 Oco: ¿Qué?
 Oco: Ah, sí: vos vendés, yo te sigo y no me hago el distraído. Perfecto.
-Oco: Arranquemos por el Aula 12, o por la biblioteca. Las dos están llenas de gente.
+Narrador: Hacé click en alguien (o acercate y apretá Espacio) para venderle. Frená la barrita en el verde; en el rosa, compra dos.
+Narrador: Si Duna está cerca, pone ojitos y el verde se agranda. Tres ventas seguidas, y arranca una racha.
+Oco: Hay gente en el patio, en el Aula 12, en la biblioteca y en el buffet. ¡Vamos, vamos, vamos!
 [marcar intro]
 
 # Cuando Rena hace click en Oco: dice una de estas por vez.
 === oco_charla (lista)
-¿Vamos? Las rifas no se venden solas.
+¿Qué hacés hablando conmigo? ¡Vendé!
 No, no estoy nervioso. ¿Por qué? ¿Se nota?
-Si vendemos todas hoy, te debo una. Bah, dos.
+Si vendemos todas, te debo una. Bah, cuarenta.
 Duna vende más que yo. Es la cara.
+
+# Antes de la intro: Oco vendiendo solo (en globitos), y lo que le contestan.
+=== oco_solo (lista)
+¡Rifas! ¡Rifas para la misión!
+¿Una rifa? ¿No? ¿Media?
+¡Se gana… algo! ¡Seguro algo!
+¡Por favor! ¡Es para Chaco!
+=== esquivan (lista)
+No, gracias.
+Ehh… no.
+(Hace como que habla por teléfono.)
+¡Ya compré!
+
+# Oco, cada vez más desesperado (globitos, según cuánto tiempo queda).
+=== oco_apurado_poco (lista)
+¡Vamos bien! Creo.
+No mires el reloj. Bah, miralo.
+¿Cuántas llevamos? No me digas. Sí, decime.
+=== oco_apurado (lista)
+¡Más rápido! No, perdón. Pero más rápido.
+Si no vendemos todas, me muero. Literal no. Pero casi.
+¡Ese de ahí tiene cara de comprar!
+=== oco_desesperado (lista)
+¡QUEDA UN MINUTO!
+¡Vendele a la paloma si hace falta!
+¡AAAAAH!
+¡Respirá! No, vos no. Yo.
+
+# Lo que dicen los del patio cuando compran, cuando compran dos, y cuando no.
+=== compra (lista)
+Dale, una.
+Bueno, si es para una misión…
+¿Qué se gana? …No importa, dale.
+Tomá. Suerte.
+Me convenciste con la cara del perro.
+=== compra_perfecta (lista)
+¡Dame dos! Una para mi vieja.
+¡Qué buena venta! Dos.
+Me vendiste dos y no sé cómo.
+¡Dos! ¡Y no me expliques nada!
+=== no_gracias (lista)
+No, gracias.
+Otro día.
+No tengo cambio.
+Estoy apurado. Bah, no. Pero no.
+=== apurado (lista)
+¡Llego tarde!
+¡Permiso, permiso!
+¡No tengo tiempo para nada!
+
+# Lo que dice "El que ya compró" cada vez que lo encontrás (después sale corriendo y aparece en
+# otro lado). La quinta vez, compra (ya_compro_final).
+=== ya_compro (lista)
+Ya compré.
+Ya compré. Te lo juro por mi abuela. Bueno, por la de un amigo.
+Le compré a tu primo. ¿No tenés primo? Bueno, a alguien.
+¡Soy alérgico a las rifas! Me da urticaria el papel.
+
+=== ya_compro_final
+El que ya compró: ¡BUENO! ¡ESTÁ BIEN! ¡Te compro tres! ¡Pero dejame en paz!
+Rena: ¿Viste que no era tan difícil?
+El que ya compró: Me voy a cambiar de facultad.
+
+# --- El grupo de estudio (en el pasto). Cualquier respuesta sirve: compran igual. ---
+=== grupo
+Grupo de estudio: ¿Rifas? Te compramos cuatro si nos explicás el ejercicio 4. Parcial mañana.
+Grupo de estudio: "Una empresa hace empanadas. Si duplica los hornos, ¿qué pasa con el costo marginal?"
+? Se duplican las empanadas. Y la felicidad.
+    Grupo de estudio: …Tiene sentido. ¿Tiene sentido?
+? Depende de quién haga el repulgue.
+    Grupo de estudio: ¡Eso no lo vimos en clase!
+? El costo marginal se va de vacaciones.
+    Grupo de estudio: Anotá eso. Anotá eso.
+Grupo de estudio: ¿Y la curva de demanda? ¿Para qué lado va?
+? (Hacer un gesto muy seguro con la mano, para abajo.)
+    Grupo de estudio: Para abajo. Claro. Siempre fue para abajo.
+? Para donde la lleve el corazón.
+    Grupo de estudio: Me emocioné.
+? Eso es secreto profesional.
+    Grupo de estudio: Qué misteriosa. Me encanta.
+Grupo de estudio: Última: ¿esto entra en el parcial?
+? Todo entra en el parcial.
+    Narrador: (El grupo llora en silencio, abrazado.)
+? Nada entra en el parcial.
+    Grupo de estudio: ¡Vamos a la plaza, entonces!
+? Sólo si lo estudian.
+    Grupo de estudio: Eso es lo más horrible que escuché en mi vida.
+Grupo de estudio: Nos salvaste. Te compramos cuatro.
+Grupo de estudio: Y tomá, quedate con el resaltador amarillo. Ya subrayamos todo el apunte.
+[grupo_compra]
+Oco: (Bajito.) ¿Vos sabías algo de eso?
+Rena: Nada.
+
+=== grupo_despues (lista)
+¡Gracias! Vamos a aprobar. Creo.
+El costo marginal se fue de vacaciones. Lo anotamos.
+Shhh, estamos estudiando.
+
+# --- La fotocopiadora (la cadena de trueques) ---
+=== fotocopias_hola
+El de la fotocopiadora: ¿Rifas? Ni un peso, che.
+El de la fotocopiadora: Pero si necesitás algo, acá tengo de todo: clips, abrochadora, un destapador, un paraguas de 2009, la tesis de alguien que nunca la vino a buscar…
+Rena: ¿Un destapador?
+El de la fotocopiadora: No me preguntes por qué.
+[marcar fotocopias_hola]
+
+=== fotocopias_pedido
+El de la fotocopiadora: ¿El destapador? Te lo cambio.
+El de la fotocopiadora: Pero quiero un resaltador amarillo. Se me terminó el mío, y la vida sin resaltar no tiene sentido.
+[marcar pedido_fotocopias]
+
+=== fotocopias_cambio
+El de la fotocopiadora: ¿Eso que tenés ahí es un resaltador amarillo?
+El de la fotocopiadora: Dámelo. Tomá el destapador. Y te compro una rifa, por la emoción.
+[fotocopias_cambio]
+
+=== fotocopias_despues (lista)
+¡Resaltando la vida!
+¿Fotocopias? Diez pesos la hoja. Para vos, diez pesos la hoja.
+Todo amarillo. Qué lindo.
+
+# --- El de hambre (en el banco) ---
+=== hambriento
+Alguien con hambre: No tengo plata para rifas. Bueno, tengo. Pero tengo más hambre que plata.
+Alguien con hambre: Si me conseguís algo de comer, te compro dos. Prometido.
+[marcar pedido_hambriento]
+
+=== hambriento_medialuna
+Alguien con hambre: ¿Eso es… una medialuna?
+Alguien con hambre: Te compro dos. Y te quiero. No, perdón. Te compro dos.
+[hambriento_compra]
+
+# --- La medialuna para Oco (si se la das a él): +30 segundos ---
+=== medialuna_oco
+Oco: ¿Para mí? ¿En serio?
+[saltar Oco]
+Narrador: (Se la come en dos mordiscos.)
+Oco: ¡ENERGÍA! ¡Me siento capaz de vender cien rifas! Bah, cuarenta. Cuarenta está bien.
+
+# --- Lo demás del patio ---
+=== cartelera (rotando)
+Oco: A ver qué dice… "Se busca compañero de TP. Requisitos: existir."
+Oco: A ver qué dice… "Clases de apoyo de Análisis II. Aprobá o te devolvemos la angustia."
+Oco: A ver qué dice… "Perdí mi calculadora. Si la encontrás, quedátela, igual no me sirvió."
+Oco: ¡No hay tiempo para leer carteles!
+
+=== bebedero
+[burbuja Duna glu glu glu]
+[saltar Duna]
+Oco: Duna, ese bebedero es para humanos.
+[burbuja Duna ?]
 
 === aula_explicacion
 Oco: Es el aula del profe de Análisis. Está dando clase.
 Oco: Regla de oro: mientras escribe en el pizarrón, te movés.
 Oco: Si ves un "!", se está por dar vuelta. Y cuando mira… quedate quieta.
-Oco: Quieta sos una estatua. Invisible. Bah, eso dicen.
-Oco: Clickeá a un alumno para ir a venderle. Yo te espero acá, que el profe me tiene fichado.
+Oco: Y que Duna no ladre, por favor.
+Oco: Yo te espero acá, que el profe me tiene fichado.
 
 === aula_ya_completa
 Oco: Ahí ya le vendimos a todos. Hasta al profe.
@@ -66,51 +221,112 @@ Oco: Si volvés a entrar, la bibliotecaria nos prohíbe la entrada de por vida.
 Oco: ¿Cómo hiciste para vender ahí adentro?
 Oco: No, mejor no me cuentes.
 
-=== buffet (rotando)
-Oco: El buffet abre en la próxima versión del prototipo.
-Oco: Ahí adentro va la cadena de trueques. Todavía no la programaron.
-Oco: Huele a medialunas. Medialunas imaginarias.
 
-=== cartelera (rotando)
-Oco: A ver qué dice… "Se busca compañero de TP. Requisitos: existir."
-Oco: A ver qué dice… "Clases de apoyo de Análisis II. Aprobá o te devolvemos la angustia."
-Oco: A ver qué dice… "Perdí mi calculadora. Si la encontrás, quedátela, igual no me sirvió."
+# ==============================================================================
+# EL BUFFET
+# ==============================================================================
 
-=== bebedero
-[burbuja Duna glu glu glu]
-[saltar Duna]
-Oco: Duna, ese bebedero es para humanos.
-[burbuja Duna ?]
+=== buffet_pedido
+El del buffet: ¿Rifas? Te compro tres. Pero tengo un problema.
+El del buffet: Se me perdió el destapador y tengo cuarenta Cocas cerradas. La gente me mira. Yo los miro. Nadie toma nada.
+Rena: ¿Y si te consigo uno?
+El del buffet: Te compro tres. Y te regalo una medialuna.
+[marcar pedido_buffet]
+si fotocopias_hola:
+    Oco: (Bajito.) El de la fotocopiadora tenía un destapador. Y un paraguas de 2009.
 
-# Lo que contesta "El que ya compró" cada vez que le hablás (en un globito).
-=== ya_compro (lista)
-Ya compré.
-Ya compré ayer.
-Le compré a tu primo.
-Compré dos. En otra vida.
-¿Rifas? Soy alérgico.
-Ya compré. Creo. Seguro que sí.
+=== buffet_esperando (rotando)
+El del buffet: ¿Y el destapador? Las Cocas me miran.
+El del buffet: Probé abrirlas con los dientes. No lo recomiendo.
+El del buffet: Sin destapador no hay rifas. Es la ley del buffet.
 
-# El final: Oco viene corriendo, festeja y se va. {rifas} = cuántas vendió.
-# Lugares de esta sala para las escenas: centro, salida (ver pasillo.gd).
-=== fin_del_prototipo
+=== buffet_destapador
+El del buffet: ¡MI DESTAPADOR!
+El del buffet: Bah, no es el mío. Pero ya es mío.
+El del buffet: Tres rifas. Y tomá la medialuna, que lo prometido es deuda.
+[buffet_compra]
+Oco: (Bajito.) ¿Esa medialuna es para alguien? Pregunto nada más.
+
+=== buffet_despues (lista)
+¿Otra medialuna? No, eso fue por única vez.
+Las Cocas te agradecen.
+¿Un cafecito? No, vos estás muy acelerada.
+
+=== vitrina (rotando)
+Oco: Medialunas de manteca. Cuestan más que una rifa.
+Oco: No mires las medialunas. Nos distraen.
+Oco: Bueno, mirá una sola.
+
+
+# ==============================================================================
+# EL FINAL
+# ==============================================================================
+
+# Llegó a las 40. {tiempo} = cuánto tardó; "es_record" = si es su mejor tiempo.
+# Lugares del patio: centro, salida, entrada.
+=== ultima_rifa
 [caminar Rena centro]
 [correr Oco Rena]
 [mirar Oco Rena]
 [mirar Rena Oco]
-Oco: ¡{rifas} rifas! ¡Vamos por la mitad!
+Oco: ¡CUARENTA! ¡CUARENTA RIFAS!
 [saltar Oco]
 [confeti Oco]
 [burbuja Duna !]
 [saltar Duna]
-Oco: El buffet, el grupo de estudio y el que "ya compró" van a tener que esperar a la próxima versión del prototipo.
-Oco: Gracias por la ayuda, eh. En serio.
-[esperar 0.3]
+Oco: ¡En {tiempo}!
+si es_record:
+    Narrador: ¡Récord!
+Oco: Gracias. En serio. Te debo una. Bah, cuarenta.
+Oco: ¡Y me tengo que ir! ¡Ya! ¡Chau!
 [correr Oco salida]
 [desaparecer Oco]
 [mirar Rena frente]
-[esperar 0.8]
-[oscurecer 1.2]
+Rena: …¿Y a este qué le pasa?
+[burbuja Duna ?]
+Narrador: Lo siguieron.
+[oscurecer 1]
+
+# Se acabó el tiempo antes de las 40. {faltaban} = cuántas faltaban.
+=== se_acabo
+[caminar Rena centro]
+[correr Oco Rena]
+[mirar Oco Rena]
+Oco: Se acabó el tiempo.
+Oco: Faltaban {faltaban}.
+[esperar 0.5]
+Oco: Bueno. Las compro yo. Con la plata del mes.
+[burbuja Oco $]
+Oco: Total, ¿quién necesita comer en febrero?
+Oco: ¡Gracias igual! ¡Me tengo que ir! ¡Ya!
+[correr Oco salida]
+[desaparecer Oco]
+Rena: …¿Y a este qué le pasa?
+Narrador: Lo siguieron.
+[oscurecer 1]
+
+# La parroquia: acá se revela por qué tanto apuro. Lugares: puerta, frente_a_rena, mirador, centro.
+# Rena acá es la de esa época (la que está en la parroquia).
+=== cierre
+[aclarar 1]
+Narrador: La parroquia. Esa misma tarde.
+[aparecer Oco puerta]
+[correr Oco frente_a_rena]
+[esperar 0.3]
+Rena: ¡Oco! Me dijeron que estabas vendiendo rifas. ¿Me vendés una?
+Oco: Me quedé sin rifas.
+Rena: Ah. Bueno…
+[esperar 0.6]
+Oco: …Mentira. Te guardé una.
+Oco: La última. Vendí todas las otras lo más rápido que pude, para que esta fuera tuya.
+si se_acabo:
+    Oco: Bueno, las vendí… más o menos. Algunas me las compré yo. Pero esta es tuya.
+Rena: ¿Y por qué tanto apuro?
+Oco: ¿Qué?
+Oco: Ah. Porque… quería llegar antes de que te fueras.
+Narrador: [BORRADOR: lo que pasó de verdad ese día en la parroquia. Lo escribe Oco.]
+[desaparecer Oco]
+[oscurecer 1]
 
 
 # ==============================================================================
@@ -167,23 +383,32 @@ Narrador: Acá no se puede hablar. Tenés que explicarle a {nombre}, con gestos,
 
 # Mímica: tres pasos para explicar "yo vendo rifas".
 # En cada línea: gesto | lo que entiende Mati | lo que entiende Flor | lo que entiende Juanchi
-# La PRIMERA línea de cada paso es el gesto correcto; las otras dos, los que confunden.
+# La PRIMERA línea de cada paso es el gesto correcto; las otras son las que confunden.
+# En cada paso aparecen el correcto y DOS de los que confunden, al azar (así cada vez es distinto).
 # Si un gesto tiene una sola reacción, la usan los tres.
-# Se pueden agregar más pasos (mimica_paso_4…) o más gestos que confunden.
 === mimica_paso_1 (lista)
 Señalarte a vos misma | (¿Vos…?)
 Imitar una gallina | (¿Vendés huevos?) | (¿Perdiste una gallina?) | (¿Es un TikTok?)
 Hacer un corazón con los brazos | (¿Te gusto? Tengo novia, perdón.) | (¿Me estás declarando tu amor en silencio?) | (Qué tierna. No entiendo nada.)
+Hacer de estatua | (¿Estás bien?) | (¿Es un juego? ¿Gané?) | (…Voy a llamar a alguien.)
+Saludar como la reina de Inglaterra | (¿Sos de la realeza?) | (¿Me saludás a mí? ¿O al de atrás?) | (Hola, majestad.)
+Señalar a Duna | (Qué lindo perro. ¿Me lo vendés?) | (¿El perro vende algo?) | (¿El perro es tuyo o vos sos del perro?)
 
 === mimica_paso_2 (lista)
 Frotar los dedos: plata | (…¿vendés algo?)
 Bailar | (¿Hay fiesta? ¿Dónde?) | (¿Es el cumple de alguien?) | (…Ok. ¿Y yo qué hago?)
 Nadar en el aire | (¿Natación? ¿Es un deporte de la facu?) | (¿Te estás ahogando?) | (¿Te vas a Mar del Plata?)
+Hacer como que manejás | (¿Me llevás?) | (¿Sos remisera?) | (¿Uber? ¿Cuánto me sale?)
+Rascarte la cabeza muy fuerte | (¿Piojos?) | (¿Tenés una duda?) | (Yo tampoco entiendo nada de Análisis.)
+Comer un plato de fideos imaginario | (¿Tenés hambre?) | (¿Me invitás a comer?) | (Se me hizo agua la boca.)
 
 === mimica_paso_3 (lista)
 Cortar un papelito imaginario | (¡Ahh, una rifa! Dale, te compro.)
 Hacer el robot | (¿Vendés robots?) | (¿Sos de Electrónica?) | (Bip bop.)
 Hacer un volcán en erupción | (¿Geología? ¿Te equivocaste de facultad?) | (¡¿Qué pasó?!) | (Fuaaa.)
+Hacer una rueda de bicicleta con las manos | (¿Rifás una bici?) | (¿Vendés ruedas?) | (¿Es una pregunta de física?)
+Tirar papel picado imaginario | (¿Ganaste algo?) | (¡Felicitaciones! ¿Por qué?) | (Ahora hay que barrer.)
+Hacer un avión con los brazos | (¿Te vas de viaje?) | (¿Vendés pasajes?) | (Llevame.)
 
 # La primera vez que la bibliotecaria hace "Shhh".
 === shh
@@ -214,26 +439,6 @@ Bibliotecaria: ¿Ya está? Gracias a Dios. Chau.
 Zzz…
 Zzz… integrales… zzz…
 (Mejor no lo despiertes.)
-
-
-# ==============================================================================
-# TEXTOS SUELTOS (globitos, objetivos de arriba de la pantalla)
-# ==============================================================================
-
-# clave: texto. Cambiá sólo el texto, no la clave.
-=== textos
-objetivo_pasillo: Vendé rifas: probá en el Aula 12 o en la Biblioteca
-objetivo_pasillo_listo: ¡Listo!
-objetivo_aula: Vendele a los alumnos. Cuando el profe se da vuelta: ¡quieta!
-objetivo_aula_listo: ¡Listo! Volvé al pasillo.
-objetivo_biblio: Vendé con mímica, sin hacer ruido. Si Duna se pone nerviosa, acariciala.
-objetivo_biblio_listo: ¡Listo! Volvé al pasillo.
-alumno_ya_compro: Ya te compré, gracias.
-estudiante_ya_compro: (Ya tengo mi rifa. Shhh.)
-mimica_pregunta: ¿Qué gesto le hacés a {nombre}?
-shh_globito: SHHHHHHHH
-duna_ladra: ¡GUAU!
-duna_calma: calma
 
 
 # ==============================================================================
@@ -268,3 +473,54 @@ Narrador: Oco entra en puntas de pie (¿no era que no entraba nunca?) y se pone 
 Narrador: Se tira al piso. Se hace el muerto. Revive. Señala la rifa. Llora un poquito.
 {nombre}: (…No entendí nada, pero me diste pena. Dame una.)
 [caminar Oco puerta]
+
+
+# ==============================================================================
+# TEXTOS SUELTOS (globitos, objetivos de arriba de la pantalla, el HUD)
+# ==============================================================================
+
+# clave: texto. Cambiá sólo el texto, no la clave.
+=== textos
+contador: RIFAS
+tiempo: TIEMPO
+objetivo_antes: Hay un chico vendiendo algo a los gritos. Andá a ver qué le pasa.
+objetivo_patio: ¡Vendé las 40 rifas antes de que se acabe el tiempo!
+objetivo_buffet: El del buffet, la fila… ¡todos tienen cara de comprar!
+objetivo_aula: Vendele a los alumnos. Cuando el profe se da vuelta: ¡quieta!
+objetivo_aula_listo: ¡Listo! Volvé al patio.
+objetivo_biblio: Vendé con mímica, sin hacer ruido. Si Duna se pone nerviosa, acariciala.
+objetivo_biblio_listo: ¡Listo! Volvé al patio.
+antes_de_la_intro: Primero, a ver qué le pasa a ese chico.
+medidor: ¡Frená la barrita en el verde! (Espacio o click)
+medidor_perfecta: ¡PERFECTA!
+medidor_buena: ¡Vendida!
+medidor_mala: Uy…
+racha: ¡RACHA x{n}! (+1 de regalo)
+duna_ojitos: (ojitos)
+conseguiste: Conseguiste {cosa}
+bolsillo: En la mano:
+cosa_resaltador: un resaltador amarillo
+cosa_destapador: un destapador
+cosa_medialuna: una medialuna
+cliente_normal: Alguien del patio
+cliente_apurado: Alguien apurado
+cliente_auriculares: Alguien con auriculares
+cliente_pareja: Una pareja
+cliente_fila: Alguien en la fila
+cliente_ya_compro: ¡Ya te compré!
+cliente_enojado: Te dije que no.
+se_escapo: Se me escapó…
+auriculares: ♪ ♪ ♪ (no te escucha)
+auriculares_atento: ¿Eh? ¿Qué pasó?
+pista_auriculares: Con auriculares no escucha nada. ¿Y si Duna le ladra (Q)?
+grupo_shh: ¡Shhh! ¡Estamos estudiando!
+hambriento_feliz: ¡Gracias por la medialuna!
+ya_compro_paz: Ya te compré tres. Dejame vivir.
+ya_compro_otra_vez: ¡¿Otra vez vos?!
+profe_perro: ¿¡Quién trajo un perro a la facultad!?
+alumno_ya_compro: Ya te compré, gracias.
+estudiante_ya_compro: (Ya tengo mi rifa. Shhh.)
+mimica_pregunta: ¿Qué gesto le hacés a {nombre}?
+shh_globito: SHHHHHHHH
+duna_ladra: ¡GUAU!
+duna_calma: calma
