@@ -91,7 +91,7 @@ Cada ítem es los pasos 1 a 4 de la receta (sección 4). Listo cuando: se juega 
       auriculares, parejas); grupo de estudio y cadena de trueques (resaltador → destapador → buffet →
       medialuna para el hambriento o +30 s para Oco); aula y biblioteca (mímica con más variedad); el que
       "ya compró"; final en la parroquia. Falta: que lo juegues y calibrar tiempo y dificultad.
-- [ ] **B3 · Retiro** (falta contar qué pasó: lo de las linternas y el fogón era un invento mío y no pasó)
+- [ ] **B3 · Retiro.** Ficha: [zonas/retiro.md](zonas/retiro.md) (el recuerdo real y una propuesta a aprobar).
 - [ ] **B4 · La cena + "amigos"** (la barra de silencio incómodo, lo que Oco dice vs. lo que piensa)
 - [ ] **B5 · El sueño** (sin minijuego: el corazón es la escena; Jesús, la abuela, las dos Renas)
 - [ ] **B6 · Chaco** ("La cocina de la misión", la misa, el mástil)
