@@ -10,7 +10,13 @@
 - Se sentaron **enfrentados**.
 - Ella comió **una ensalada** (cree Oco); él, **milanesa con papas**.
 - **Duna todavía no existía:** para todos es un perro desconocido.
-- ❓ Dónde fue, quién invitó, de qué hablaron, cómo terminó (y qué es lo de "amigos"), qué tenía puesto ella.
+- **La invitó Oco**, y ella aceptó.
+- Hablaron, entre otras cosas, de sus testimonios (cómo llegó cada uno a la fe). Oco no se acuerda bien y
+  no le importa tanto que esté.
+- Oco no se acuerda qué tenía puesto ella: el placard queda libre.
+- **Su flor favorita es el jazmín.**
+- **En la época de "amigos", mientras veían si se gustaban, compartían mucha música.**
+- ❓ Dónde fue, cómo terminó la cena, qué canciones compartían.
 
 ## Lo que pidió Oco (17-18/12)
 
@@ -22,7 +28,8 @@
 
 ## Ideas para la mecánica 💡 (a decidir)
 
-- 💡 **La barra como una flor en el florero de la mesa:** se abre cuando ella está más segura de lo que
+- **La barra es un jazmín en el florero de la mesa** (decidido: le gustó la flor, y el jazmín es la favorita
+  de ella): se abre cuando ella está más segura de lo que
   quiere él y se cierra cuando duda. Al final queda cerrada, pase lo que pase.
 - 💡 **Las miradas:** juego de timing. Oco mira el plato, la ventana, a ella. Mirarlo cuando no mira es
   seguro; si se cruzan las miradas, los dos miran para otro lado y la flor se mueve.
@@ -35,3 +42,10 @@
   las papas de la milanesa.
 - La idea vieja de `diseno.md` (silencio incómodo, temas absurdos, lo que Oco dice vs. lo que piensa) era
   mía: queda o se va según lo que pasó de verdad.
+
+## Romper el top-down (pedido de Oco, 18/12)
+
+Oco quiere que algunos niveles cambien de formato para cortar la monotonía del top-down. Ideas suyas: un
+**juego de ritmo con flechitas** con una canción que compartían (para la época de "amigos") y el pool y el
+bowling (ya en Jobs). Le gustaron las miradas, pero no ve cómo encajan en el top-down, y siente que al
+nivel le falta algo.
