@@ -1,4 +1,4 @@
-# El cumple de Facu (PROTOTIPO). Ficha de la zona: docs/zonas/cumple_facu.md
+# El cumple de Facu. Ficha de la zona: docs/zonas/cumple_facu.md
 # TODO esto es BORRADOR: los diálogos con la voz de Oco los escribís vos.
 # Personajes de esta zona: Oco (el de esa época), Rena (la de esa época), Joaco (del GM, siempre
 # está charlando con Rena), Facu, y gente del GM.
@@ -16,55 +16,132 @@ Oco: Cada vez que me acerco, Joaco está ahí hablando con ella. Y yo… me esco
 Oco: Necesito que pase algo. Lo que sea. Que nos crucemos.
 Rena: (A Duna, bajito.) Dale, Duna. Hacé tu magia.
 Narrador: Movés a Duna con las flechitas (o haciendo click). Espacio agarra y suelta cosas (¡y a Oco de la manga!); Q ladra. Si chocás a alguien, lo empujás.
+Narrador: Hay un montón de travesuras para hacer en este living. Probá todo.
 [marcar llegada]
 
 # Cuando Oco y Rena quedan cara a cara. Uno por cada cruce (hacen falta 3).
+# [conquista] es "Operación Conquista": la jugadora arma la frase de Oco con las tarjetas
+# de la sección conquista_N de más abajo.
 === cruce_1
 Oco: Ehh… hola. Yo soy Oco. Bah, Octavio. Del grupo.
 Rena: Ya sé. Yo soy Rena.
 Oco: ¿Qué?
 Oco: Rena. Sí. Rena. Lindo nombre. Re… Rena.
-Rena: ¿Estás bien?
-Oco: Perfecto. Nunca estuve mejor. Ahora me voy a ir a mirar la pared un rato.
+Oco: (A vos, bajito.) ¿Y ahora qué le digo? ¡Armame una frase, rápido!
+si no conquista_explicada:
+    Narrador: Elegí un principio, un tema y un remate. Oco va a decir exactamente lo que armes. Tenés diez segundos.
+    [marcar conquista_explicada]
+[conquista]
+Oco: Bueno. Me voy a ir a mirar la pared un rato. Chau.
 
 === cruce_2
-Oco: (A vos, bajito.) ¿Qué música le gusta? Rápido, que me está mirando.
-? [BORRADOR: la música que le gusta a Rena de verdad]
-    Oco: Che… ¿a vos te gusta eso?
-    Rena: ¡¿Sí?! ¿Cómo sabías?
-    Oco: Intuición. Soy muy intuitivo. Mucho.
-? Canto gregoriano
-    Oco: ¿Te gusta el canto gregoriano?
-    Rena: …¿Qué?
-    Oco: ¡Ja! Ahora vos dijiste "¿qué?". Estamos a mano.
-? La música de los cumples de quince
-    Oco: ¿Vos sos más de "Hey, hey, hey" o de "La bomba"?
-    Rena: ¿Eso es una pregunta en serio?
-    Oco: No sé. Estoy nervioso. ¿Se nota?
-
-=== cruce_3
-Oco: (A vos, bajito.) ¿Y qué estudia? Ayudame.
-? [BORRADOR: lo que estudia Rena de verdad]
-    Oco: ¿Vos estudiás eso, no?
-    Rena: ¡Sí! ¿Cómo sabés?
-    Oco: Me lo dijo un perro.
-? Astronauta
-    Oco: ¿Vos estudiás para astronauta?
-    Rena: No. ¿Vos?
-    Oco: Tampoco. Qué casualidad, ¿no? Tenemos un montón en común.
-? Nada, que le pregunte él
-    Oco: ¿Qué estudiás?
-    Rena: [BORRADOR: lo que estudia]. ¿Y vos?
-    Oco: [BORRADOR: lo que estudiabas vos]. Bah, intento.
+Oco: (A vos, bajito.) Otra vez cerca. ¿Qué música le gusta? Rápido, que me está mirando.
+[conquista]
 Rena: Sos raro, Oco.
 Oco: Gracias.
 Rena: No era un elogio.
 Oco: Igual gracias.
 
-=== fin_del_prototipo
-Facu: ¡Foto grupal! ¡Todos al sillón!
-Narrador: (Acá va la foto del GM, con Duna acomodando a todos: es la próxima parte del prototipo.)
-Oco: Gracias. En serio. Creo que hoy fue el primer día de algo.
+=== cruce_3
+Oco: (A vos, bajito.) Tercera vez. Ya somos casi amigos. Preguntale qué estudia. No, preguntale vos. No, yo. Ayudame.
+[conquista]
+Rena: ¿Sabés qué? Me caés bien.
+Oco: ¿Qué?
+Rena: Que me caés bien.
+Oco: Ah. Sí. Vos también. A mí. Me caés. Bien.
+
+# Las tarjetas de "Operación Conquista", una por renglón:
+#   tipo | lo que dice Oco | puntos (de -2 a 2) | lo que contesta Rena (si no contesta nada, se deja vacío)
+# Tipos: principio, tema, remate. Tres de cada uno. Los puntos suben o bajan la química.
+=== conquista_1 (lista)
+principio | Che… | 0
+principio | Disculpá que te moleste, señorita… | -1 | ¿Señorita? ¿Tengo ochenta años?
+principio | Bueno, ya que estamos… | 1
+tema | ¿vos venís siempre a los cumples de Facu? | 1 | Es el primero. Como vos, creo.
+tema | ¿sabías que los pulpos tienen tres corazones? | 2 | …No. ¿En serio? ¡Qué lindo dato!
+tema | ¿me pasás las papas? | -1 | Están del otro lado de la mesa.
+remate | …igual no me importa. | -2 | ¿Y entonces para qué preguntás?
+remate | Perdón, estoy nervioso. | 2 | Se nota. Pero está bien.
+remate | Es para una encuesta. | -1 | ¿Una encuesta de qué?
+
+=== conquista_2 (lista)
+principio | Che… | 0
+principio | Te voy a hacer una pregunta muy importante: | 1
+principio | Sin ánimo de ofender… | -1 | Uh. Arrancamos mal.
+tema | ¿te gusta [BORRADOR: la música que le gusta a Rena]? | 2 | ¡¿Sí?! ¿Cómo sabías?
+tema | ¿te gusta el canto gregoriano? | -1 | …¿Qué?
+tema | ¿vos sos más de "Hey, hey, hey" o de "La bomba"? | 0 | ¿Eso es una pregunta en serio?
+remate | Yo también, eh. | 1
+remate | Porque yo canto en la ducha. | 1 | Ah, ¿y qué cantás?
+remate | …pero no se lo digas a nadie. | -1 | ¿Por qué es un secreto?
+
+=== conquista_3 (lista)
+principio | Che… | 0
+principio | Hablando de todo un poco… | 1
+principio | Te hago una pregunta y no te enojes: | -1 | Eso me pone nerviosa.
+tema | ¿vos qué estudiás? | 1 | [BORRADOR: lo que estudia Rena]. ¿Y vos?
+tema | ¿vos estudiás para astronauta? | -1 | No. ¿Vos?
+tema | ¿cuál es tu materia favorita del colegio? | 0 | Ya terminé el colegio, Oco.
+remate | Yo estudio [BORRADOR: lo que estudiabas vos]. | 2 | ¡Ah, mirá! ¿Y te gusta?
+remate | …me lo dijo un perro. | -1 | ¿Qué perro?
+remate | Ojalá lo mismo que yo. | 1
+
+# "Que lo haga Oco" en Operación Conquista (aparece después de dos desastres seguidos).
+# Uno por cruce: oco_improvisa_1 en el primero, _2 en el segundo, _3 en el tercero.
+=== oco_improvisa_1
+Oco: Hola. Me gustan los perros. Y las plantas. Y las papas. Y… ¿vos te gustás? ¡Digo! ¿Te gustan las papas?
+Rena: (Se tienta.) Sos un desastre. Me caés bien.
+
+=== oco_improvisa_2
+Oco: ¿Sabías que soy muy bueno improvisando? Esto que estoy diciendo ahora, por ejemplo. Improvisado. Re bien.
+Rena: Jajaja. Sí, se nota.
+
+=== oco_improvisa_3
+Oco: Yo… eh… ¿Te puedo decir algo? No. Nada. Me olvidé. Era lindo, igual.
+Rena: (Se ríe.) Bueno. Cuando te acuerdes, me decís.
+
+=== oco_desastre (lista)
+(A vos, bajito.) Eso salió horrible.
+(A vos, bajito.) ¿Por qué me hiciste decir eso?
+(A vos, bajito.) Creo que me quiero ir a vivir atrás de la planta.
+
+=== oco_salio_bien (lista)
+(A vos, bajito.) ¡¿Viste eso?! ¡Se rió!
+(A vos, bajito.) Creo que salió bien. ¿Salió bien? Salió bien.
+(A vos, bajito.) Somos un equipo increíble, vos y yo.
+
+# La foto del GM (después del tercer cruce).
+=== foto_llamado
+Facu: ¡Foto grupal! ¡Todos al sillón! ¡Pongo el celular con temporizador!
+Oco: (A vos, bajito.) ¡Es ahora! ¡Poneme al lado de ella en la foto!
+Narrador: Empujá a la gente para cambiarla de lugar en la fila. ¡Tenés diez segundos!
+Facu: ¡Diez segundos! ¡Nadie se mueva!
+
+=== foto_salio
+si foto_juntos:
+    Facu: ¡Salió perfecta!
+    Rena: (Mirando la foto.) Salimos juntos.
+    Oco: ¿Qué?
+    Rena: Que salimos juntos. En la foto.
+    Oco: Ah. Sí. Qué casualidad.
+sino:
+    Facu: Oco… ¿por qué saliste volando?
+    Oco: Me tropecé. Con el aire.
+    Rena: (Mirando la foto.) Es la mejor foto que vi en mi vida.
+
+# El cierre de la zona (después viene el pedazo de carta y la vuelta al cuarto).
+=== cierre
+Narrador: Se fue haciendo tarde. Los del grupo se fueron yendo de a uno.
+[caminar Facu puerta sin esperar]
+Narrador: Ellos dos se quedaron charlando en el sillón hasta que los echaron.
+si quimica_alta:
+    Rena: (La de esa época.) ¿Nos vemos el sábado en el grupo?
+    Oco: ¡Sí! O sea… sí. Obvio. Ahí voy a estar.
+sino:
+    Rena: (La de esa época.) Bueno… nos vemos en el grupo, raro.
+    Oco: Nos vemos. Raro vos.
+Oco: (A vos.) Gracias. En serio. Creo que hoy fue el primer día de algo.
+Narrador: Duna hizo {travesuras_hechas} de {travesuras_total} travesuras.
 [desaparecer Oco]
 [oscurecer 1]
 
@@ -84,6 +161,7 @@ Andá, perro, que estoy contando algo.
 ¿Quién quiere más Coca?
 ¡Este perro come más que yo!
 No toquen la torta hasta que cantemos.
+¿Alguien vio el destapador?
 === charla_gm (lista)
 ¡Hola, perrito!
 ¿Alguien sabe de quién es este perro?
@@ -97,18 +175,71 @@ No toquen la torta hasta que cantemos.
 ¡Ay! ¡Qué susto!
 ¡¿Qué pasó?!
 ¡Shhh!
+=== gm_sillon (lista)
+¡Ese perro!
+¡Bueno, bueno, me levanto!
+¡Me ladró a mí!
+=== reto_mesa (lista)
+¡Duna, abajo de la mesa!
+¡No, no, no! ¡De la mesa no!
+¡Bajate de ahí, perrito!
 
 # clave: texto. Cambiá sólo el texto, no la clave.
 === textos
 objetivo: Hacé que Oco y Rena se crucen
+objetivo_foto: ¡Poné a Oco al lado de Rena en la foto!
 contador: CRUCES
+quimica: química
+travesura_nueva: ¡Travesura nueva! {cual} ({n}/{total})
+travesura_sanguche: el sánguche de Joaco
+travesura_anteojos: los anteojos de Rena
+travesura_tele: la tele a todo volumen
+travesura_picada: la picada al piso
+travesura_sillon: liberar el sillón
+travesura_globo: ¡pum!
+travesura_guitarra: la guitarra
+travesura_manga: Oco de la manga
+conquista_titulo: OPERACIÓN CONQUISTA
+conquista_principio: Principio
+conquista_tema: Tema
+conquista_remate: Remate
+conquista_frase: Oco va a decir: «{frase}»
+conquista_pista: Elegí una tarjeta de cada columna (mouse, o flechitas y Espacio).
+conquista_panico: ¡Se acabó el tiempo! Oco entra en pánico…
+oco_panico: (Entra en pánico.) Eh… ¡ah! Bueno. Allá voy.
 rena_anteojos: ¡Ey! ¡Mis anteojos!
 rena_encontro: ¡Acá están!
 rena_cancion: ¡Me encanta esta canción!
+rena_papas: ¡Uy! ¡Las papas!
+rena_sillon: ¡Sillón libre!
+rena_risa: ¡Jajaja, Duna!
+rena_globo: ¡Jajaja! ¡Qué susto!
+rena_guitarra: ¡Qué linda! Pero no sé tocar.
+rena_toca_algo: ¡Ah, tocás! ¡Tocá algo!
+rena_esta_la_se: ¡Esta la sé!
 joaco_sanguche: ¡Mi sánguche!
 joaco_recupera: ¡Ja! Mío.
 joaco_come: Bueno, me lo como acá.
+joaco_papas: Ni loco me agacho.
+joaco_me_siento: Yo me siento acá, al lado tuyo.
+joaco_maleducado: ¡Qué perro maleducado!
+joaco_globo: ¡¡Odio los globos!!
+joaco_ya_paso: ¿Ya está? ¿No hay más globos?
+joaco_oco_toca: ¿Desde cuándo tocás vos?
+joaco_permiso: ¡Permiso!
+gm_guitarra: ¡Una de las nuestras!
+gm_al_medio: ¡Yo al medio!
 facu_apaga: ¿Quién prendió la tele?
+facu_mas_papas: ¡Voy a buscar más papas!
+facu_volvio: ¡Llegaron más papas!
+facu_interrumpe: ¿Quién quiere más Coca?
 oco_joaco_estorba: No puedo, está Joaco…
 oco_manga: ¡Ey! ¡Soltame la manga!
 oco_coraje: ¡Ahora o nunca!
+oco_papas: ¡Yo ayudo!
+oco_guitarra: Eh… sé tres acordes. Mal.
+oco_no_interrumpas: ¡Shh, que estoy tocando!
+oco_esperen: ¡Esperen!
+duna_guitarra: (Uf.)
+duna_nam: ¡Ñam!
+pum: ¡PUM!

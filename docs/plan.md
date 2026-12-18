@@ -11,10 +11,11 @@
 1. **Primero el motor, después el contenido.** Hoy las rifas tienen todo metido adentro de la zona (salas,
    click para caminar, Duna, HUD, frases escritas en el código). Antes de hacer más zonas, eso se separa en
    piezas comunes. Así cada zona nueva es casi sólo contenido: salas, diálogos y su minijuego.
-2. **Una rebanada completa antes que muchas a medias.** El primer objetivo es tener el **Prólogo + el cuarto
-   de Rena + la zona 1** terminados de verdad: con arte, sonido, guardado y **subidos a la página web**.
-   Eso prueba el camino entero una vez. Si algo falla (el web, el guardado en el navegador, el arte), se
-   descubre al principio y no a una semana de la entrega.
+2. **Primero el corazón de todas las zonas, después los detalles de todas** (decidido el 18/12). Cada zona
+   se hace jugable en cajas grises, con su juguete y sus diálogos borrador; recién con el juego entero
+   armado se pasa al arte, las animaciones y los textos con tu voz. El camino web (subir, guardar en el
+   navegador) ya se probó con las rifas, así que no hace falta una zona terminada para descubrir
+   problemas de ese tipo.
 3. **Las zonas se hacen en el orden en que se abren.** Rena las va a jugar en ese orden y el juego se
    entrega así: el día 1 sólo se necesitan el prólogo y la zona 1. Lo que se abre tarde se hace al final.
 4. **Toda zona pasa por la misma receta** (sección 4). Nada de "arte primero" ni "diálogos al final": cada
@@ -68,66 +69,61 @@ Cada ítem se prueba con las rifas, que ya existen, para no programar a ciegas.
 - [x] **A10 · Build web y página privada.** Exportación web (`herramientas/exportar_web.sh`, guía en
       `docs/publicar.md`), subida a https://oco-ciclon.itch.io/regalo-sorpresa (en Draft) y probada desde ahí:
       la partida terminada y la de a mitad de zona sobreviven a recargar la página. La contraseña
-      (Restricted) se pone en la entrega (F6).
+      (Restricted) se pone en la entrega (D6).
 
-### Fase B · Arte base (en paralelo con la fase A, lo dibuja Fable)
+### Fase B · El corazón de cada zona (cajas grises)
 
-- [ ] **B1 · Escenarios: estilo y tiles.** Primer escenario de muestra para fijar cómo se ven los lugares
-      (es el pilar 6: "los lugares tienen que ser hermosos"). Se aprueba antes de dibujar el resto.
-- [ ] **B2 · Sprites de Oco** (24×48), con su ropa de diario.
-- [ ] **B3 · Interfaz:** caja de diálogo, botones, cursor, fuente, contador, con la paleta cálida.
-- [ ] **B4 · Retratos base** (vos, con Nano Banana): Rena y Oco neutrales aprobados. Las demás expresiones
-      se hacen cuando una zona las necesita.
+**Decidido el 18/12:** primero el corazón de **todas** las zonas, y después los detalles de todas. "Corazón"
+es la zona jugable de punta a punta en cajas grises: su juguete, sus desafíos, sus diálogos borrador, el
+cierre con la carta y la foto. Así se ve el juego entero temprano, se prueba qué es divertido y los
+detalles (arte, animaciones, tu voz) se hacen después, todos con el mismo criterio.
 
-### Fase C · La rebanada completa: Prólogo + cuarto de Rena + Cumple de Facu
+Cada ítem es los pasos 1 a 4 de la receta (sección 4). Listo cuando: se juega de punta a punta y vos decís
+"es divertido".
 
-Es lo que Rena abre el primer día, y es la prueba de que la receta funciona de punta a punta.
+- [x] **B1 · Cumple de Facu.** Ficha: [zonas/cumple_facu.md](zonas/cumple_facu.md). Manejar a Duna para
+      hacer lío con un propósito: 8 travesuras (sánguche, anteojos, tele, picada, sillón, globos, guitarra,
+      Oco de la manga), Facu que interrumpe, retos si Duna se sube a la mesa, 3 cruces con "Operación
+      Conquista" (tarjetas y química) y la foto del GM (10 segundos para reacomodar la fila), que después
+      aparece de verdad en la pared del cuarto. Falta tu parte: los datos reales (ver la ficha).
+- [ ] **B2 · Las rifas:** darle el juguete (contrarreloj blando, buffet con cadena de trueques, mímica con
+      más variedad, grupo de estudio, "el que ya compró") y el arranque en el campus.
+- [ ] **B3 · Retiro** ("La noche de las linternas", fogón, capilla y el primer "Rezar")
+- [ ] **B4 · La cena + "amigos"** (la barra de silencio incómodo, lo que Oco dice vs. lo que piensa)
+- [ ] **B5 · El sueño** (sin minijuego: el corazón es la escena; Jesús, la abuela, las dos Renas)
+- [ ] **B6 · Chaco** ("La cocina de la misión", la misa, el mástil)
+- [ ] **B7 · Puerto Madero** (el ensayo con "¿qué?", "Que nada arruine el momento")
+- [ ] **B8 · El presente** (la revelación)
+- [ ] **B9 · El futuro** (construir los planes, fin de la carta, el cordón)
+- [ ] **B10 · Prólogo + cuarto de Rena** (tutorial; el hub con puertas por fecha, la carta, las postales)
+- [ ] **B11 · Zonas de margen, si hay con qué:** Jobs (6b), Areco (8), Tres Arroyos (9). Ninguna toca el
+      hilo principal: se pueden sumar o sacar sin romper nada.
 
-- [ ] **C1 · Prólogo** (tutorial: caminar, tocar cosas, Duna trae el regalo).
-- [ ] **C2 · El cuarto de Rena (hub):** pared de fotos, puertas a las zonas según la fecha, buzón de
-      postales, la carta, las velas, el álbum de figuritas. Al principio con lo mínimo (fotos, puertas,
-      carta); lo demás se va prendiendo a medida que se usa.
-- [ ] **C3 · Cumple de Facu, la primera zona.** Ficha: [zonas/cumple_facu.md](zonas/cumple_facu.md). Duna hace
-      lío en el living para que Oco y Rena se crucen; en cada cruce, "Operación Conquista"; cierra con la foto
-      del GM. Introduce la mecánica que se repite en todo el juego: **manejar a Duna para hacer lío con un
-      propósito**. Hecho: prototipo del juguete en cajas grises (Duna empuja, ladra, agarra los anteojos,
-      el sánguche, el control y a Oco de la manga; 3 cruces con diálogos borrador; cierre). Falta:
-      que Oco lo juegue y diga si es divertido, las tarjetas de "Operación Conquista", la foto del GM.
-- [ ] **C4 · Subirlo y jugarlo de punta a punta en la web.** A partir de acá, la página siempre tiene la
-      última versión que funciona.
+Con B10 hecho, **el juego entero se puede jugar en cajas grises.**
 
-### Fase D · Las zonas, en orden de apertura
+### Fase C · Los detalles de todas las zonas
 
-Cada una sigue la receta de la sección 4. Las rifas ya tienen prototipo, así que arrancan en el paso 4.
+Los pasos 5 a 8 de la receta, zona por zona, en orden de apertura. Lo que es común a todas va primero.
 
-- [ ] **D1 · Zona 3, Las rifas** (pasar el prototipo a versión final: campus, contrarreloj blando,
-      buffet, grupo de estudio, "el que ya compró", diálogos con tu voz)
-- [ ] **D2 · Zona 4, Retiro** ("La noche de las linternas", capilla, primer "Rezar")
-- [ ] **D3 · Zona 5, La cena + "amigos"**
-- [ ] **D4 · Zona 5b, El sueño** (Jesús, la abuela, las dos Renas)
-- [ ] **D5 · Zona 6, Chaco** ("La cocina de la misión", la misa, el mástil)
-- [ ] **D6 · Zona 7, Puerto Madero**
-- [ ] **D7 · Zona 10, El presente** (la revelación)
-- [ ] **D8 · Zona 11, El futuro** (construir los planes, fin de la carta, el cordón)
+- [ ] **C1 · Arte base** (Fable): estilo de los escenarios (el pilar 6: "los lugares tienen que ser
+      hermosos"), se aprueba uno de muestra antes de dibujar el resto; la interfaz con la paleta cálida.
+- [ ] **C2 · Personajes con forma y animaciones:** Rena, Oco y Duna (caminar, correr, agarrar con la boca,
+      ladrar, sentarse), y después los de cada zona.
+- [ ] **C3 · Retratos base** (vos, con Nano Banana): Rena y Oco aprobados; las demás expresiones y los
+      personajes nuevos, cuando una zona los necesite.
+- [ ] **C4 · Zona por zona:** escenarios y sprites, diálogos con tu voz y su pedazo de carta, música,
+      sonidos, juice, figuritas escondidas y la pasada de control. Se sube a la web al terminar cada una.
 
-Con D8 terminado, **el juego está completo** aunque falten las zonas de margen.
+### Fase D · Cierre
 
-### Fase E · Las zonas de margen (si hay con qué)
-
-- [ ] **E1 · Jobs (6b)** · **E2 · Areco (8)** · **E3 · Tres Arroyos (9)**
-
-Ninguna toca el hilo principal: se pueden sumar o sacar sin romper nada. Si no llegan antes del viaje, quedan afuera.
-
-### Fase F · Cierre
-
-- [ ] **F1 · Las postales** (las ~30 cargadas y una por día).
-- [ ] **F2 · Pasada de pulido general:** coherencia de arte entre zonas, sonidos que falten, textos.
-- [ ] **F3 · Prueba con alguien que no juega** (sin explicarle nada; mirar dónde se traba).
-- [ ] **F4 · Arreglos de esa prueba.**
-- [ ] **F5 · Build final:** exportar como *release* (así el modo de prueba F1 no existe y manda la fecha
+- [ ] **D1 · Las postales** (las ~30 cargadas y una por día).
+- [ ] **D2 · Pasada de pulido general:** coherencia de arte entre zonas, sonidos que falten, textos.
+- [ ] **D3 · Prueba con alguien que no juega** (sin explicarle nada; mirar dónde se traba).
+- [ ] **D4 · Arreglos de esa prueba.**
+- [ ] **D5 · Build final:** exportar como *release* (así el modo de prueba F1 no existe y manda la fecha
       real), con la fecha de vuelta cargada en el calendario.
-- [ ] **F6 · Entrega:** pasar la página a **Restricted** con contraseña. **Instrucciones para Rena:** cómo entrar, siempre la misma compu y el mismo navegador, nada de
-      modo incógnito.
+- [ ] **D6 · Entrega:** pasar la página a **Restricted** con contraseña. **Instrucciones para Rena:** cómo
+      entrar, siempre la misma compu y el mismo navegador, nada de modo incógnito.
 
 ---
 
@@ -136,7 +132,7 @@ Ninguna toca el hilo principal: se pueden sumar o sacar sin romper nada. Si no l
 **Regla nueva (14/12):** cada zona tiene **una mecánica central que sea un "juguete"** (divertida de tocar
 aunque no hubiera chistes). Lo primero que se prototipa de una zona es esa mecánica sola, en cajas grises;
 si no es divertida en 5 minutos, se cambia antes de escribir diálogos. Las rifas actuales no la tienen:
-hay que dársela cuando se pasen a versión final (D1).
+hay que dársela en B2.
 
 
 Toda zona pasa por estos pasos, en este orden. Una zona está **terminada** sólo con los 8 hechos.
@@ -161,8 +157,9 @@ Toda zona pasa por estos pasos, en este orden. Una zona está **terminada** sól
 - El "¿qué?" se cuenta.
 - La carta, la foto en la pared y el desbloqueo funcionan.
 
-**Para no esperarnos:** mientras una zona está en el paso 4 o 5 (te toca a vos), yo avanzo con los pasos 2
-y 3 de la siguiente, y Fable dibuja la que está en el paso 6.
+**Para no esperarnos:** mientras vos probás una zona y me pasás sus datos reales (pasos 1 y 4), yo avanzo
+con la ficha y el prototipo de la siguiente (pasos 2 y 3). En la fase C, Fable dibuja una zona mientras yo
+integro la anterior.
 
 ---
 
@@ -196,5 +193,5 @@ nunca se frena el trabajo esperando un texto.
 4. **Cierre:** se marca `[x]`, se hace un commit y, si es contenido jugable, se sube a la web.
 5. **Arte siempre en paralelo:** si hay arte pendiente, Fable lo dibuja en segundo plano mientras programo.
 
-**Regla de oro (del diseño):** si en algún momento no llegamos, se cortan zonas de la fase E, nunca calidad
+**Regla de oro (del diseño):** si en algún momento no llegamos, se cortan las zonas de margen (B11), nunca calidad
 de las que quedan.

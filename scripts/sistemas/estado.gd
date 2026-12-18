@@ -85,6 +85,18 @@ func _borrar_archivos() -> void:
 	for ruta in [RUTA_GUARDADO, RUTA_GUARDADO + ".bak", RUTA_GUARDADO + ".tmp"]:
 		if FileAccess.file_exists(ruta):
 			DirAccess.remove_absolute(_absoluta(ruta))
+	# Las fotos de las zonas (las de la pared del cuarto) son parte de la partida.
+	var carpeta := ruta_foto("x").get_base_dir()
+	if DirAccess.dir_exists_absolute(carpeta):
+		for archivo in DirAccess.get_files_at(carpeta):
+			DirAccess.remove_absolute(_absoluta(carpeta.path_join(archivo)))
+
+
+## Dónde se guarda la foto que se saca en una zona (la que después aparece en la pared del cuarto).
+## El bot usa otra carpeta, como usa otra partida.
+func ruta_foto(id_zona: String) -> String:
+	var carpeta := "user://fotos_bot" if RUTA_GUARDADO.ends_with("_bot.json") else "user://fotos"
+	return carpeta.path_join(id_zona + ".png")
 
 
 func _absoluta(ruta: String) -> String:

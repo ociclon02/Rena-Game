@@ -92,9 +92,28 @@ pensaba ese día ❓, lo escribe Oco) y el Oco de esa época se desvanece "hacia
 - **Cómo estaba vestida ella ese día**, si te acordás (o la ropa típica de esa época).
 - **El pedazo de carta:** qué pensabas vos ese día.
 
+## Lo que ya está (corazón jugable, 18/12)
+
+En cajas grises, de punta a punta: llegada → travesuras → 3 cruces con Operación Conquista → foto del GM →
+cierre → carta → cuarto (con la foto de verdad en la pared).
+
+- **Travesuras (8):** el sánguche de Joaco (es "el interruptor"), los anteojos de Rena, la tele, la picada,
+  el sillón, los globos (Joaco les tiene pánico), la guitarra (si la toca Oco, Rena va a escucharlo; si la toca
+  otro, se arma una ronda) y Oco de la manga. Además Duna empuja y ladra. La primera vez que se hace cada
+  una aparece "¡Travesura nueva! (n/8)".
+- **Obstáculos livianos:** Joaco siempre al lado de Rena (en el sillón se sienta al lado de ella), Facu que
+  interrumpe ofreciendo Coca, y retos si Duna se queda arriba de la mesa.
+- **Operación Conquista:** 10 segundos para elegir principio + tema + remate; Oco lo dice al pie de la
+  letra, Rena contesta y sube o baja la química. Si se acaba el tiempo, Oco entra en pánico y completa al
+  azar. Dos desastres seguidos → "Que lo haga Oco". Las tarjetas están en `dialogos/facu.txt`
+  (`conquista_1` a `conquista_3`) y se pueden cambiar sin tocar código.
+- **La foto del GM:** fila frente al sillón, 10 segundos; Duna empuja gente para cambiarla de lugar.
+  Joaco se acomoda solo al lado de Rena y otro del GM se quiere poner en el medio. Si no quedan juntos,
+  Oco se tira de palomita al último segundo. La foto se guarda y es la que aparece en la pared del cuarto.
+- **El cierre** cambia un poco si la química quedó alta, y cuenta cuántas travesuras hizo Duna.
+
 ## Cómo seguimos
 
-1. Oco aprueba (o cambia) esta ficha.
-2. **Prototipo en cajas grises sólo de Duna haciendo lío** en el living, con 2 o 3 travesuras. Si no es
-   divertido en 5 minutos, se cambia antes de escribir diálogos.
-3. Después, la conversación con tarjetas y la foto.
+1. Los datos reales de la lista de ❓ (sobre todo la música y lo que estudiaban: van en las tarjetas).
+2. Los diálogos con tu voz (los borradores están en `dialogos/facu.txt`).
+3. Los detalles (fase C del plan): el living dibujado, Rena, Oco y Duna con forma y animaciones.

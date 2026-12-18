@@ -87,6 +87,19 @@ func _poner_foto(id: String, indice: int) -> Bloque:
 	var foto := bloque(_marcos[id], MARCO - Vector2(4, 4), COLORES_FOTO[indice % COLORES_FOTO.size()], "",
 			titulo, _mirar_foto.bind(id))
 	foto.punto_llegada_relativo = Vector2(0, 124 - _marcos[id].y)
+	# Si en la zona se sacó una foto de verdad (la del GM en el cumple), va esa, recortada al marco.
+	var tex := Polaroid.cargar(id)
+	if tex != null:
+		var s := Sprite2D.new()
+		s.texture = tex
+		var lado := foto.tamano
+		var alto_tex := float(tex.get_height())
+		var ancho_recorte := alto_tex * lado.x / lado.y
+		s.region_enabled = true
+		s.region_rect = Rect2((tex.get_width() - ancho_recorte) / 2.0, 0, ancho_recorte, alto_tex)
+		s.scale = Vector2.ONE * lado.y / alto_tex
+		s.position = Vector2(0, -lado.y / 2.0)
+		foto.add_child(s)
 	return foto
 
 
@@ -109,7 +122,12 @@ func _foto_nueva(id: String) -> void:
 
 
 func _mirar_foto(id: String) -> void:
-	await Guion.correr("cuarto/mirar_foto", self, {"zona": Guion.texto("cuarto/textos", "foto_" + id)})
+	var titulo := Guion.texto("cuarto/textos", "foto_" + id)
+	var tex := Polaroid.cargar(id)
+	var grande: Polaroid = Polaroid.mostrar(self, tex, titulo) if tex != null else null
+	await Guion.correr("cuarto/mirar_foto", self, {"zona": titulo})
+	if grande != null:
+		grande.cerrar()
 
 
 func _cama() -> void:
