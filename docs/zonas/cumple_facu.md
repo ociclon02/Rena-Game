@@ -10,7 +10,8 @@
 - **Quiénes:** Facu, Oco, Rena y **todo el Grupo Misionero (GM)**.
 - **Qué pasó:** Oco y Rena se conocían sólo de nombre (habían hablado una o dos veces en el GM). Ese día
   hablaron de verdad por primera vez: **qué música les gusta, qué estudian**. Fue divertido.
-- **Duna** ya existía en esa época.
+- **Duna todavía no existía** (llega a la vida de Oco después de la misión): en el cumple es un perro que
+  nadie conoce, salvo la jugadora. Nadie de esa época la llama por su nombre.
 
 ## La idea en una línea
 

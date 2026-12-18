@@ -2,6 +2,8 @@
 # TODO esto es BORRADOR: los diálogos con la voz de Oco los escribís vos.
 # Personajes de esta zona: Oco (el de esa época), Rena (la de esa época), Joaco (del GM, siempre
 # está charlando con Rena), Facu, y los del GM: Cata, Valentín, Mori, Santi, Nico, Tete y Tomi.
+# Duna todavía no existe en esta época (llega después de la misión): para todos es un perro
+# desconocido, salvo para la jugadora. Nadie de esa época la llama por su nombre.
 # Rena estudia en la UNA (y se queja de la cantidad absurda de materias); Oco, en San Andrés.
 
 === llegada
@@ -184,7 +186,7 @@ No toquen la torta hasta que cantemos.
 ¡Bueno, bueno, me levanto!
 ¡Me ladró a mí!
 === reto_mesa (lista)
-¡Duna, abajo de la mesa!
+¡Perrito, abajo de la mesa!
 ¡No, no, no! ¡De la mesa no!
 ¡Bajate de ahí, perrito!
 
@@ -216,7 +218,7 @@ rena_encontro: ¡Acá están!
 rena_cancion: ¡Me encanta esta canción!
 rena_papas: ¡Uy! ¡Las papas!
 rena_sillon: ¡Sillón libre!
-rena_risa: ¡Jajaja, Duna!
+rena_risa: ¡Jajaja, qué perro!
 rena_globo: ¡Jajaja! ¡Qué susto!
 rena_guitarra: ¡Qué linda! Pero no sé tocar.
 rena_toca_algo: ¡Ah, tocás! ¡Tocá algo!

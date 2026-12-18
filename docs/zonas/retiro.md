@@ -13,6 +13,8 @@
   poquito el brazo**, se sentó con él y **charlaron un montón**.
 - **La noche:** se sentaron y charlaron **solos, mano a mano. La primera vez que charlaron solos así.**
 - No hubo fogón ni nada con linternas (eso era un invento mío y se sacó).
+- **Duna todavía no existía** (llega después de la misión): para todos es un perro desconocido, salvo
+  para la jugadora.
 
 ## Cómo es el nivel (corazón jugable, 18/12)
 
@@ -33,14 +35,14 @@ tiene a nadie mirando: sirve para aprender el ruido.
 - **Los que miran,** con su cono de vista (los árboles y arbustos lo tapan):
   - **Tincho** da vueltas alrededor del árbol grande del parque;
   - **alguien comiendo galletitas a escondidas**, que mira para un lado y para el otro (si la ve:
-    "¡Duna! ¡Vení, tomá una galletita!");
+    "¡Perrito! ¡Vení, tomá una galletita!");
   - **alguien que camina leyendo** de un lado al otro en la arboleda.
   Si Duna se queda en el cono, se llena el "?" hasta el "!". Además **oyen**: van a ver de dónde vino un
   ruido, y eso sirve para distraerlos.
 - **Para esconderse:** el **pasto alto** y los **arbustos** (Duna se ve medio transparente: nadie la ve).
 - **Ayudas del parque:** al lado del que **ronca** no se oyen los pasos; los **patos** del estanque hacen
   ¡CUAC! si Duna se acerca (un ruido lejos de ella, para distraer).
-- **Si la descubren:** Tincho la lleva de vuelta al principio de esa parte ("Duna, el Señor habla en el
+- **Si la descubren:** Tincho la lleva de vuelta al principio de esa parte ("Perrito, el Señor habla en el
   silencio. Vos no estás ayudando."). A las dos veces aparece **"Que lo haga Oco"**: desde el fondo del
   parque, Oco ronca tan fuerte que tapa todo, y los que miran se van a ver quién ronca así.
 
@@ -52,7 +54,7 @@ quedan charlando hasta que baja el sol: hablaron de Dios. Al final, **"¿Querés
 
 ### 4. La noche: las constelaciones
 La primera charla solos. La jugadora **une estrellas** (click en una y después en otra, o el brillito con
-las flechitas y Espacio). Cada constelación es un tema: **la Duna**, **la Cruz**, **la Patadita**, y la
+las flechitas y Espacio). Cada constelación es un tema: **el Perro** ("si algún día tengo un perro, quiero uno así"), **la Cruz**, **la Patadita**, y la
 última, que aparece al final, **un corazón**. Las líneas que no van se borran solas; si pasa un rato sin
 unir nada, una línea que falta aparece punteada. Cierra con el pedazo de carta.
 

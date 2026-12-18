@@ -3,6 +3,8 @@
 # Lo que pasó de verdad: después de una charla, en el desierto, Oco estaba acostado en el pasto con
 # los ojos cerrados; Rena lo despertó con una patadita en el brazo, se sentó y charlaron un montón
 # (de Dios). A la noche, la primera charla solos, mano a mano.
+# Duna todavía no existe en esta época (llega después de la misión): para todos es un perro
+# desconocido, salvo para la jugadora. Nadie de esa época la llama por su nombre.
 # Personajes: Tincho (el cura), Oco, Rena (la de esa época) y el GM. "Rena:" en la galería es la
 # jugadora (le habla a Duna); en el resto, es la de esa época.
 
@@ -35,37 +37,37 @@ Mmmh… ¿qué fue eso?
 
 # --- Cuando se despierta del todo y ve a Duna (globito) ---
 === despierta (lista)
-¡DUNA! ¿Qué hacés acá? ¡Vení, chiquita!
+¡Un perro! ¿De dónde saliste? ¡Vení, chiquito!
 ¡Ay, un perro! ¡Chicos, un perrito!
-¿Eh? ¿Ya terminó el desierto? ¡Hola, Duna!
-¡Duna! ¡Me asustaste!
+¿Eh? ¿Ya terminó el desierto? ¿Y este perro de quién es?
+¡Ay! ¡Un perro! ¡Me asustaste!
 
 # --- Cuando un vigía la ve (globito) ---
 === visto_tincho (lista)
-¿Duna? ¿Qué hacés acá?
+¿Y este perro? ¿De dónde saliste?
 ¡Ajá! Te vi.
-¡Duna! ¡Ni el desierto te frena!
+¡Un perro! ¡Ni el desierto lo frena!
 === visto_galletitas (lista)
-¡Duna! ¡Vení, tomá una galletita!
-¡Pss! ¡Duna! ¿Querés? ¡Son de chocolate!
-¡DUNA! Shh. Digo: duna.
+¡Perrito! ¡Vení, tomá una galletita!
+¡Pss! ¡Perrito! ¿Querés? ¡Son de chocolate!
+¡UN PERRITO! Shh. Digo: un perrito.
 === visto_rosario (lista)
-¿Duna? …Dios te salve, María… ¡Duna!
+…Dios te salve, María… ¡un perro!
 ¡Me hiciste perder la cuenta! ¿Iba por el tercer misterio o por el cuarto?
 === visto_pensando (lista)
-¡Duna! Justo estaba pensando en vos. Mentira.
-¿Duna? ¿Qué hacés por acá?
+¡Un perro! ¿De quién sos vos?
+¿Y vos qué hacés por acá, perrito?
 === visto_lector (lista)
-¡Uy, Duna! Perdí la página.
-¿Duna? ¿Vos también hacés el desierto?
-¡Hola, Duna! Shhh.
+¡Uy, un perro! Perdí la página.
+¿Vos también hacés el desierto, perrito?
+¡Hola, perrito! Shhh.
 
 # --- Tincho la lleva de vuelta (después de que la descubren) ---
 === tincho_reta (lista)
-Duna. Es un desierto. Silencio, mi amor.
-A ver, Duna… El desierto es para encontrarse con Dios, no con los del grupo.
+Perrito. Es un desierto. Silencio, mi amor.
+A ver, ¿y vos de quién sos? El desierto es para encontrarse con Dios, no con los del grupo.
 Vení, que te llevo. Despacito esta vez, ¿eh?
-Duna, el Señor habla en el silencio. Vos no estás ayudando.
+Perrito, el Señor habla en el silencio. Vos no estás ayudando.
 
 # --- "Que lo haga Oco": desde el fondo del parque, un ronquido tremendo ---
 === oco_ronca
@@ -79,7 +81,7 @@ Narrador: Por un rato, con ese ruido, nadie va a oír a Duna. Y los que miran se
 Narrador: Ahí está. Acostado en el pasto, con los ojos cerrados.
 [caminar Rena (la de esa época) al_lado_de_oco]
 [mirar Rena (la de esa época) Oco]
-Rena: (Bajito.) ¿Duna? ¿Qué encontraste?
+Rena: (Bajito.) ¿Y vos de quién sos? ¿Qué encontraste?
 Rena: …Ah. Oco.
 Narrador: Oco no se mueve.
 Narrador: Despertalo. Una patadita en el brazo: ni muy suave, ni muy fuerte.
@@ -129,8 +131,8 @@ Narrador: Uní las estrellas para dibujar constelaciones: click en una estrella 
 # Una por constelación (cuando la terminás). Cada vez un poco más profundo.
 === estrellas_duna
 Oco: ¿Esa no parece un perro?
-Rena: Parece Duna.
-Oco: Tiene razón. La constelación de la Duna. La descubrimos nosotros.
+Rena: Parece el perro que andaba hoy por el parque. ¿De quién era?
+Oco: Ni idea. Pero me cayó bien. Si algún día tengo un perro, quiero uno así.
 Rena: [BORRADOR: algo de lo que charlaron esa noche.]
 
 === estrellas_cruz
@@ -150,7 +152,7 @@ Narrador: Se quedaron callados un rato largo. No hacía falta decir nada.
 
 # El cierre de la zona (después viene el pedazo de carta y la vuelta al cuarto).
 === cierre
-Oco: (A vos, bajito.) Gracias por traerla. Bueno, por traer a Duna. Bueno… gracias.
+Oco: (A vos, bajito.) Gracias por traerla. Y a tu perra también. Bueno… gracias.
 [desaparecer Oco]
 [oscurecer 1]
 
@@ -170,7 +172,7 @@ patadita_fuerte_etiqueta: fuerte
 patadita_suave: Muy suave…
 patadita_justa: ¡Justa!
 patadita_fuerte: ¡Uy! Muy fuerte.
-constelacion_duna: La Duna
+constelacion_duna: El Perro
 constelacion_cruz: La Cruz
 constelacion_patadita: La Patadita
 constelacion_corazon: ♥

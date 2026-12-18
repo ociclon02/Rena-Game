@@ -45,6 +45,9 @@ lo que él pensaba en cada momento y nunca le dijo.
 
 - **Rena (la jugadora):** juega como ella misma, la Rena de hoy.
 - **Duna:** la perra de Oco, a quien Rena adora. Es su compañera en todo el viaje.
+  - **Llega a la vida de Oco después de la misión a Chaco** (dicho por Oco el 18/12). En los recuerdos de
+    antes (cumple, rifas, retiro, cena, sueño, Chaco), para todos es un perro desconocido ("¿Y este perro de
+    quién es?"); sólo la jugadora sabe quién es, y nadie de esa época la llama por su nombre.
   - **No habla:** piensa en globitos con iconos (🦴 ❤️ ❓ 💩).
   - **El olfato es el sistema de pistas:** si Rena no sabe qué hacer, Duna olfatea y deja un rastro de
     huellitas hasta el próximo objetivo.
@@ -134,7 +137,7 @@ Tamaño: **C** = corta (~5 min), **M** = mediana (~8 min), **G** = grande (~12 m
 | 4 | Retiro espiritual. Ficha: [zonas/retiro.md](zonas/retiro.md) | M | **Sigilo con Duna** en el desierto: cruzar el parque sin despertar a nadie y sin que Tincho la vea, hasta encontrar a Oco. La patadita, y las **constelaciones** a la noche | La tarde hablando de Dios ("Rezar") y la primera charla mano a mano | ⏳ falta de qué charlaron |
 | 5 | La cena + "amigos" | C | **"La cena donde no pasó nada":** barra de silencio incómodo y temas cada vez más absurdos (*el clima → el clima en Noruega → ¿te gustan las piedras?*). En la parte de "amigos", lo que Oco dice vs. lo que piensa; se lo puede pellizcar para que diga la verdad, pero se acobarda | Llueve un poco al salir; carta: lo que sentía de verdad | ✅ |
 | 5b | El sueño | C | Sin minijuego | Ver 4.2 | ⏳ falta lo de la abuela |
-| 6 | Misión a Chaco, Lote 20 | G | **"La cocina de la misión":** cortar clickeando, revolver en círculos, servir arrastrando; pedidos ridículos, Duna roba el chorizo, se mete una gallina (un *Overcooked* sin perder) | Misa, rezar juntos y **el mástil**: la jugadora controla a la Rena del pasado (la única vez) y se sienta al lado de Oco | ✅ (se puede enriquecer) |
+| 6 | Misión a Chaco, Lote 20 | G | **"La cocina de la misión":** cortar clickeando, revolver en círculos, servir arrastrando; pedidos ridículos, un perro desconocido (Duna) roba el chorizo, se mete una gallina (un *Overcooked* sin perder) | Misa, rezar juntos y **el mástil**: la jugadora controla a la Rena del pasado (la única vez) y se sienta al lado de Oco | ✅ (se puede enriquecer) |
 | 6b | Jobs (de las primeras salidas) | M | **Una cita con juegos dentro de un juego.** Un local de minijuegos: **bowling** (arrastrar y soltar, con pinos que vuelan exagerados), **pool** (apuntar con una guía larga, física de verdad) y un **juego de mesa** (¿cuál?). Ninguno se pierde. Idea: como ya pasó el sueño, la jugadora y la Rena del pasado juegan **en equipo contra Oco**. Chiste meta: *"¿Viste? Un juego adentro de un juego."* | | ⏳ falta qué pasó, quién ganó, qué juego de mesa, si va antes de Puerto Madero |
 | 7 | Puerto Madero (lugar de pastas) | M | Oco ensaya con la jugadora, que le puede contestar "¿qué?". Después, **"Que nada arruine el momento":** micro-crisis (el mozo, el celular, Duna y el pan) | La otra Rena dice que sí; la jugadora mira desde la mesa de al lado | ✅ |
 | 8 | San Antonio de Areco | G | Algo con el pintor (¿pintar?, ¿posar?) | | ⏳ falta la historia del pintor |

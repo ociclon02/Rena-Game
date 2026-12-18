@@ -1,6 +1,7 @@
 # Diálogos de la zona "Las rifas" (en cajas grises). Ficha: docs/zonas/rifas.md
 # Cómo se escribe este archivo: ver dialogos/LEEME.md
 # TODO es BORRADOR: los textos con tu voz los escribís vos.
+# Duna todavía no existe en esta época: para Oco y para todos es "tu perra", un perro desconocido.
 # Si cambiás algo con el juego abierto, se ve la próxima vez que pase esa escena.
 
 
@@ -33,7 +34,7 @@ Oco: Hay gente en el patio, en el Aula 12, en la biblioteca y en el buffet. ¡Va
 ¿Qué hacés hablando conmigo? ¡Vendé!
 No, no estoy nervioso. ¿Por qué? ¿Se nota?
 Si vendemos todas, te debo una. Bah, cuarenta.
-Duna vende más que yo. Es la cara.
+Tu perra vende más que yo. Es la cara.
 
 # Antes de la intro: Oco vendiendo solo (en globitos), y lo que le contestan.
 === oco_solo (lista)
@@ -183,14 +184,14 @@ Oco: ¡No hay tiempo para leer carteles!
 === bebedero
 [burbuja Duna glu glu glu]
 [saltar Duna]
-Oco: Duna, ese bebedero es para humanos.
+Oco: Perrita, ese bebedero es para humanos.
 [burbuja Duna ?]
 
 === aula_explicacion
 Oco: Es el aula del profe de Análisis. Está dando clase.
 Oco: Regla de oro: mientras escribe en el pizarrón, te movés.
 Oco: Si ves un "!", se está por dar vuelta. Y cuando mira… quedate quieta.
-Oco: Y que Duna no ladre, por favor.
+Oco: Y que tu perra no ladre, por favor.
 Oco: Yo te espero acá, que el profe me tiene fichado.
 
 === aula_ya_completa
@@ -210,9 +211,9 @@ sino:
 === biblio_explicacion
 Oco: Yo no entro. En primer año estornudé ahí adentro y todavía me miran mal.
 Oco: Adentro no se puede hablar. Vas a tener que vender con mímica.
-Oco: Llevate a Duna. Es re silenciosa.
+Oco: Llevate a tu perra. Tiene cara de silenciosa.
 [burbuja Duna !]
-Oco: …Casi siempre. Si se pone nerviosa, acariciala.
+Oco: …Bueno, no sé. Si se pone nerviosa, acariciala.
 
 === biblio_ya_completa
 Oco: Si volvés a entrar, la bibliotecaria nos prohíbe la entrada de por vida.

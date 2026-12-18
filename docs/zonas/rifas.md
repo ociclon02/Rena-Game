@@ -11,6 +11,8 @@
 - ❓ **En qué facultad fue** (¿San Andrés?), qué lugares tiene, gente real: un profe con muletilla, el del
   buffet, el de la fotocopiadora, compañeros.
 
+- **Duna todavía no existía:** para Oco y para todos es "tu perra", un perro desconocido.
+
 ## La idea en una línea
 
 **"Hoy no salgo de acá sin venderlas todas":** 40 rifas en 5 minutos y medio, por todo el campus, en el
