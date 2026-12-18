@@ -94,7 +94,8 @@ Cada ítem es los pasos 1 a 4 de la receta (sección 4). Listo cuando: se juega 
 - [ ] **B3 · Retiro.** Ficha: [zonas/retiro.md](zonas/retiro.md). Hecho (18/12): nivel de sigilo con Duna
       (ruido, gente durmiendo, Tincho y otros con cono de vista, escondites, roncador, patos), la patadita,
       la tarde con "Rezar" y las constelaciones a la noche. Falta: que lo juegues, y de qué charlaron.
-- [ ] **B4 · La cena + "amigos"** (la barra de silencio incómodo, lo que Oco dice vs. lo que piensa)
+- [x] **B4 · La cena + "amigos"** (18/12, falta que la juegues): vestidor, la mesa de frente (miradas, bocado y
+  pregunta, frases, el jazmín), el cambio de silla y el chat con el juego de ritmo. Ficha: `docs/zonas/cena.md`.
 - [ ] **B5 · El sueño** (sin minijuego: el corazón es la escena; Jesús, la abuela, las dos Renas)
 - [ ] **B6 · Chaco** ("La cocina de la misión", la misa, el mástil)
 - [ ] **B7 · Puerto Madero** (el ensayo con "¿qué?", "Que nada arruine el momento")

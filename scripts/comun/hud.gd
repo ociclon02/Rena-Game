@@ -7,6 +7,8 @@ signal olfatear
 signal pedir_ayuda
 
 var etiqueta_contador := "RIFAS"
+## En false no se ve el botón del olfato ni el nombre bajo el mouse (las pantallas que no son top-down).
+var con_olfato := true
 
 var _panel_contador: PanelContainer
 var _contador: Label
@@ -130,6 +132,6 @@ func set_hover(texto: String) -> void:
 
 func _process(_delta: float) -> void:
 	_hover.position = _hover.get_viewport().get_mouse_position() + Vector2(8, 8)
-	_hover.visible = not Dialogo.activo
-	_boton_olfato.visible = not Dialogo.activo
+	_hover.visible = con_olfato and not Dialogo.activo
+	_boton_olfato.visible = con_olfato and not Dialogo.activo
 	_boton_ayuda.visible = _ayuda_disponible and not Dialogo.activo

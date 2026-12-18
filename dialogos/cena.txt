@@ -1,0 +1,248 @@
+# La cena + "amigos". Ficha de la zona: docs/zonas/cena.md
+# TODO esto es BORRADOR: los diálogos con tu voz los escribís vos.
+# Lo que pasó de verdad: Oco la invitó a cenar y ella aceptó. Se sentaron enfrentados; ella comió una
+# ensalada (creés), vos milanesa con papas. Ninguno sabía qué quería el otro (¿amigos o algo más?).
+# Hablaron, entre otras cosas, de sus testimonios. Después, en la época de "amigos", se mandaban
+# canciones por WhatsApp (de Spotify); las dos que le mandaste vos: "Watch Your Mouth" y "Fishes and
+# Loaves", de Josiah Queen.
+# Duna todavía no existe en esta época: para todos es un perro desconocido. Nadie la nombra.
+# En esta zona la jugadora ve la cena con los ojos de Rena (y al final, con los de Oco).
+
+# --- 1. El vestidor ---
+=== intro
+Narrador: Hace unos años. Oco te invitó a cenar, y le dijiste que sí.
+Narrador: Ninguno de los dos sabía muy bien qué era esta cena.
+Rena: ¿Y ahora qué me pongo?
+[marcar intro]
+
+# Las prendas del vestidor. Una por renglón:
+#   categoria | id | nombre | color | lo que piensa Duna | el cumplido de Oco (torpe, porque no quiere que se le note)
+# Las categorías son ropa, pelo, detalle y abrigo. El id no se cambia (es el dibujo); lo demás, sí.
+# Lo que piensa Duna es un globito corto: <3, ¡guau!, ?, puaj, zzz…
+=== ropa (lista)
+ropa | vestido | Vestido floreado | #e88aa8 | <3 | Qué lindo el vestido. Las flores. Están muy… floridas.
+ropa | jean_camisa | Jean y camisa | #f2efe6 | ? | Qué linda camisa. Muy… planchada. O sea, linda.
+ropa | buzo | Buzo gigante | #8a9fd6 | ¡guau! | ¡Qué buzo! Parece re cómodo. Te queda… cómodo. Lindo y cómodo.
+ropa | enterito | Enterito | #6fa88a | ? | Me gusta el… ¿cómo se llama eso? Lo que tenés puesto. Me gusta.
+ropa | pollera | Pollera y sweater | #c9785a | <3 | Qué lindo sweater. ¿Es de lana? Parece de lana. Es lindo.
+pelo | suelto | Suelto | #000000 | <3 | Y el pelo… está muy bien. Suelto. O sea, te queda bien suelto.
+pelo | colita | Colita | #000000 | ¡guau! | Te queda bien la colita. Muy… práctica.
+pelo | trenza | Trenza | #000000 | ? | ¿Te hiciste una trenza? Está muy… trenzada. Prolija.
+pelo | rodete | Rodete | #000000 | zzz | Qué lindo el rodete. Parece una… ¿cómo se dice? Un rodete. Lindo.
+pelo | media_cola | Media cola | #000000 | <3 | Me gusta cómo te peinaste. No sé cómo se llama, pero me gusta.
+detalle | nada | Nada | #ffffff | zzz |
+detalle | aros | Aros | #f2c94c | ? | Qué lindos aros. Brillan. Mucho. Bien.
+detalle | collar | Collar | #e8e8f0 | <3 | Lindo el collar. Combina con… con vos.
+detalle | vincha | Vincha | #e05a7a | ¡guau! | ¡Una vincha! Muy… vincha. Me gusta.
+detalle | lentes | Lentes de sol | #222222 | puaj | ¿Lentes de sol? Son las nueve de la noche. Me encanta.
+abrigo | nada | Sin abrigo | #ffffff | zzz |
+abrigo | campera | Campera de jean | #5a74a8 | ? | Estás muy… abrigada. Bien abrigada. Eso está bien, hace frío.
+abrigo | tapado | Tapado | #8a6a5a | <3 | Qué elegante el tapado. Yo vine con buzo. Bueno.
+abrigo | bufanda | Bufanda gigante | #d6a64a | ¡guau! | Esa bufanda es enorme. Me encanta. ¿Ves algo ahí adentro?
+
+# Al tocar "¡Lista!". Datos: cambios (cuántas veces cambió de prenda).
+=== lista
+si cambios > 12:
+    Rena: Bueno. Así. Así está bien. Creo.
+sino:
+    Rena: Listo. Así.
+[esperar 0.3]
+
+# --- 2. La mesa ---
+# Datos: cumplido_1 (el de la ropa) y cumplido_2 (otro, de lo que haya elegido).
+=== llegada
+Narrador: El restaurante. Oco ya estaba sentado. Se paró de golpe cuando te vio llegar.
+Oco: ¡Hola! Hola. Ehm… {cumplido_1}
+Oco: Y… {cumplido_2}
+Rena: Gracias…
+Narrador: ¿Eso fue un cumplido de amigo, o de algo más? No se sabe. Esa es la cena.
+Narrador: Mové el mouse para arriba para mirarlo y para abajo para mirar tu plato. Con click (o Espacio) comés.
+Narrador: Si lo mirás justo cuando te mira él, se cruzan las miradas. Y ojo: si te pregunta algo con la boca llena…
+Narrador: El jazmín del florero es lo que sabés de lo que quiere él. Sube… y baja.
+
+# Lo que charla Oco mientras comen (globitos sueltos, uno cada tanto).
+=== charla (lista)
+Está buenísima la milanesa.
+¿Viste el mozo? Es igualito a alguien.
+El otro día me pasó algo re gracioso… bueno, no tan gracioso.
+Me gusta este lugar. ¿Te gusta?
+¿Probaste las papas? Agarrá, eh.
+La verdad que no sabía adónde invitarte.
+Hace un montón que no comía una milanesa así.
+
+# Lo que piensa Rena cuando se cruzan las miradas (uno por vez).
+=== pensar_rena (lista)
+¿Me miró?
+¿Me miró porque le gusto, o porque tengo lechuga en los dientes?
+No lo mires. No lo mires.
+Ok, ahora sí me miró.
+¿Eso fue una mirada de amigo?
+¿Por qué me pongo colorada? Es una cena. Una cena normal.
+¿Y si le gusto? ¿Y si no?
+
+# Las preguntas de Oco. Una por renglón:
+#   la pregunta | respuesta 1 | respuesta 2 | (más respuestas…) | lo que dice él después
+=== preguntas (lista)
+¿Y cómo va la facu? | ¡Mil materias! Me recibo en el año tres mil. | Bien… bien. Mucho. | ¿Querés que te cuente o que te mienta? | Jajaja, te vas a recibir. En el tres mil, pero te vas a recibir.
+¿Cómo llegaste vos a la fe? | Es una historia larga. | Te cuento si vos me contás la tuya. | Uf. ¿Tenés tiempo? | Tengo toda la noche. O sea, toda la cena. Contame.
+¿Te gusta la ensalada? | Está muy rica. | Es una ensalada. | ¿Me estás pidiendo un bocado? | Jajaja. Bueno, después probá una papa.
+¿Qué música estás escuchando? | De todo un poco. | Te paso cosas, si querés. | Cosas que no conocés. | Pasame. En serio, pasame.
+
+# Si te pregunta con la boca llena: él pregunta algo cortito…
+=== preguntas_cortas (lista)
+¿Y? ¿Qué tal la ensalada?
+¿Vos tenés hermanos?
+¿Y qué hiciste hoy?
+¿Te gusta este lugar?
+# …vos contestás así…
+=== boca_llena (lista)
+¡Mmhmm!
+Mm-mm. (Sí.)
+¡Mmm! (Esperá.)
+Mmmhmmm.
+# …y él se ríe.
+=== boca_llena_oco (lista)
+Jajaja, tranqui, comé.
+Perdón, perdón. Comé tranquila.
+Jajaja. Lo tomo como un sí.
+Siempre pregunto en el peor momento.
+
+# Las frases ambiguas (después de 3, 6 y 9 bocados). Cada opción mueve el jazmín:
+# [jazmin 12] lo abre un poco; [jazmin -8] lo cierra un poco.
+=== frase_1
+Oco: Me alegra que hayas venido. Sos re buena compañía.
+? (Pensar) ¿Me está tirando onda?
+    [jazmin 12]
+    Narrador: El jazmín se abre un poquito.
+? (Pensar) Es amable nomás. Así habla con todos.
+    [jazmin -8]
+    Narrador: El jazmín se cierra un poquito.
+
+=== frase_2
+Oco: Tendríamos que hacer esto más seguido. Con… con más gente, también. O sin. Como sea.
+? (Pensar) ¡Dijo "o sin"!
+    [jazmin 14]
+? (Pensar) Dijo "con más gente".
+    [jazmin -10]
+
+=== frase_3
+Oco: Sos de las personas con las que más me gusta hablar. Posta.
+? (Pensar) ¿De las personas… o de las chicas?
+    [jazmin 10]
+? (Pensar) "De las personas." Como un amigo.
+    [jazmin -10]
+
+# Datos: cruces (veces que se cruzaron las miradas), boca_llena (veces que te preguntó con la boca llena).
+=== mesa_fin
+Narrador: Se te terminó la ensalada.
+si cruces > 3:
+    Narrador: Se cruzaron las miradas {cruces} veces. Ninguno dijo nada.
+sino si cruces > 0:
+    Narrador: Se cruzaron las miradas un par de veces. Ninguno dijo nada.
+Narrador: Y ahora… la misma cena, pero desde la otra silla.
+[oscurecer]
+
+# --- 3. El cambio de silla ---
+=== silla_intro
+[aclarar]
+Narrador: Del otro lado de la mesa, Oco cortaba la milanesa y pensaba.
+Narrador: Lo mismo que vos: mirala, comé, que no se te note.
+
+# Rena charla, vista desde la silla de Oco.
+=== charla_rena (lista)
+Está rica la ensalada, en serio.
+Me encanta este lugar.
+¿Y vos? ¿Cómo va San Andrés?
+Jajaja, no puedo creer que te pase eso.
+¿Me pasás una papa?
+
+# Lo que piensa Oco cuando se cruzan las miradas. Son casi los mismos que los de ella (a propósito).
+=== pensar_oco (lista)
+¿Me miró?
+¿Me miró porque le gusto, o porque tengo pan rallado en la cara?
+No la mires. No la mires.
+Ok, ahora sí me miró.
+¿Eso fue una mirada de amiga?
+¿Por qué me pongo colorado? Es una cena. Una cena normal.
+¿Y si le gusto? ¿Y si no?
+
+# El final de la cena. [mirarse] hace que se crucen las miradas; [jazmin_cerrar] lo cierra.
+=== final
+Narrador: Ya casi no quedaba nada en los platos.
+Oco: (Pensando) Decile. Decile algo. Ahora.
+[mirarse]
+Oco: Bueno… me encantó, eh. Sos re… re…
+Rena: ¿Re qué?
+Oco: Re buena… amiga.
+[jazmin_cerrar]
+Narrador: Él pensaba lo mismo que ella. Y ninguno de los dos lo dijo.
+Narrador: El jazmín se cerró. Por ahora.
+[oscurecer]
+
+# --- 4. "Amigos": el chat ---
+=== amigos_intro
+[aclarar]
+Narrador: Después de esa cena, quedaron amigos.
+Narrador: Y lo que no se dijeron en la mesa, se lo empezaron a decir con canciones.
+
+# Los mensajes del chat, uno por renglón: quién | texto.
+# "fecha" es el cartelito del medio; "cancion" es la canción que se toca para jugar (no cambiar el id).
+=== chat_1 (lista)
+fecha | Unos días después de la cena
+Oco | Ey
+Oco | Escuchá esta
+cancion | watch_your_mouth
+=== respuestas_1 (lista)
+¡Me encantó!
+La escuché tres veces seguidas.
+¿Por qué me mandás esta? Jajaja
+=== post_1 (lista)
+Oco | Jajaja sabía que te iba a gustar
+Oco | Tenía ganas de mandártela desde la cena
+
+=== chat_2 (lista)
+fecha | Unas semanas después
+Oco | Te tengo otra
+Oco | Esta es de las que más escucho
+cancion | fishes_and_loaves
+=== respuestas_2 (lista)
+Esta es hermosa.
+Ya está en mi lista.
+Mandame más.
+=== post_2 (lista)
+Oco | Te voy a mandar todas
+Rena | Dale
+Oco | :)
+
+=== cierre
+Narrador: Amigos. Eso eran. Eso decían.
+Narrador: Pero nadie se manda tantas canciones con un amigo.
+
+# Textos sueltos de la zona.
+=== textos
+objetivo_vestidor: Elegí qué te ponés para la cena.
+vestidor_titulo: ¿Qué me pongo?
+vestidor_lista: ¡Lista!
+vestidor_teclas: Flechitas: elegir y cambiar. Espacio: ¡Lista!
+cat_ropa: Ropa
+cat_pelo: Pelo
+cat_detalle: Detalle
+cat_abrigo: Abrigo
+cumplido_comodin: Estás… muy bien. O sea, bien. Lindo. Hola.
+objetivo_mesa: Arriba: mirarlo. Abajo: comer ({n} bocados)
+objetivo_silla: Ahora sos Oco. ({n} bocados)
+masticando: ñam ñam…
+despacio: Despacio…
+perro_papas: ¡Eh! ¿Y este perro de dónde salió? ¡Se llevó mis papas!
+lechuga_al_perro: Le di lechuga al perro. Ni el perro quiere ensalada.
+chat_contacto: Oco
+chat_escribiendo: escribiendo…
+chat_escuchar: (tocá para escuchar)
+chat_que_contestas: ¿Qué le contestás?
+objetivo_chat: Tocá la canción para escucharla.
+ritmo_teclas: Flechitas (o WASD) cuando la flecha pasa por la línea.
+ritmo_ya: ¡Ya!
+ritmo_perfecta: ¡Perfecto!
+ritmo_buena: ¡Bien!
+ritmo_pifiada: Uy
+ritmo_marcador: Combo {combo}    Puntos {puntos}

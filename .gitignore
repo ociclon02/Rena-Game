@@ -7,3 +7,5 @@ build/
 arte/referencias/*/
 arte/retratos/originales/_control.png
 audio/fuentes/muestrario.ogg
+# Canciones reales (tienen derechos): se cargan sólo en la compu de Oco, nunca al repo público
+audio/canciones/
