@@ -645,7 +645,7 @@ class Persona:
             e = 1 if i < max(1, n // 3) else 2
             w = tw + 2 * e
             f = "l" + "j" * (w - 2) + "J"
-            if i >= n // 2 and i % 2 == 1:        # pliegues
+            if i >= n // 2:        # pliegues
                 f = "".join("J" if (x % 3 == 2 and 0 < x < w - 1) else ch for x, ch in enumerate(f))
             if i == n - 1:
                 f = "".join("J" if x % 3 == 2 else ch for x, ch in enumerate(f))
@@ -714,8 +714,9 @@ class Persona:
         if self.extra_pelo == "rodete":
             capas.append((RODETE_F, 10, y_cab - 2))
         elif self.extra_pelo == "dos_colitas":
-            capas.append((DOS_COLITAS_IZQ, 5, y_cab + 4))
-            capas.append((DOS_COLITAS_DER, 17, y_cab + 4))
+            # a 1 px de la cabeza: el hueco se vuelve contorno y las separa
+            capas.append((DOS_COLITAS_IZQ, 4, y_cab + 4))
+            capas.append((DOS_COLITAS_DER, 18, y_cab + 4))
         return self._imagen(capas)
 
     # ============================================================ PERFIL
@@ -817,7 +818,7 @@ class Persona:
             e = 0 if i < max(1, n // 3) else 1
             w = w0 + 2 * e
             f = "l" + "j" * (w - 2) + "J"
-            if i >= n // 2 and i % 2 == 1:
+            if i >= n // 2:
                 f = "".join("J" if (x % 3 == 2 and 0 < x < w - 1) else ch for x, ch in enumerate(f))
             if i == n - 1:
                 f = "".join("J" if x % 3 == 2 else ch for x, ch in enumerate(f))
