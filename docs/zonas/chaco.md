@@ -92,3 +92,20 @@ palabras**: el final de Chaco 2 da vuelta la mecánica que se jugó todo el día
   opciones se van borrando solas, una por una, hasta que no queda ninguna. Lo único que se puede hacer es
   **sentarse al lado** y después mantener apretado para quedarse. Mientras lo mantenés, la noche se llena de
   estrellas. Si soltás, no pasa nada malo: se puede volver a apretar. Es la foto de la pared.
+
+## Chaco 1, el nivel completo (19/12; Oco dijo que sí a la dirección)
+
+En Chaco la jugadora **es** la Rena de esa época (sprite `rena_chaco`); el perro desconocido la sigue.
+
+1. **Despertar en el colegio:** el aula de las mujeres, colchonetas; desayuno y rezar como transiciones.
+   💡 Primer cruce con Oco desde el parque, incómodo, en el patio al lado del mástil (queda plantado para Chaco 2).
+2. **El pueblo** (`calle_1`, `calle_2`, …): sol, sombras que se achican hacia el mediodía, aguante y dos termos.
+3. **Las casas, "La silla"** (`silla.gd`): la vecina habla y algunas palabras se pueden "guardar" (click);
+   después pregunta, y las respuestas que usan algo que escuchaste suben la confianza. No se pierde nunca.
+   Con confianza alta, te llena el termo y te deja descansar bajo su galería. Las charlas son **borrador**.
+4. **La cocina** (❓ qué cocinaron, quién era el amigo, si ese día no salieron a misionar).
+5. **Almuerzo y siesta:** cierre de Chaco 1 (❓ qué hacían en el rato de relax).
+
+- ❓ ¿Iban juntos a las casas? ¿Alguna persona o charla que se acuerden?
+- ❓ Esos primeros días, ¿cómo estaban entre ellos?
+- ❓ ¿Qué momento de Chaco 1 va como foto de la pared?
