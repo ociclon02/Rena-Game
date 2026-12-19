@@ -1,0 +1,902 @@
+{
+ "mesa_oco_cuerpo": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cuerpo (fijo)"
+ },
+ "mesa_oco_cabeza": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_oco_ojos_plato": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_oco_ojos_ventana": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_oco_ojos_mozo": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_oco_ojos_vos": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_oco_ojos_cerrados": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_oco_ojos_sorpresa": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_oco_cejas": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_oco_cejas_pregunta": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_oco_boca_sonrisa": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_oco_boca_risa": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_oco_boca_timida": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_oco_boca_aire": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_oco_boca_habla": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_oco_boca_mastica_1": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_oco_boca_mastica_2": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_oco_rubor": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_cuerpo": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cuerpo (fijo)"
+ },
+ "mesa_rena_cabeza": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_ojos_plato": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_ojos_ventana": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_ojos_mozo": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_ojos_vos": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_ojos_cerrados": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_ojos_sorpresa": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_cejas": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_cejas_pregunta": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_boca_sonrisa": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_boca_risa": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_boca_timida": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_boca_aire": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_boca_habla": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_boca_mastica_1": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_boca_mastica_2": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_rubor": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_ropa_vestido": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cuerpo (fijo)"
+ },
+ "mesa_rena_ropa_jean_camisa": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cuerpo (fijo)"
+ },
+ "mesa_rena_ropa_buzo": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cuerpo (fijo)"
+ },
+ "mesa_rena_ropa_enterito": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cuerpo (fijo)"
+ },
+ "mesa_rena_ropa_pollera": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cuerpo (fijo)"
+ },
+ "mesa_rena_pelo_suelto_atras": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_pelo_suelto_frente": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_pelo_colita_atras": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_pelo_colita_frente": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_pelo_trenza_atras": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_pelo_trenza_frente": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_pelo_rodete_atras": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_pelo_rodete_frente": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_pelo_media_cola_atras": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_pelo_media_cola_frente": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_detalle_aros": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_detalle_collar": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cuerpo (fijo)"
+ },
+ "mesa_rena_detalle_vincha": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_detalle_lentes": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_rena_abrigo_campera": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cuerpo (fijo)"
+ },
+ "mesa_rena_abrigo_tapado": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cuerpo (fijo)"
+ },
+ "mesa_rena_abrigo_bufanda": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cuerpo (fijo)"
+ },
+ "mesa_mozo": {
+  "esquina": "(_mozo_x - 20, 78)",
+  "cuadros": 2,
+  "tam_cuadro": [
+   52,
+   124
+  ],
+  "capa": "entre la pared y el de enfrente"
+ },
+ "vestidor_cuerpo": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_ropa_vestido": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_ropa_jean_camisa": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_ropa_buzo": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_ropa_enterito": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_ropa_pollera": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_pelo_suelto_atras": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_pelo_suelto_frente": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_pelo_colita_atras": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_pelo_colita_frente": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_pelo_trenza_atras": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_pelo_trenza_frente": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_pelo_rodete_atras": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_pelo_rodete_frente": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_pelo_media_cola_atras": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_pelo_media_cola_frente": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_detalle_aros": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_detalle_collar": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_detalle_vincha": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_detalle_lentes": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_abrigo_campera": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_abrigo_tapado": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ },
+ "vestidor_abrigo_bufanda": {
+  "esquina": [
+   76,
+   48
+  ],
+  "tam": [
+   120,
+   204
+  ],
+  "respecto_de": "CENTRO_ESPEJO + (-60, -102)"
+ }
+}

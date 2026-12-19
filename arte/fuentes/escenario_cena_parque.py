@@ -32,11 +32,70 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from escenario_cuarto import (  # noqa: E402
-    A0, A1, A2, A3, BARRO, BARRO2, C1, C2, C3, M1, M2, M3, M4, NAR, OSC, P, PARED, PARED_DIB,
-    PARED_SOMBRA, PISO, PISO_B, PISO_JUNTA, PISO_LUZ, R, R1, R2, R3, SOL, SOMBRA, TINTA, V1, V2, V3,
-    VACIO, contornear, h, mezclar, pegar, tenir,
-)
+
+# --- Paleta y herramientas básicas (las de la guía; propias de este archivo para no
+# depender de escenario_cuarto.py, que se está rehaciendo) -----------------------------
+def h(c):
+    return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+
+
+TINTA = h("#4a2f2a")
+OSC = h("#2e1f1f")
+M1, M2, M3, M4 = h("#6b3e2e"), h("#9c5b3a"), h("#c98552"), h("#e8b07a")
+A0, A1, A2, A3 = h("#d49a2e"), h("#f2c14e"), h("#f7d97e"), h("#fff1c1")
+C1, C2, C3 = h("#fff8e8"), h("#f3e6cf"), h("#d8bd9c")
+R1, R2, R3 = h("#a8434a"), h("#e07a7a"), h("#f4b6b0")
+V1, V2, V3 = h("#3f6b4a"), h("#6f9a5a"), h("#a8c483")
+NAR = h("#e8913a")
+BARRO, BARRO2 = h("#c9773e"), h("#a85a30")
+PARED, PARED_DIB, PARED_SOMBRA = h("#fae6ae"), h("#f5d68c"), h("#ecc77c")
+PISO, PISO_B, PISO_JUNTA, PISO_LUZ = h("#dba56a"), h("#d49a5f"), h("#b97c4b"), h("#e8b77e")
+SOL = h("#ffe78a")
+SOMBRA = h("#6b3540")
+VACIO = (0, 0, 0, 0)
+
+
+def R(d, x0, y0, x1, y1, c):
+    """Rectángulo relleno, coordenadas inclusivas."""
+    d.rectangle([x0, y0, x1, y1], fill=c)
+
+
+def P(d, puntos, c):
+    for x, y in puntos:
+        d.point((x, y), fill=c)
+
+
+def contornear(img, color=TINTA):
+    """Agrega 1 px de contorno por fuera de la silueta (vecinos en cruz)."""
+    import numpy as _np
+    a = _np.array(img)
+    op = a[:, :, 3] > 0
+    p = _np.pad(op, 1)
+    vec = p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+    a[vec & ~op] = color
+    return Image.fromarray(a, "RGBA")
+
+
+def mezclar(c, hacia, k):
+    return tuple(round(c[i] + (hacia[i] - c[i]) * k) for i in range(3)) + (c[3],)
+
+
+def tenir(img, poligono, hacia, k):
+    """Tiñe con un tono plano los píxeles (opacos) dentro del polígono."""
+    mascara = Image.new("1", img.size, 0)
+    ImageDraw.Draw(mascara).polygon(poligono, fill=1)
+    m, px = mascara.load(), img.load()
+    xs = [p[0] for p in poligono]
+    ys = [p[1] for p in poligono]
+    for y in range(max(0, min(ys)), min(img.size[1], max(ys) + 1)):
+        for x in range(max(0, min(xs)), min(img.size[0], max(xs) + 1)):
+            if m[x, y] and px[x, y][3]:
+                px[x, y] = mezclar(px[x, y], hacia, k)
+
+
+def pegar(dest, src, xy=(0, 0)):
+    dest.alpha_composite(src, xy)
+
 
 RAIZ = Path(__file__).resolve().parent.parent
 CENA = RAIZ / "escenarios" / "cena"
@@ -98,7 +157,7 @@ MET1, MET2, MET3 = h("#a8978a"), h("#d6c9ba"), h("#fbf4e6")     # cubiertos
 PIZ1, PIZ2 = h("#4a3a36"), h("#5e4a44")
 
 
-def mesa_pared():
+def _mesa_pared_v1():
     """Todo lo que va atrás del de enfrente: 480x200."""
     img = capa(ANCHO, 200)
     d = ImageDraw.Draw(img)
@@ -373,7 +432,7 @@ def _x_persp(x_arriba, y, fuga=(240, -70)):
     return fuga[0] + (x_arriba - fuga[0]) * (y - fuga[1]) / (BORDE_MESA - fuga[1])
 
 
-def mesa_mesa():
+def _mesa_mantel_v1():
     """Lo que va adelante del de enfrente. Se pinta en coordenadas del mundo (480x400)."""
     img = capa(ANCHO, MUNDO_ALTO)
     d = ImageDraw.Draw(img)
@@ -404,6 +463,13 @@ def mesa_mesa():
     R(d, 0, BORDE_MESA + 3, ANCHO - 1, BORDE_MESA + 3, A1)
     for x in range(0, ANCHO, 4):
         d.point((x, BORDE_MESA + 4), fill=A1)
+
+    return img
+
+
+def _mesa_cosas(img):
+    """Platos vacíos, vasos, cubiertos, servilleta, panera, velita y carpetita (mundo 480x400)."""
+    d = ImageDraw.Draw(img)
 
     # --- Sombras apoyadas (abajo a la derecha de cada cosa)
     def sombra(cx, cy, rx, ry, k=0.2):
@@ -548,7 +614,6 @@ def mesa_mesa():
         r = math.radians(a)
         dc.point((round(jx + math.cos(r) * 11), round(jy + math.sin(r) * 3)), fill=A2)
     pegar(img, contornear(c, h("#c9a46e")))
-    return img.crop((0, MESA_Y0, ANCHO, MUNDO_ALTO))
 
 
 # --- La comida suelta ------------------------------------------------------------
@@ -678,7 +743,7 @@ def _piso_tablas(img, y0, y1, semilla=5):
     R(d, 0, y0, ANCHO - 1, y0, PISO_JUNTA)
 
 
-def vestidor_fondo():
+def _vestidor_fondo_v1():
     img = capa()
     d = ImageDraw.Draw(img)
     # Pared: el mismo empapelado del cuarto.
@@ -1064,7 +1129,7 @@ def _tronco(img, base_x, base_y, alto, ancho, ramas, azar, inclinacion=0):
     pegar(img, contornear(c))
 
 
-def parque_fondo():
+def _parque_fondo_v1():
     img = capa()
     d = ImageDraw.Draw(img)
     azar = random.Random(21)
@@ -1174,7 +1239,7 @@ def parque_fondo():
     return img
 
 
-def parque_frente():
+def _parque_frente_v1():
     """Pastos altos de adelante: tapan apenas la base de los sentados y cierran el cuadro."""
     img = capa()
     d = ImageDraw.Draw(img)
@@ -1226,6 +1291,1298 @@ def hoja_cae():
                 for x, ch in enumerate(fila):
                     if ch != ".":
                         px[i * 7 + x, f * 7 + y] = claro if ch == "#" else oscuro
+    return img
+
+
+# =================================================================================
+# VERSIÓN 2 (19/12): mucho más detalle. Herramientas compartidas con Cuenca
+# (arte/fuentes/escenario_cuenca.py): manchones de hojas con grano, sellos, ruido.
+# Cada lugar tiene su paleta: la cena es vino + ámbar + azul noche; el parque es
+# oro viejo + verde botella + sombras violetas; el vestidor es miel + rosa + lila.
+# =================================================================================
+import numpy as np  # noqa: E402
+import escenario_cuenca as Q  # noqa: E402
+
+tn = Q.tn
+
+
+def lienzo(img):
+    return Image.new("RGBA", img.size, VACIO)
+
+
+def rc(img, x0, y0, x1, y1, c):
+    ImageDraw.Draw(img).rectangle([x0, y0, x1, y1], fill=c)
+
+
+def pt(img, x, y, c):
+    Q.P(img, x, y, c)
+
+
+def fijar(img, lay, borde=Q.CONT):
+    """Pega una capa con su contorno de 1 px (o sin contorno si borde es None)."""
+    img.alpha_composite(Q.contornear(lay, borde) if borde else lay)
+
+
+def _campo(img, sem=0):
+    yy, xx = np.mgrid[0:img.height, 0:img.width]
+    hh = (((xx * 73856093) ^ (yy * 19349663) ^ (sem * 83492791)) & 255) / 255.0
+    return yy, xx, hh
+
+
+def tinte(img, mask, hacia, t):
+    """Lleva hacia un color (tono plano) los píxeles opacos de la máscara."""
+    a = np.array(img)
+    m = mask & (a[:, :, 3] > 0)
+    f = a[:, :, :3].astype(float)
+    f[m] += (np.array(hacia[:3], float) - f[m]) * t
+    a[:, :, :3] = np.round(f).astype(np.uint8)
+    img.paste(Image.fromarray(a, "RGBA"))
+
+
+def halo(img, cx, cy, rx, ry, hacia, t, pasos=3, sem=0, grano=0.08, zona=None, hueco=0.75):
+    """Resplandor en escalones (anillos planos con el borde apenas granulado)."""
+    yy, xx, hh = _campo(img, sem)
+    d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2) + (hh - 0.5) * grano
+    for i in range(pasos):
+        m = d < 1 - i / pasos * hueco
+        if zona is not None:
+            m &= zona
+        tinte(img, m, hacia, t)
+
+
+def sombra_e(img, cx, cy, rx, ry, t=0.22, hacia=(80, 34, 52)):
+    yy, xx, hh = _campo(img)
+    tinte(img, ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1, hacia, t)
+
+
+def bloque(img, x0, y0, x1, y1, ton):
+    """Rectángulo con canto de luz arriba/izquierda y de sombra abajo/derecha. ton = (sombra, base, luz)."""
+    rc(img, x0, y0, x1, y1, ton[1])
+    rc(img, x0, y0, x1, y0, ton[2])
+    rc(img, x0, y0, x0, y1, ton[2])
+    rc(img, x0 + 1, y1, x1, y1, ton[0])
+    rc(img, x1, y0 + 1, x1, y1, ton[0])
+
+
+def degrade_v(img, x0, y0, x1, y1, cols):
+    """Franjas planas de arriba a abajo, con una fila en damero entre franja y franja."""
+    n = len(cols)
+    alto = (y1 - y0 + 1) / n
+    for y in range(y0, y1 + 1):
+        k = min(n - 1, int((y - y0) / alto))
+        borde = k + 1 < n and int((y + 1 - y0) / alto) > k
+        borde2 = k + 1 < n and int((y + 2 - y0) / alto) > k and not borde
+        for x in range(x0, x1 + 1):
+            if borde and (x + y) % 2 == 0:
+                pt(img, x, y, cols[k + 1])
+            elif borde2 and (x + y) % 4 == 0:
+                pt(img, x, y, cols[k + 1])
+            else:
+                pt(img, x, y, cols[k])
+
+
+def marco(img, x0, y0, x1, y1, ton, pintor, grosor=2):
+    """Un cuadro: marco de `grosor` px y adentro lo que pinte `pintor(capa, ix0, iy0, ix1, iy1)`."""
+    lay = lienzo(img)
+    bloque(lay, x0, y0, x1, y1, ton)
+    g = grosor
+    rc(lay, x0 + g, y0 + g, x1 - g, y1 - g, ton[0])
+    tmp = lienzo(img)                                   # se pinta aparte y se recorta al interior
+    pintor(tmp, x0 + g + 1, y0 + g + 1, x1 - g - 1, y1 - g - 1)
+    caja_i = (x0 + g + 1, y0 + g + 1, x1 - g, y1 - g)
+    lay.alpha_composite(tmp.crop(caja_i), caja_i[:2])
+    # sombrita sobre la pared, abajo a la derecha
+    yy, xx, _ = _campo(img)
+    tinte(img, ((xx >= x0 + 2) & (xx <= x1 + 2) & (yy >= y0 + 2) & (yy <= y1 + 2)), (60, 24, 40), 0.25)
+    fijar(img, lay)
+
+
+def botella(lay, x, yb, alto, ton, ancho=6, etiqueta=True, vela=False):
+    """Botella parada. (x, yb) = esquina de abajo a la izquierda. ton = (sombra, base, luz)."""
+    cuerpo = int(alto * 0.58)
+    rc(lay, x, yb - cuerpo, x + ancho - 1, yb, ton[1])
+    rc(lay, x + 1, yb - cuerpo - 2, x + ancho - 2, yb - cuerpo - 1, ton[1])
+    cx = x + ancho // 2 - 1
+    rc(lay, cx, yb - alto, cx + 1, yb - cuerpo - 3, ton[1])
+    rc(lay, x + 1, yb - cuerpo + 1, x + 1, yb - 1, ton[2])
+    rc(lay, x + ancho - 1, yb - cuerpo + 1, x + ancho - 1, yb, ton[0])
+    pt(lay, cx, yb - alto + 1, ton[2])
+    if etiqueta:
+        rc(lay, x + 1, yb - int(cuerpo * 0.7), x + ancho - 2, yb - int(cuerpo * 0.25), Q.BLAN[1])
+        rc(lay, x + 2, yb - int(cuerpo * 0.5), x + ancho - 3, yb - int(cuerpo * 0.5), Q.ROJO[1])
+    if vela:
+        rc(lay, cx, yb - alto - 5, cx + 1, yb - alto, Q.BLAN[2])
+        pt(lay, cx - 1, yb - alto + 2, Q.BLAN[2])
+        pt(lay, cx + 2, yb - alto + 4, Q.BLAN[2])
+        pt(lay, cx - 1, yb - alto + 3, Q.BLAN[1])
+    else:
+        rc(lay, cx, yb - alto, cx + 1, yb - alto, Q.AMAR[1])
+
+
+def llama(img, x, y):
+    """Llamita de vela con la punta en (x, y - 3)."""
+    for dx, dy, c in ((0, 0, Q.BLAN[2]), (0, -1, Q.AMAR[2]), (0, -2, Q.AMAR[1]), (0, -3, Q.NARA[1]),
+                      (1, -1, Q.AMAR[1]), (1, 0, Q.AMAR[2])):
+        pt(img, x + dx, y + dy, c)
+
+
+def colgante(img, x, y0, y_maceta, R, largo=(14, 34), ton=None, n=6):
+    """Planta colgante (potus) en macramé: cuelga de y0, la maceta queda en y_maceta."""
+    ton = ton or Q.VERDE_J
+    for dx in (-5, 0, 5):                                   # hilos del macramé
+        for y in range(y0, y_maceta - 3):
+            t = (y - y0) / max(1, y_maceta - 3 - y0)
+            pt(img, round(x + dx * t), y, Q.PIEDRA[0])
+    lay = lienzo(img)
+    for j in range(7):
+        m = 5 - (1 if j > 4 else 0)
+        for i in range(-m, m + 1):
+            pt(lay, x + i, y_maceta + j, Q.TERRA[2] if i < -m + 2 else (Q.TERRA[0] if i > m - 2 else Q.TERRA[1]))
+    fijar(img, lay)
+    for k in range(n):                                      # guías que caen, con hojitas
+        gx = x + R.uniform(-7, 7)
+        fase, amp = R.uniform(0, 6), R.uniform(0.8, 2.2)
+        lg = R.randint(*largo)
+        for i in range(lg):
+            px_, py_ = round(gx + math.sin(i / 4.0 + fase) * amp), y_maceta + 2 + i
+            pt(img, px_, py_, ton[0])
+            if i % 3 == 0:
+                lado = 1 if (i // 3 + k) % 2 else -1
+                c2 = ton[2] if (i // 3) % 3 else ton[3]
+                pt(img, px_ + lado, py_, c2)
+                pt(img, px_ + 2 * lado, py_, c2)
+                pt(img, px_ + lado, py_ + 1, ton[1])
+                pt(img, px_ + 2 * lado, py_ - 1, Q.CONT_V) if R.random() < 0.3 else None
+    Q.manchon(img, [(x - 5, y_maceta - 1, 5), (x + 5, y_maceta - 2, 5), (x, y_maceta - 5, 6), (x - 9, y_maceta + 2, 4),
+                    (x + 9, y_maceta + 2, 4)], ton, Q.CONT_V, grano=0.35, sem=R.randint(0, 999))
+
+
+# --- LA MESA v2: bodegón de noche (vino, ámbar, azul noche) --------------------------
+VINO = tn("#4f222c", "#6e2e35", "#8c3d3c", "#a94f42", "#c9694c")
+AMBAR = (255, 200, 116)
+NOCHE = tn("#1c2040", "#272b50", "#343862", "#474a7c", "#6a5f92")
+VB = tn("#1f3d30", "#2f5a41", "#4f8052")          # vidrio verde botella
+VA = tn("#4f2a18", "#86481f", "#c27c3a")          # vidrio ámbar
+VL = tn("#8a87b8", "#b9b5dc", "#e4e0f4")          # vidrio claro
+ORO = tn("#a8742c", "#d49a2e", "#f7d97e")
+MADM = (MAD1, MAD3, MAD4)
+
+
+def _pintor_paisaje(lay, x0, y0, x1, y1):
+    degrade_v(lay, x0, y0, x1, y1, tn("#f7d9a0", "#f9c9a0", "#f2b0a0"))
+    m = (y0 + y1) // 2 + 2
+    Q.manchon(lay, [(x0 + 4, y1 + 2, 9, 6), (x1 - 5, y1 + 3, 10, 8), ((x0 + x1) / 2, y1 + 4, 12, 6)], Q.OLIVA, None, sem=3)
+    for y in range(m + 4, y1 + 1):
+        pass
+    pt(lay, x0 + 5, y0 + 4, Q.BLAN[2]); pt(lay, x0 + 6, y0 + 4, Q.BLAN[2]); pt(lay, x0 + 5, y0 + 5, Q.BLAN[2]); pt(lay, x0 + 6, y0 + 5, Q.BLAN[2])
+    rc(lay, x1 - 6, m - 2, x1 - 5, m + 2, Q.TRONCO[1])
+    Q.manchon(lay, [(x1 - 5, m - 4, 4)], Q.VERDE_J, None, sem=5)
+
+
+def _pintor_barco(lay, x0, y0, x1, y1):
+    m = y0 + (y1 - y0) * 3 // 5
+    degrade_v(lay, x0, y0, x1, m, tn("#fbe9c0", "#f7d4a8"))
+    degrade_v(lay, x0, m + 1, x1, y1, [Q.CELE[1], Q.CELE[0], Q.VIOL[0]])
+    cx = (x0 + x1) // 2
+    rc(lay, cx - 4, m - 1, cx + 5, m + 1, MAD2)
+    rc(lay, cx - 3, m + 2, cx + 4, m + 2, MAD1)
+    for k in range(7):
+        rc(lay, cx, m - 9 + k, cx + k // 2 + 1, m - 9 + k, Q.BLAN[2])
+        rc(lay, cx - 1 - k // 3, m - 7 + k, cx - 1, m - 7 + k, Q.BLAN[1]) if k < 5 else None
+    for x in range(x0 + 1, x1, 4):
+        pt(lay, x, m + 4 + (x % 3), Q.CELE[2])
+
+
+def _pintor_retrato(lay, x0, y0, x1, y1):
+    rc(lay, x0, y0, x1, y1, h("#d9b88a"))
+    cx = (x0 + x1) // 2
+    ImageDraw.Draw(lay).ellipse([cx - 4, y0 + 2, cx + 4, y0 + 11], fill=h("#8a6450"))
+    ImageDraw.Draw(lay).ellipse([cx - 3, y0 + 4, cx + 3, y0 + 10], fill=h("#e8c8a0"))
+    ImageDraw.Draw(lay).ellipse([cx - 7, y0 + 12, cx + 7, y1 + 8], fill=h("#6b4a40"))
+    rc(lay, x0, y0, x1, y0 + 1, h("#e8cfa6"))
+
+
+def _pintor_frutas(lay, x0, y0, x1, y1):
+    rc(lay, x0, y0, x1, y1, h("#55503a"))
+    rc(lay, x0, y1 - 4, x1, y1, h("#8a5a3a"))
+    cx = (x0 + x1) // 2
+    for dx, dy, ton in ((-4, -7, Q.NARA), (1, -9, Q.AMAR), (5, -7, Q.ROJO), (-1, -6, Q.NARA)):
+        Q.manchon(lay, [(cx + dx, y1 + dy, 3)], ton[1:], None, grano=0.05)
+    rc(lay, cx - 8, y1 - 5, cx + 8, y1 - 4, Q.BLAN[2])
+    rc(lay, cx - 6, y1 - 3, cx + 6, y1 - 2, Q.BLAN[1])
+    rc(lay, cx - 3, y1 - 1, cx + 3, y1 - 1, Q.BLAN[0])
+
+
+def _pintor_flores(lay, x0, y0, x1, y1):
+    rc(lay, x0, y0, x1, y1, h("#f3dcb0"))
+    rc(lay, x0, y1 - 8, x1, y1, h("#d99a6a"))
+    rc(lay, x0, y1 - 8, x1, y1 - 8, h("#c07f52"))
+    cx = (x0 + x1) // 2
+    Q.manchon(lay, [(cx - 6, y0 + 12, 7), (cx + 6, y0 + 11, 7), (cx, y0 + 8, 8)], Q.VERDE_J, None, sem=2)
+    R_ = random.Random(5)
+    for _ in range(9):
+        Q.sello(lay, cx + R_.randint(-10, 10), y0 + R_.randint(4, 15), Q.S_ROSA, R_.choice([Q.AMAR, Q.AMAR, Q.NARA, Q.BLAN]))
+    rc(lay, cx - 4, y1 - 14, cx + 4, y1 - 4, Q.VIOL[1])
+    rc(lay, cx - 4, y1 - 14, cx - 3, y1 - 4, Q.VIOL[2])
+    rc(lay, cx + 3, y1 - 13, cx + 4, y1 - 4, Q.VIOL[0])
+    Q.manchon(lay, [(cx + 13, y1 - 6, 3, 2)], Q.AMAR[1:], None, grano=0.05)
+
+
+def _ventana_noche(img):
+    """La calle de noche: cielo, casas con ventanas prendidas, un bar de enfrente, faroles, árbol con lucecitas."""
+    x0, y0, x1, y1 = VENTANA_M
+    gx0, gy0, gx1, gy1 = x0 + 6, y0 + 6, x1 - 6, y1 - 6
+    v = lienzo(img)
+    degrade_v(v, gx0, gy0, gx1, gy0 + 46, [NOCHE[0], NOCHE[1], NOCHE[2], NOCHE[3], NOCHE[4]])
+    R_ = random.Random(12)
+    for _ in range(16):                                   # estrellas
+        pt(v, R_.randint(gx0, gx1), R_.randint(gy0, gy0 + 24), R_.choice([Q.AMAR[3], Q.VIOL[2], Q.BLAN[2]]))
+    Q.sello(v, gx0 + 78, gy0 + 12, [".WWW.", "WWsss", "WW...", "WWsss", ".WWW."][0:5])     # la luna
+    for xx_, yy_ in ((77, 11), (78, 11), (79, 11), (78, 12), (79, 12), (77, 13), (78, 13), (79, 13)):
+        pt(v, gx0 + xx_ + 1, gy0 + yy_, NOCHE[1])
+    Q.manchon(v, [(gx0 + 30, gy0 + 18, 12, 3), (gx0 + 42, gy0 + 20, 10, 2.5)], [NOCHE[2], NOCHE[3]], None, grano=0.1, umbr=(0.0,))
+    # edificios lejanos
+    piso = gy1 - 14
+    x = gx0
+    while x <= gx1:
+        w, alto = R_.randint(9, 17), R_.randint(22, 44)
+        rc(v, x, piso - alto, min(gx1, x + w), piso, NOCHE[2])
+        rc(v, x, piso - alto, min(gx1, x + w), piso - alto, NOCHE[3])
+        if R_.random() < 0.5:                             # tanque o antena
+            rc(v, x + 3, piso - alto - 3, x + 6, piso - alto - 1, NOCHE[2])
+        for wy in range(piso - alto + 4, piso - 14, 6):
+            for wx in range(x + 2, min(gx1, x + w) - 1, 4):
+                if R_.random() < 0.5:
+                    c_ = R_.choice([Q.AMAR[1], Q.AMAR[2], Q.AMAR[2], Q.NARA[2], Q.ROSAP[1]])
+                    rc(v, wx, wy, wx + 1, wy + 2, c_)
+                else:
+                    rc(v, wx, wy, wx + 1, wy + 2, NOCHE[1])
+        x += w + 1
+    # la vereda de enfrente: un bar con toldo y vidriera prendida, y una casa con puerta
+    rc(v, gx0, piso - 15, gx1, piso, NOCHE[1])
+    rc(v, gx0, piso - 15, gx1, piso - 15, NOCHE[3])
+    bx = gx0 + 8
+    rc(v, bx, piso - 12, bx + 30, piso - 1, Q.AMAR[1])            # vidriera
+    rc(v, bx + 1, piso - 11, bx + 29, piso - 2, Q.AMAR[2])
+    rc(v, bx + 12, piso - 12, bx + 12, piso - 1, MAD1)
+    rc(v, bx + 22, piso - 12, bx + 22, piso - 1, MAD1)
+    for sx in (bx + 4, bx + 8, bx + 16, bx + 26):                 # gente adentro, a contraluz
+        rc(v, sx, piso - 6, sx + 1, piso - 2, MAD1)
+        pt(v, sx, piso - 7, MAD1)
+    for k in range(34):                                           # toldo a rayas
+        c_ = Q.ROJO[1] if (k // 3) % 2 else Q.BLAN[1]
+        rc(v, bx - 2 + k, piso - 17, bx - 2 + k, piso - 13, c_)
+        pt(v, bx - 2 + k, piso - 12, Q.ROJO[0] if (k // 3) % 2 else Q.BLAN[0])
+    dx = gx0 + 70
+    rc(v, dx, piso - 11, dx + 6, piso - 1, MAD2)                  # puerta de la casa de al lado
+    rc(v, dx + 10, piso - 11, dx + 16, piso - 5, Q.NARA[2])       # ventana con luz
+    rc(v, dx + 13, piso - 11, dx + 13, piso - 5, MAD1)
+    # la calle mojada, con reflejos
+    rc(v, gx0, piso, gx1, gy1, NOCHE[0])
+    rc(v, gx0, piso, gx1, piso + 1, NOCHE[3])                     # cordón
+    rc(v, gx0, piso + 2, gx1, piso + 4, NOCHE[2])
+    for rx in range(bx + 2, bx + 30, 3):
+        rc(v, rx, piso + 6, rx, piso + 6 + R_.randint(1, 5), Q.AMAR[0])
+    for rx in (dx + 11, dx + 14):
+        rc(v, rx, piso + 6, rx, piso + 9, Q.NARA[0])
+    for k in range(gx0 + 2, gx1, 9):
+        rc(v, k, gy1 - 3, k + 4, gy1 - 3, NOCHE[3])               # línea de la calle
+    # árbol de la vereda con guirnalda de lucecitas
+    tx = gx0 + 52
+    rc(v, tx, piso - 22, tx + 1, piso + 1, NOCHE[0])
+    Q.manchon(v, [(tx - 6, piso - 26, 7), (tx + 7, piso - 27, 7), (tx, piso - 32, 9), (tx + 1, piso - 22, 6)],
+              [NOCHE[0], NOCHE[1], h("#2f4a4a")], None, grano=0.3, sem=4)
+    for _ in range(14):
+        pt(v, tx + R_.randint(-11, 12), piso - R_.randint(18, 38), R_.choice([Q.AMAR[2], Q.AMAR[3], Q.NARA[2]]))
+    # una parejita que pasa y una bici apoyada
+    for px_ in (gx0 + 44, gx0 + 47):
+        rc(v, px_, piso - 6, px_ + 1, piso, NOCHE[0])
+        pt(v, px_, piso - 7, NOCHE[0])
+    fijar(img, v, None)
+    # faroles con halo (sólo adentro del vidrio)
+    yy, xx, _ = _campo(img)
+    vidrio = (xx >= gx0) & (xx <= gx1) & (yy >= gy0) & (yy <= gy1)
+    for fx in (gx0 + 64, gx0 + 3):
+        rc(img, fx, piso - 30, fx, piso + 1, NOCHE[0])
+        rc(img, fx - 2, piso - 33, fx + 2, piso - 31, Q.AMAR[2])
+        rc(img, fx - 1, piso - 34, fx + 1, piso - 34, NOCHE[0])
+        halo(img, fx, piso - 31, 13, 13, (255, 214, 130), 0.2, 3, sem=fx, zona=vidrio)
+        halo(img, fx, piso + 5, 9, 3, (255, 214, 130), 0.25, 2, sem=fx, zona=vidrio)
+        pt(img, fx, piso - 32, Q.BLAN[3])
+    halo(img, bx + 15, piso - 6, 24, 12, (255, 214, 130), 0.14, 2, zona=vidrio & (yy > piso - 13))
+    # marco, travesaños y alféizar
+    lay = lienzo(img)
+    bloque(lay, x0, y0, x1, y1, MADM)
+    rc(lay, x0 + 2, y0 + 2, x1 - 2, y1 - 2, MAD2)
+    rc(lay, x0 + 5, y0 + 5, x1 - 5, y1 - 5, MAD1)
+    ImageDraw.Draw(lay).rectangle([gx0, gy0, gx1, gy1], fill=VACIO)
+    mx, my = (x0 + x1) // 2, y0 + 34
+    bloque(lay, mx - 1, gy0, mx + 1, gy1, MADM)
+    bloque(lay, gx0, my - 1, gx1, my + 1, MADM)
+    bloque(lay, x0 - 4, y1 + 1, x1 + 4, y1 + 5, (MAD2, MAD3, MAD4))
+    rc(lay, x0 - 3, y1 + 6, x1 + 3, y1 + 6, MAD1)
+    fijar(img, lay)
+    # reflejos del salón en el vidrio
+    for k in range(9):
+        pt(img, gx0 + 4 + k, gy0 + 12 - k, NOCHE[4]); pt(img, gx0 + 8 + k, gy0 + 12 - k, NOCHE[4])
+        pt(img, mx + 6 + k, my + 14 - k, NOCHE[4])
+    for dx_, dy_ in ((0, 0), (1, 0), (0, 1), (2, 1), (1, 1)):
+        pt(img, gx1 - 14 + dx_, gy0 + 30 + dy_, h("#c9a066"))
+    # macetitas y una vela en el alféizar
+    R2 = random.Random(9)
+    Q.maceta(img, x0 + 12, y1, R2, Q.ROJO)
+    Q.maceta(img, x0 + 26, y1, R2, Q.AMAR, grande=True)
+    Q.maceta(img, x1 - 14, y1, R2, Q.BLAN, planta="jazmin") if False else Q.maceta(img, x1 - 14, y1, R2, Q.ROSAP)
+    lay = lienzo(img)
+    rc(lay, x1 - 30, y1 - 7, x1 - 27, y1, Q.BLAN[2])
+    rc(lay, x1 - 27, y1 - 6, x1 - 27, y1, Q.BLAN[0])
+    fijar(img, lay)
+    llama(img, x1 - 29, y1 - 9)
+    # cenefa de terciopelo con fleco dorado, y cortinas recogidas
+    lay = lienzo(img)
+    rc(lay, x0 - 12, y0 - 11, x1 + 12, y0 - 9, ORO[1])
+    rc(lay, x0 - 12, y0 - 11, x1 + 12, y0 - 11, ORO[2])
+    for x in range(x0 - 9, x1 + 10):
+        k = (x - x0 + 9) % 12
+        largo = 10 + (3 if 3 <= k <= 8 else (1 if k in (2, 9) else 0))
+        c_ = VINO[1] if k in (0, 6) else (VINO[4] if k in (2, 3) else VINO[3])
+        rc(lay, x, y0 - 8, x, y0 - 8 + largo, c_)
+        pt(lay, x, y0 - 8 + largo, ORO[2] if x % 2 else ORO[1])
+    for lado in (-1, 1):
+        borde = x0 - 9 if lado < 0 else x1 + 9
+        ata = y0 + 56
+        for y in range(y0 + 2, y1 + 5):
+            ancho = 17 - (y - y0) * 10 // (ata - y0) if y < ata else 7 + min(5, (y - ata) // 4)
+            xa, xb = (borde, borde + ancho) if lado < 0 else (borde - ancho, borde)
+            rc(lay, xa, y, xb, y, VINO[3])
+            for k, c_ in ((1, VINO[4]), (2, VINO[4]), (5, VINO[1]), (8, VINO[4]), (11, VINO[1]), (14, VINO[2])):
+                if k < ancho:
+                    pt(lay, xa + k if lado < 0 else xb - k, y, c_)
+        xa, xb = (borde, borde + 7) if lado < 0 else (borde - 7, borde)
+        rc(lay, xa, ata - 1, xb, ata, ORO[1])
+        rc(lay, xa, ata - 1, xb, ata - 1, ORO[2])
+        rc(lay, (xa + xb) // 2, ata + 1, (xa + xb) // 2, ata + 6, ORO[1])       # borla
+    fijar(img, lay, VINO[0])
+
+
+def _estante(img, x0, x1, y, R_):
+    """Estante de pared con botellas y un potus."""
+    lay = lienzo(img)
+    bloque(lay, x0, y, x1, y + 2, (MAD1, MAD3, MAD4))
+    rc(lay, x0 + 3, y + 3, x0 + 4, y + 7, MAD2)
+    rc(lay, x1 - 4, y + 3, x1 - 3, y + 7, MAD2)
+    x = x0 + 3
+    while x < x1 - 16:
+        ton = R_.choice([VB, VA, VB, VL])
+        alto = R_.randint(15, 22)
+        botella(lay, x, y - 1, alto, ton, ancho=R_.choice([5, 6]), etiqueta=ton is not VL)
+        x += R_.randint(7, 9)
+    fijar(img, lay)
+    Q.maceta(img, x1 - 7, y - 1, R_, Q.BLAN, grande=True)
+
+
+def mesa_pared():
+    """Todo lo que va atrás del de enfrente: 480x200."""
+    img = Image.new("RGBA", (ANCHO, 200), VINO[2])
+    R_ = random.Random(31)
+    # empapelado de damasco, tono sobre tono
+    for j, y in enumerate(range(13, 132, 11)):
+        for x in range(8 if j % 2 else 0, ANCHO + 8, 16):
+            Q.sello(img, x, y, ["..b..", ".bab.", "ba.ab", ".bab.", "..b.."], [VINO[1], VINO[3]])
+            pt(img, x + 8, y, VINO[1])
+    n = Q.ruido(ANCHO, 200, 18, 3)                      # la pared no es pareja: manchas viejas
+    tinte(img, n > 0.62, VINO[3], 0.25)
+    tinte(img, n < 0.34, VINO[0], 0.25)
+    # friso de madera con repisa
+    rc(img, 0, 130, ANCHO - 1, 199, MAD2)
+    for x0 in range(-12, ANCHO, 56):
+        rc(img, x0, 136, x0, 199, MAD1)
+        rc(img, x0 + 7, 143, x0 + 48, 199, MAD1)
+        rc(img, x0 + 8, 144, x0 + 48, 199, MAD3)
+        rc(img, x0 + 8, 144, x0 + 48, 144, MAD1)
+        rc(img, x0 + 9, 145, x0 + 47, 199, MAD2)
+        rc(img, x0 + 9, 145, x0 + 10, 199, MAD3)
+        for k in range(6):                              # vetas
+            vx, vy = x0 + 14 + R_.randint(0, 30), 150 + R_.randint(0, 40)
+            rc(img, vx, vy, vx, vy + R_.randint(3, 9), MAD1 if k % 2 else MAD3)
+    rc(img, 0, 130, ANCHO - 1, 130, Q.CONT)
+    rc(img, 0, 131, ANCHO - 1, 132, MAD4)
+    rc(img, 0, 133, ANCHO - 1, 134, MAD3)
+    rc(img, 0, 135, ANCHO - 1, 135, Q.CONT)
+    # moldura del techo
+    rc(img, 0, 0, ANCHO - 1, 3, MAD3)
+    rc(img, 0, 0, ANCHO - 1, 0, MAD4)
+    rc(img, 0, 4, ANCHO - 1, 5, MAD2)
+    rc(img, 0, 6, ANCHO - 1, 6, Q.CONT)
+    # penumbra en las puntas y la luz de la lámpara (anillos)
+    yy, xx, hh = _campo(img, 7)
+    d = np.sqrt(((xx - 240) / 300.0) ** 2 + ((yy - 30) / 210.0) ** 2) + (hh - 0.5) * 0.05
+    tinte(img, d > 0.86, (40, 14, 34), 0.22)
+    tinte(img, d > 1.0, (40, 14, 34), 0.2)
+    halo(img, 240, 24, 210, 150, AMBAR, 0.12, 4, sem=1, grano=0.05)
+    halo(img, 240, 24, 70, 60, (255, 226, 150), 0.12, 2, sem=2, grano=0.05)
+
+    _ventana_noche(img)
+    _mesa_pizarra(img)
+    # la galería de cuadros de la derecha
+    x0, y0, x1, y1 = CUADRO_M
+    marco(img, x0, y0, x1, y1, ORO, _pintor_flores, grosor=3)
+    marco(img, 446, 22, 472, 54, (MAD1, MAD2, MAD4), _pintor_retrato)
+    marco(img, 446, 60, 474, 82, ORO, _pintor_barco)
+    marco(img, 384, 80, 414, 104, (MAD1, MAD3, MAD4), _pintor_paisaje)
+    marco(img, 420, 86, 440, 106, ORO, _pintor_frutas)
+    marco(img, 346, 26, 372, 46, (MAD1, MAD2, MAD4), _pintor_paisaje)
+    marco(img, 200, 14, 218, 32, ORO, _pintor_frutas, grosor=1) if False else None
+    # un plato de loza colgado
+    lay = lienzo(img)
+    ImageDraw.Draw(lay).ellipse([452, 90, 470, 108], fill=Q.BLAN[2])
+    ImageDraw.Draw(lay).ellipse([456, 94, 466, 104], fill=Q.BLAN[1])
+    for a in range(0, 360, 30):
+        pt(lay, round(461 + math.cos(math.radians(a)) * 7), round(99 + math.sin(math.radians(a)) * 7), Q.CELE[0])
+    Q.sello(lay, 461, 99, Q.S_CRUZ, Q.CELE)
+    fijar(img, lay)
+    # aplique de pared con su luz, y el estante de las botellas
+    halo(img, 318, 50, 30, 30, AMBAR, 0.14, 3, sem=5)
+    lay = lienzo(img)
+    rc(lay, 316, 56, 320, 62, ORO[1])
+    rc(lay, 317, 63, 319, 64, ORO[0])
+    for k in range(8):
+        rc(lay, 318 - 3 - k // 2, 46 + k, 318 + 3 + k // 2, 46 + k, Q.AMAR[2] if k < 6 else Q.AMAR[3])
+    fijar(img, lay)
+    _estante(img, 286, 344, 100, R_)
+    # cosas apoyadas en la repisa del friso
+    lay = lienzo(img)
+    base = 129
+    for k in range(5):                                  # pila de platos
+        rc(lay, 150, base - 2 * k - 1, 168, base - 2 * k, Q.BLAN[2] if k % 2 == 0 else Q.BLAN[1])
+    # el sifón
+    rc(lay, 138, base - 18, 144, base, VL[1]); rc(lay, 138, base - 18, 139, base, VL[2]); rc(lay, 144, base - 17, 144, base, VL[0])
+    rc(lay, 139, base - 23, 143, base - 19, Q.PIEDRA[1]); rc(lay, 134, base - 22, 138, base - 21, Q.PIEDRA[1])
+    rc(lay, 143, base - 25, 146, base - 24, Q.PIEDRA[0]); rc(lay, 140, base - 12, 142, base - 8, Q.ROJO[1])
+    # botellas, una con vela
+    x = 328
+    for ton, alto, vela in ((VB, 30, False), (VA, 24, True), (VB, 22, False), (VL, 27, False), (VA, 19, False)):
+        botella(lay, x, base, alto, ton, ancho=7 if alto > 25 else 6, etiqueta=not vela, vela=vela)
+        x += 9
+    # libros de cocina
+    for bx, alto, ton in ((378, 20, Q.ROJO), (383, 23, Q.AMAR), (388, 18, Q.VERDE), (393, 21, Q.CELE)):
+        bloque(lay, bx, base - alto, bx + 4, base, (ton[0], ton[1], ton[2]))
+        rc(lay, bx + 1, base - alto + 3, bx + 3, base - alto + 4, Q.BLAN[2])
+    # cajón de vino
+    bloque(lay, 404, base - 12, 426, base, (MAD2, Q.MADERA[3], Q.PIEDRA[1]))
+    rc(lay, 404, base - 6, 426, base - 6, MAD3)
+    for bx in (407, 413, 419):
+        rc(lay, bx, base - 18, bx + 3, base - 13, VB[1]); rc(lay, bx + 1, base - 22, bx + 2, base - 19, VB[1]); pt(lay, bx, base - 17, VB[2])
+    fijar(img, lay)
+    Q.sello(img, 316, base - 5, ["..WWW...", ".WKWWW..", "ooWWWW..", ".WWWWWs.", ".WWWWWsk", "WWWWWWsk", "WWWWWWsk",
+                                "WWWWWWs.", ".WWWWWs.", ".WWWWs..", ".sssss.."])            # el pingüino de vino
+    for dx_, dy_ in ((-5, -5), (-4, -6), (-2, -7), (0, -7), (2, -6), (4, -4), (4, 6), (-5, 6)):
+        pass
+    llama(img, 340, base - 31)
+    halo(img, 340, base - 32, 14, 14, (255, 220, 140), 0.2, 3, sem=8)
+    # helecho grande que desborda la repisa
+    lay = lienzo(img)
+    for j in range(9):
+        m = 8 - (1 if j > 6 else 0)
+        for i in range(-m, m + 1):
+            pt(lay, 452 + i, base - 8 + j, Q.TERRA[2] if i < -m + 3 else (Q.TERRA[0] if i > m - 3 else Q.TERRA[1]))
+    fijar(img, lay)
+    for ang in range(-170, -5, 14):
+        a = math.radians(ang + R_.randint(-5, 5))
+        largo = R_.randint(18, 30)
+        for t in range(largo):
+            x = 452 + math.cos(a) * t
+            y = base - 9 + math.sin(a) * t + (t * t) / 40.0
+            ton = Q.VERDE_J if t % 2 else Q.VERDE
+            pt(img, round(x), round(y), ton[1]); pt(img, round(x), round(y) - 1, ton[2] if t % 3 else ton[3])
+            pt(img, round(x), round(y) + 1, ton[0]); pt(img, round(x) + 1, round(y) + 2, Q.CONT_V) if t % 4 == 0 else None
+    Q.manchon(img, [(446, base - 12, 6), (458, base - 13, 6), (452, base - 16, 7)], Q.VERDE_J, Q.CONT_V, grano=0.4, sem=3)
+    # plantas colgantes del techo
+    colgante(img, 168, 6, 20, R_, largo=(8, 16), n=5)
+    colgante(img, 300, 6, 30, R_, largo=(16, 36), n=7)
+    colgante(img, 474, 6, 24, R_, largo=(10, 20), n=5, ton=Q.VERDE)
+    # guirnalda de foquitos colgada de la moldura
+    focos = []
+    ganchos = list(range(-20, ANCHO + 80, 80))
+    for a, b in zip(ganchos, ganchos[1:]):
+        medio = (a + b) / 2
+        for x in range(a, b + 1):
+            y = 8 + round(9 * (1 - ((x - medio) / 40.0) ** 2))
+            pt(img, x, y, MAD1)
+            if x % 13 == 6 and 0 <= x < ANCHO and not (224 < x < 256):
+                focos.append((x, y + 2))
+    for i, (x, y) in enumerate(focos):
+        halo(img, x, y + 1, 7, 7, (255, 220, 140), 0.16, 2, sem=i)
+        rc(img, x - 1, y, x, y + 2, Q.AMAR[2]); pt(img, x - 1, y, Q.BLAN[3]); pt(img, x, y - 1, MAD1); pt(img, x - 1, y - 1, MAD1)
+        pt(img, x + 1, y + 1, Q.AMAR[1])
+    _mesa_lampara(img)
+    _mesa_silla(img)
+    # esterilla en el respaldo de la silla
+    for y in range(118, 149):
+        for x in range(186, 294):
+            if (x + y) % 4 == 0 or (x - y) % 4 == 0:
+                pt(img, x, y, Q.PIEDRA[0] if (x + y) % 8 else Q.MADERA[3])
+    return img
+
+
+VICHY = tn("#fbf0da", "#f2c6a8", "#dd8c72")
+
+
+def mesa_mesa():
+    """Lo que va adelante del de enfrente. Se pinta en coordenadas del mundo (480x400)."""
+    img = Image.new("RGBA", (ANCHO, MUNDO_ALTO), VACIO)
+    yy, xx, hh = _campo(img, 3)
+    filas = [BORDE_MESA + 6]
+    paso = 4.0
+    while filas[-1] < MUNDO_ALTO:
+        filas.append(filas[-1] + round(paso))
+        paso *= 1.1
+    fi = np.searchsorted(np.array(filas), yy, side="right")
+    fuga_y = -90.0
+    xa = (xx - 240) * (BORDE_MESA - fuga_y) / (np.maximum(yy, BORDE_MESA) - fuga_y)
+    ci = np.floor(xa / 11.0).astype(int)
+    idx = (fi % 2 == 0).astype(int) + (ci % 2 == 0).astype(int)
+    a = np.zeros((MUNDO_ALTO, ANCHO, 4), np.uint8)
+    a[:] = np.array(VICHY, np.uint8)[idx]
+    a[yy < BORDE_MESA] = 0
+    img = Image.fromarray(a, "RGBA")
+    # trama de la tela: puntitos en los cuadros rosados
+    tinte(img, (idx == 1) & ((xx + yy) % 2 == 0), VICHY[0], 0.35)
+    tinte(img, (idx == 2) & ((xx + yy) % 2 == 0) & (yy > 250), VICHY[1], 0.25)
+    # dobladillo del borde de allá
+    rc(img, 0, BORDE_MESA, ANCHO - 1, BORDE_MESA, Q.CONT)
+    rc(img, 0, BORDE_MESA + 1, ANCHO - 1, BORDE_MESA + 2, Q.BLAN[2])
+    rc(img, 0, BORDE_MESA + 3, ANCHO - 1, BORDE_MESA + 4, VICHY[0])
+    for x in range(0, ANCHO, 3):
+        pt(img, x, BORDE_MESA + 5, VICHY[2])
+    # pliegues suaves del mantel
+    for x_arr, t in ((120, 0.10), (360, 0.10)):
+        xl = 240 + (x_arr - 240) * (yy - fuga_y) / (BORDE_MESA - fuga_y)
+        tinte(img, (np.abs(xx - xl) < 1) & (yy > BORDE_MESA + 6), (120, 60, 60), t)
+        tinte(img, (np.abs(xx - xl - 2) < 1) & (yy > BORDE_MESA + 6), (255, 255, 255), 0.3)
+    # luz de la lámpara en el medio y penumbra en las puntas
+    d = np.sqrt(((xx - 240) / 270.0) ** 2 + ((yy - 290) / 140.0) ** 2) + (hh - 0.5) * 0.04
+    tinte(img, d > 0.8, (120, 50, 70), 0.12)
+    tinte(img, d > 0.98, (120, 50, 70), 0.14)
+    tinte(img, d > 1.14, (120, 50, 70), 0.14)
+    halo(img, 240, 288, 150, 64, (255, 250, 228), 0.14, 2, sem=4, grano=0.04)
+    _mesa_cosas(img)
+    # --- más cosas de bodegón
+    lay = lienzo(img)
+    for x, ton in ((196, Q.BLAN), (206, Q.BLAN)):                # salero y pimentero
+        rc(lay, x, 240, x + 5, 250, ton[2]); rc(lay, x, 240, x + 1, 250, Q.BLAN[3]); rc(lay, x + 5, 241, x + 5, 250, ton[0])
+        rc(lay, x + 1, 237, x + 4, 239, Q.PIEDRA[0] if x == 196 else MAD1)
+        rc(lay, x + 1, 245, x + 4, 247, Q.PIEDRA[1] if x == 196 else MAD2)
+    # aceitera
+    botella(lay, 216, 252, 22, tn("#8a7a2a", "#c9b84a", "#f0e08a"), ancho=6, etiqueta=False)
+    # vaso con grisines
+    rc(lay, 24, 244, 36, 262, VL[2]); rc(lay, 24, 244, 25, 262, Q.BLAN[3]); rc(lay, 36, 245, 36, 262, VL[0])
+    for k, gx in enumerate((26, 28, 31, 33)):
+        for y in range(226 + k * 2 % 5, 250):
+            pt(lay, gx + (244 - y) // (9 if k % 2 else -11), y, Q.NARA[2] if y % 5 else Q.NARA[1])
+    # cartelito del menú (carpa de cartón)
+    ImageDraw.Draw(lay).polygon([(428, 262), (434, 236), (462, 236), (458, 262)], fill=Q.BLAN[2])
+    ImageDraw.Draw(lay).polygon([(458, 262), (462, 236), (468, 258)], fill=Q.BLAN[0])
+    rc(lay, 436, 239, 458, 240, VINO[2])
+    for y in range(244, 259, 4):
+        rc(lay, 434 - (y - 244) // 6, y, 452 - (y - 244) // 6, y, Q.PIEDRA[0])
+        rc(lay, 454 - (y - 244) // 6, y, 456 - (y - 244) // 6, y, VINO[3])
+    # platito con aceitunas
+    ImageDraw.Draw(lay).ellipse([140, 262, 170, 274], fill=Q.BLAN[1])
+    ImageDraw.Draw(lay).ellipse([141, 262, 169, 272], fill=Q.BLAN[2])
+    for ox, oy in ((149, 266), (154, 264), (159, 267), (163, 265), (153, 269)):
+        rc(lay, ox, oy, ox + 2, oy + 1, Q.OLIVA[0]); pt(lay, ox, oy, Q.OLIVA[2])
+    fijar(img, lay)
+    for sx, sy, rx in ((202, 252, 9), (220, 254, 6), (32, 264, 9), (448, 264, 18), (158, 275, 15)):
+        pass
+    R_ = random.Random(2)
+    for _ in range(26):                                           # miguitas cerca de la panera
+        pt(img, 40 + R_.randint(0, 80), 230 + R_.randint(0, 14), Q.NARA[2] if R_.random() < 0.6 else Q.MADERA[3])
+    # la velita: su luz sobre el mantel
+    halo(img, 122, 234, 40, 16, (255, 232, 160), 0.2, 3, sem=6)
+    return img.crop((0, MESA_Y0, ANCHO, MUNDO_ALTO))
+
+
+# --- PARQUE SAAVEDRA v2: la hora dorada (oro viejo, verde botella, sombras violetas) ----------
+HOJA = tn("#27412f", "#3d6038", "#648540", "#a3a94a", "#e3cf6e")      # copas: de la sombra al sol
+HOJA_L = tn("#6a7a4c", "#8f9a58", "#bdb866", "#e6d68a")               # árboles medios, desteñidos
+BRUMA = [tn("#d9a884", "#e6b98c", "#f2cc98"), tn("#b9a070", "#cdb47a", "#e0c988"),
+         tn("#8f9460", "#a9aa66", "#c8c070")]                         # arboledas lejanas (3 planos)
+CORTEZA = tn("#33221f", "#4f352b", "#77503a", "#b07a48", "#e8b060")   # tronco: sombra … canto dorado
+CESPED = tn("#3f6046", "#5c8048", "#86a24c", "#b9c058", "#e6da7a")
+ORO_LUZ = (255, 226, 140)
+VIOLETA = (72, 52, 96)
+
+
+def _cielo_tarde(img):
+    degrade_v(img, 0, 0, ANCHO - 1, 150, tn("#f3dca8", "#f7d79c", "#fbcf92", "#fbc189", "#f8b184", "#f2a184",
+                                             "#e7958a", "#d98e92"))
+    # el sol, bajo, a la izquierda
+    for r, t in ((64, 0.22), (44, 0.3), (28, 0.45)):
+        halo(img, 60, 118, r * 1.5, r, (255, 244, 200), t, 1, sem=r, grano=0.05)
+    ImageDraw.Draw(img).ellipse([47, 105, 73, 131], fill=h("#fff6d8"))
+    ImageDraw.Draw(img).ellipse([50, 108, 70, 128], fill=h("#fffdf0"))
+    # nubes largas, encendidas por abajo
+    R_ = random.Random(3)
+    for cx, cy, w in ((150, 26, 46), (300, 14, 60), (392, 50, 40), (220, 62, 54), (36, 46, 30), (340, 84, 66),
+                      (140, 92, 36), (450, 22, 30), (260, 104, 40)):
+        ton = tn("#e79a8a", "#f9c4a0", "#fff0cc") if cy < 70 else tn("#c9849a", "#ee9f8e", "#ffd9a8")
+        cs = [(cx + R_.uniform(-w, w) * 0.6, cy + R_.uniform(-1, 1), R_.uniform(8, 16), R_.uniform(2, 4)) for _ in range(6)]
+        cs.append((cx, cy + 1, w, 2.5))
+        Q.manchon(img, cs, ton, None, grano=0.12, sem=cx, umbr=(-0.5, 0.1))
+    # pájaros lejos
+    for bx, by in ((250, 40), (262, 35), (274, 42), (410, 76), (420, 72)):
+        Q.sello(img, bx, by, ["k...k", ".k.k.", "..k.."])
+
+
+def _gente(img, x, y, tipo, R_):
+    """Gente lejos, a contraluz tibio (8-11 px). (x, y) = los pies."""
+    piel, ropa = h("#e8b096"), R_.choice([Q.ROJO, Q.CELE, Q.AMAR, Q.BLAN, Q.ROSA, Q.VIOL])
+    osc = h("#5a3a40")
+
+    def persona(px_, alto=9, ton=None, pelo=osc):
+        ton = ton or ropa
+        rc(img, px_, y - 3, px_, y, osc); rc(img, px_ + 2, y - 3, px_ + 2, y, osc)
+        rc(img, px_, y - alto + 3, px_ + 2, y - 4, ton[1]); rc(img, px_, y - alto + 3, px_, y - 4, ton[2])
+        rc(img, px_, y - alto, px_ + 2, y - alto + 2, piel); rc(img, px_, y - alto, px_ + 2, y - alto, pelo)
+
+    if tipo == "paseo":                       # alguien con su perro
+        persona(x)
+        rc(img, x + 3, y - 4, x + 6, y - 2, osc) if False else None
+        for k in range(4):
+            pt(img, x + 3 + k, y - 5 + k, h("#8a6450"))
+        rc(img, x + 7, y - 2, x + 11, y - 1, h("#f3e6cf")); pt(img, x + 11, y - 3, h("#f3e6cf")); pt(img, x + 7, y, osc); pt(img, x + 10, y, osc)
+    elif tipo == "pareja":
+        persona(x); persona(x + 4, 10, R_.choice([Q.BLAN, Q.VERDE, Q.CORAL]), h("#8a5636"))
+    elif tipo == "mate":                      # sentados en una lona, con mate
+        rc(img, x - 3, y - 1, x + 14, y, Q.ROJO[2]); rc(img, x - 3, y, x + 14, y, Q.ROJO[1])
+        for px_, ton in ((x, Q.AMAR), (x + 8, Q.CELE)):
+            rc(img, px_, y - 5, px_ + 2, y - 2, ton[1]); rc(img, px_, y - 8, px_ + 2, y - 6, piel); rc(img, px_, y - 8, px_ + 2, y - 8, osc)
+            rc(img, px_ + 3, y - 2, px_ + 5, y - 2, osc)
+        pt(img, x + 5, y - 3, Q.VERDE[0]); pt(img, x + 5, y - 4, Q.BLAN[1])
+    elif tipo == "pelota":                    # dos chicos con una pelota
+        persona(x, 7, Q.AMAR); persona(x + 12, 7, Q.ROJO)
+        rc(img, x + 6, y - 6, x + 7, y - 5, Q.BLAN[2])
+    elif tipo == "bici":
+        persona(x + 3, 9)
+        for cx_ in (x, x + 7):
+            for a in range(0, 360, 45):
+                pt(img, round(cx_ + math.cos(math.radians(a)) * 2.4), round(y - 2 + math.sin(math.radians(a)) * 2.4), osc)
+        rc(img, x, y - 4, x + 7, y - 4, osc)
+    elif tipo == "banco":                     # un banco de plaza vacío
+        rc(img, x, y - 5, x + 17, y - 4, Q.TRONCO[2]); rc(img, x, y - 9, x + 17, y - 8, Q.TRONCO[2]); rc(img, x, y - 7, x + 17, y - 7, Q.TRONCO[3])
+        rc(img, x + 1, y - 9, x + 1, y, Q.HIERRO[1]); rc(img, x + 16, y - 9, x + 16, y, Q.HIERRO[1])
+    elif tipo == "farol":
+        rc(img, x, y - 26, x, y, Q.HIERRO[1]); rc(img, x - 2, y - 30, x + 2, y - 27, h("#fff1c1")); rc(img, x - 2, y - 31, x + 2, y - 31, Q.HIERRO[1])
+        pt(img, x - 1, y - 23, Q.HIERRO[1]); pt(img, x + 1, y - 23, Q.HIERRO[1])
+
+
+def _arbol_medio(img, x, yb, s, R_, ton=None):
+    """Árbol a media distancia, con la copa dorada del lado del sol."""
+    ton = ton or HOJA_L
+    alto, rx, ry = 26 * s, 20 * s, 15 * s
+    Q.tronco(img, x, yb, alto, max(3, 5 * s), [(x - rx * 0.4, yb - alto - 2, 2), (x + rx * 0.4, yb - alto - 3, 2)],
+             tn("#4f352b", "#6b4a3a", "#a9744a"))
+    Q.manchon(img, Q.copa(x, yb - alto - ry * 0.5, rx, ry, R_, 12), ton, ton[0], grano=0.3, sem=R_.randint(0, 999))
+
+
+def _tronco_viejo(img, x, yb, alto, ancho, ramas, R_, sem=0):
+    """Tronco enorme: base con raíces, corteza a surcos, canto dorado del lado del sol.
+    ramas = [(x0, y0, x1, y1, grosor)], se afinan hacia la punta."""
+    lay = lienzo(img)
+    d = ImageDraw.Draw(lay)
+    for y in range(yb - alto, yb + 1):
+        t = (y - (yb - alto)) / alto
+        m = ancho / 2 * (0.7 + 0.3 * t ** 2) + (9 * ((t - 0.85) / 0.15) ** 2 if t > 0.85 else 0)
+        cx = x + math.sin(t * 2.4 + sem) * 2.0
+        d.line([(cx - m, y), (cx + m, y)], fill=CORTEZA[1])
+    for (ax, ay, bx, by, g) in ramas:
+        pasos = int(max(abs(bx - ax), abs(by - ay)))
+        for i in range(pasos + 1):
+            t = i / pasos
+            px_ = ax + (bx - ax) * t
+            py_ = ay + (by - ay) * t - math.sin(t * math.pi) * 6 + math.sin(t * 7 + sem) * 1.2
+            r = max(1.2, g * (1 - 0.7 * t))
+            d.ellipse([px_ - r, py_ - r, px_ + r, py_ + r], fill=CORTEZA[1])
+    for lado, largo in ((-1, 14), (1, 18), (-1, 7), (1, 9)):                   # raíces
+        for k in range(largo):
+            xx_ = x + lado * (ancho / 2 + 6 + k)
+            d.line([(xx_, yb - max(0, (largo - k) // 3)), (xx_, yb + 1)], fill=CORTEZA[1])
+    a = np.array(lay)
+    op = a[:, :, 3] > 0
+    yy, xx, hh = _campo(lay, sem)
+    # luz: el borde izquierdo (4 px) agarra el sol dorado; el derecho (un tercio) queda en sombra
+    def corrida(n, lado):
+        m = op.copy()
+        for k in range(1, n + 1):
+            m &= np.roll(op, lado * k, axis=1)
+        return op & ~m
+    surco = ((xx + (np.sin(yy / 9.0 + sem) * 2).astype(int)) % 5 == 0) & (hh > 0.25)
+    surco2 = ((xx + (np.sin(yy / 7.0 + sem) * 2).astype(int)) % 5 == 2) & (hh > 0.6)
+    pal = np.array(CORTEZA, np.uint8)
+    a[op & surco] = pal[0]
+    a[op & surco2] = pal[2]
+    der = corrida(int(ancho * 0.3), -1)
+    a[der & ~surco] = pal[0]
+    a[der & surco] = np.array(h("#241818"), np.uint8)
+    izq = corrida(5, 1)
+    a[izq] = pal[3]
+    a[izq & surco] = pal[2]
+    a[corrida(2, 1) & (hh > 0.2)] = pal[4]
+    lay = Image.fromarray(a, "RGBA")
+    # nudos y un hueco
+    for nx, ny in ((x - ancho * 0.1, yb - alto * 0.38), (x + ancho * 0.18, yb - alto * 0.62)):
+        ImageDraw.Draw(lay).ellipse([nx - 3, ny - 4, nx + 3, ny + 4], fill=CORTEZA[0])
+        ImageDraw.Draw(lay).ellipse([nx - 1, ny - 2, nx + 2, ny + 3], fill=h("#241818"))
+        ImageDraw.Draw(lay).arc([nx - 4, ny - 5, nx + 4, ny + 5], 150, 300, fill=CORTEZA[2])
+    fijar(img, lay, h("#2e1f1f"))
+
+
+def _copa_vieja(R_, cx, cy, rx, ry, n):
+    cs = []
+    for _ in range(n):
+        a = R_.uniform(0, math.tau)
+        k = R_.random() ** 0.55
+        r = R_.uniform(9, 17)
+        cs.append((cx + math.cos(a) * rx * k, cy + math.sin(a) * ry * k, r * 1.2, r))
+    return sorted(cs, key=lambda q: q[1])
+
+
+def _follaje(img, cs, sem, luz_izq=True):
+    """Copa de árbol viejo: manchón de 5 tonos con grano, hojitas doradas al sol y huecos de cielo."""
+    atras = [(c[0] + 5, c[1] + 7, c[2] * 1.05, c[3] * 1.05) for c in cs[::2]]          # el fondo de la copa, en sombra
+    Q.manchon(img, atras, [h("#1f3528"), HOJA[0], HOJA[1]], Q.CONT_V, grano=0.4, sem=sem + 1, umbr=(-0.2, 0.5))
+    info = Q.manchon(img, cs, HOJA, None, grano=0.42, sem=sem, umbr=(-0.34, 0.06, 0.46, 0.8))
+    R_ = random.Random(sem)
+    for fx, fy in Q.puntos_en(info, len(cs) * 5, R_, margen=2, sep=4):
+        c_ = HOJA[4] if R_.random() < 0.5 else HOJA[3]
+        pt(img, fx, fy, c_); pt(img, fx + 1, fy, c_)
+        pt(img, fx + 1, fy + 1, HOJA[0])
+    return info
+
+
+def parque_fondo():
+    img = Image.new("RGBA", (ANCHO, ALTO), h("#f3dca8"))
+    R_ = random.Random(77)
+    _cielo_tarde(img)
+    # --- edificios del barrio, apenas, entre la bruma
+    x = 0
+    while x < ANCHO:
+        w, alto = R_.randint(10, 26), R_.randint(8, 30)
+        if R_.random() < 0.7:
+            rc(img, x, 128 - alto, x + w, 140, h("#dba08c"))
+            rc(img, x, 128 - alto, x + 1, 140, h("#e8b494"))
+            for wy in range(128 - alto + 3, 126, 5):
+                for wx in range(x + 3, x + w - 1, 4):
+                    if R_.random() < 0.35:
+                        pt(img, wx, wy, h("#fbe0a6"))
+        x += w + R_.randint(0, 8)
+    # --- arboledas lejanas, tres planos cada vez más nítidos
+    for plano, (ybase, ton) in enumerate(zip((126, 134, 142), BRUMA)):
+        cs, x = [], -12
+        while x < ANCHO + 12:
+            r = R_.uniform(9, 17) - plano
+            cs.append((x, ybase - r * 0.5 + R_.uniform(-4, 3), r * 1.2, r))
+            x += r * R_.uniform(0.7, 1.4)
+        Q.manchon(img, cs + [(ANCHO / 2, ybase + 30, ANCHO, 30)], ton, None, grano=0.25, sem=plano + 40)
+    halo(img, 60, 124, 120, 40, (255, 240, 190), 0.25, 2, sem=9, grano=0.05)        # el sol destiñe la arboleda
+
+    # --- pasto: tres tonos por ruido, más claro lejos; el sendero de polvo de ladrillo
+    yy, xx, hh = _campo(img, 5)
+    n = 0.6 * Q.ruido(ANCHO, ALTO, 30, 11) + 0.4 * Q.ruido(ANCHO, ALTO, 8, 12)
+    idx = np.where(n > 0.6, 3, np.where(n < 0.4, 1, 2))
+    a = np.array(img)
+    pasto = yy >= P_PASTO - 4 + (np.sin(xx / 37.0) * 2).astype(int)
+    a[pasto] = np.array(CESPED, np.uint8)[idx[pasto]]
+    img.paste(Image.fromarray(a, "RGBA"))
+    lejos_t = np.clip((178 - yy) / 30.0, 0, 1)
+    tinte(img, pasto & (lejos_t > 0.66), (240, 220, 130), 0.4)
+    tinte(img, pasto & (lejos_t > 0.33) & (lejos_t <= 0.66), (240, 220, 130), 0.25)
+    tinte(img, pasto & (lejos_t > 0.0) & (lejos_t <= 0.33), (240, 220, 130), 0.12)
+    yc = 166 + 6 * np.sin(xx / 150.0 + 0.6) - xx / 60.0                      # el sendero, que se va curvando
+    send = (np.abs(yy - yc) < 3.5 + (yy - 150) / 22.0) & pasto
+    ns = Q.ruido(ANCHO, ALTO, 12, 21)
+    a = np.array(img)
+    a[send] = np.array(tn("#d9966a", "#eab082", "#f6cc9c"), np.uint8)[np.where(ns > 0.6, 2, np.where(ns < 0.35, 0, 1))[send]]
+    img.paste(Image.fromarray(a, "RGBA"))
+    borde_s = send & ~np.roll(send, 1, axis=0)
+    tinte(img, np.roll(borde_s, -1, axis=0) & ~send, (90, 110, 60), 0.35)
+
+    # --- gente lejos, bancos y faroles (antes de los árboles grandes)
+    _gente(img, 340, 151, "farol", R_)
+    _gente(img, 196, 154, "farol", R_)
+    _gente(img, 352, 152, "banco", R_)
+    _gente(img, 300, 165, "paseo", R_)
+    _gente(img, 372, 160, "pelota", R_)
+    _gente(img, 168, 158, "pareja", R_)
+    _gente(img, 446, 176, "mate", R_)
+    _gente(img, 226, 162, "bici", R_)
+    # --- árboles a media distancia, con sus sombras largas hacia la derecha
+    for ax, ay, s, ton in ((150, 160, 0.9, HOJA_L), (322, 158, 1.0, HOJA_L), (386, 166, 1.25, tn("#7a6a3a", "#b08a3c", "#dcb44e", "#f6dc7e")),
+                           (258, 157, 0.8, HOJA_L), (462, 168, 1.3, HOJA_L), (20, 164, 1.2, HOJA_L)):
+        sombra = ((xx - ax - 30 * s) / (34 * s)) ** 2 + ((yy - ay - 3) / (3.5 * s)) ** 2 <= 1
+        tinte(img, sombra & pasto, VIOLETA, 0.28)
+        _arbol_medio(img, ax, ay, s, R_, ton)
+
+    # --- la luz: manchones de sol en el pasto y la gran sombra de los árboles viejos
+    sombra_g = (((xx - 250) / 250.0) ** 2 + ((yy - 232) / 34.0) ** 2 + (hh - 0.5) * 0.06 <= 1) | \
+               (((xx - 120) / 130.0) ** 2 + ((yy - 214) / 22.0) ** 2 <= 1) | (yy > 250)
+    sombra_g &= pasto
+    tinte(img, sombra_g, VIOLETA, 0.3)
+    tinte(img, sombra_g & (n < 0.5), (40, 70, 60), 0.2)
+    Rl = random.Random(15)
+    for _ in range(46):                                       # el sol que se cuela entre las hojas
+        cx, cy = Rl.randint(40, 470), Rl.randint(196, 266)
+        rx = Rl.uniform(5, 16) * (0.6 + (cy - 190) / 90.0)
+        m = ((xx - cx) / rx) ** 2 + ((yy - cy) / (rx * 0.28)) ** 2 + (hh - 0.5) * 0.3 <= 1
+        tinte(img, m & pasto, (246, 226, 120), 0.42)
+        tinte(img, (((xx - cx) / (rx * 0.5)) ** 2 + ((yy - cy) / (rx * 0.14)) ** 2 <= 1) & pasto, (255, 240, 160), 0.3)
+    tinte(img, (((xx - 240) / 60.0) ** 2 + ((yy - 217) / 6.0) ** 2 <= 1) & pasto, VIOLETA, 0.25)   # donde se sientan
+
+    # --- pasto de cerca: matitas, tréboles, flores y hojas caídas
+    px = img.load()
+    for _ in range(2600):
+        x, y = R_.randint(0, ANCHO - 2), R_.randint(P_PASTO + 4, ALTO - 1)
+        if send[y, x]:
+            continue
+        k = (y - P_PASTO) / (ALTO - P_PASTO)
+        alto_m = 1 + int(k * 4)
+        base = px[x, y]
+        c_ = mezclar(base, CESPED[0], 0.5) if R_.random() < 0.5 else mezclar(base, CESPED[4], 0.55)
+        for j in range(alto_m):
+            if y - j > P_PASTO:
+                px[x, y - j] = c_
+        if alto_m > 2:
+            px[x + 1, y - alto_m + 1] = c_
+    for _ in range(150):
+        x, y = R_.randint(4, ANCHO - 6), R_.randint(P_PASTO + 22, ALTO - 4)
+        if send[y, x]:
+            continue
+        t = R_.random()
+        if t < 0.35:
+            Q.sello(img, x, y, Q.S_CRUZ, Q.BLAN[1:] + [Q.BLAN[3]])
+        elif t < 0.55:
+            Q.sello(img, x, y, Q.S_MARGA, Q.BLAN[1:] + [Q.BLAN[3]]) if y > 215 else Q.sello(img, x, y, Q.S_CRUZ, Q.AMAR[1:] + [Q.AMAR[3]])
+        elif t < 0.75:
+            Q.sello(img, x, y, Q.S_PENSA, R_.choice([Q.LILA, Q.VIOL, Q.ROSAP]))
+        else:
+            pt(img, x, y, Q.AMAR[2]); pt(img, x + 1, y, Q.AMAR[2]); pt(img, x, y - 1, Q.AMAR[3]); pt(img, x, y + 1, CESPED[1])
+    for cx, cy, rx, ton in ((70, 240, 26, Q.BLAN), (330, 248, 30, Q.AMAR), (420, 226, 22, Q.LILA), (180, 256, 24, Q.ROSAP),
+                            (40, 204, 16, Q.AMAR), (300, 196, 18, Q.BLAN)):          # manchas de flores silvestres
+        for _ in range(int(rx * 1.1)):
+            x, y = cx + R_.randint(-rx, rx), cy + R_.randint(-5, 5)
+            if 0 <= x < ANCHO - 1 and P_PASTO + 10 < y < ALTO - 1:
+                Q.sello(img, x, y, Q.S_CRUZ if R_.random() < 0.9 else Q.S_MARGA, ton[1:] + [ton[3]])
+    for _ in range(130):                                      # hojas caídas, más cerca de los troncos
+        x = int(R_.choice([R_.gauss(112, 60), R_.gauss(440, 40), R_.uniform(0, ANCHO)]))
+        y = R_.randint(P_PASTO + 26, ALTO - 3)
+        if 2 <= x < ANCHO - 3:
+            c_ = R_.choice(tn("#e8b04a", "#d98a3e", "#f2c14e", "#c9773e", "#b85a34"))
+            pt(img, x, y, c_); pt(img, x + 1, y, c_); pt(img, x + 2, y, c_); pt(img, x + 1, y - 1, c_)
+            pt(img, x + 2, y + 1, mezclar(c_, (60, 30, 40, 255), 0.45))
+
+    # --- el árbol viejo de la derecha (atrás del jazmín) y el gigante de la izquierda
+    _tronco_viejo(img, 446, 206, 150, 40, [(440, 80, 380, 30, 9), (452, 70, 500, 20, 9), (444, 100, 372, 84, 6)], R_, sem=2)
+    _follaje(img, _copa_vieja(R_, 430, 26, 96, 50, 60) + [(372, 84, 14, 11), (360, 70, 13, 10), (392, 92, 12, 9)], 8)
+    _tronco_viejo(img, 104, 220, 176, 52,
+                  [(92, 86, 20, 20, 12), (112, 70, 210, 22, 12), (120, 104, 262, 74, 9), (90, 120, 10, 96, 8),
+                   (190, 40, 300, 46, 6)], R_, sem=1)
+    cs = _copa_vieja(R_, 138, 10, 190, 52, 150)
+    cs += [(c[0] + 250, c[1] + 76, c[2] * 0.8, c[3] * 0.8) for c in _copa_vieja(R_, 0, 0, 30, 12, 10)]
+    cs += [(c[0] + 18, c[1] + 98, c[2] * 0.8, c[3] * 0.8) for c in _copa_vieja(R_, 0, 0, 26, 10, 8)]
+    cs += [(c[0] + 300, c[1] + 44, c[2] * 0.8, c[3] * 0.8) for c in _copa_vieja(R_, 0, 0, 30, 12, 9)]
+    _follaje(img, sorted(cs, key=lambda q: q[1]), 3)
+    # ramitas que cuelgan del borde de la copa
+    for bx, by, largo in ((224, 96, 12), (262, 90, 16), (284, 84, 10), (36, 112, 12), (190, 70, 10), (330, 60, 12),
+                          (362, 96, 10), (398, 102, 14)):
+        for i in range(largo):
+            x_ = bx + round(math.sin(i / 3.0 + bx) * 1.2)
+            pt(img, x_, by + i, HOJA[0])
+            if i % 3 == 1:
+                c_ = HOJA[3] if i % 2 else HOJA[2]
+                pt(img, x_ - 1, by + i, c_); pt(img, x_ + 1, by + i + 1, c_); pt(img, x_ - 2, by + i + 1, HOJA[4] if i % 6 == 1 else c_)
+
+    # --- rayos de sol que se filtran en diagonal (tono plano, borde granulado), y el polvo dorado
+    for x0_, ancho_r, t in ((150, 24, 0.24), (196, 10, 0.18), (300, 30, 0.22), (352, 12, 0.18), (40, 16, 0.18)):
+        d_ = (xx - x0_) - (yy - 60) * 0.55
+        m = (d_ > 0) & (d_ < ancho_r) & (yy > 62 + (hh - 0.5) * 16) & (yy < 228 + (hh - 0.5) * 10)
+        tinte(img, m, ORO_LUZ, t)
+        tinte(img, (d_ > ancho_r * 0.3) & (d_ < ancho_r * 0.7) & m, ORO_LUZ, t * 0.7)
+    for _ in range(60):
+        x, y = R_.randint(120, 420), R_.randint(70, 210)
+        pt(img, x, y, h("#fff1c1") if R_.random() < 0.5 else h("#f7d97e"))
+    return img
+
+
+def parque_frente():
+    """Pastos y flores de adelante: tapan apenas la base de los sentados y cierran el cuadro."""
+    img = capa()
+    R_ = random.Random(8)
+    verdes = [CESPED[0], CESPED[0], h("#2f4d3a"), CESPED[1]]
+    for x in range(0, ANCHO):
+        alto = 5 + round(2.5 * math.sin(x / 9.0) + 2 * math.sin(x / 3.7)) + R_.randint(0, 2)
+        rc(img, x, ALTO - max(1, alto), x, ALTO - 1, CESPED[0])
+    for _ in range(260):
+        x = R_.randint(0, ANCHO - 1)
+        centro = 160 < x < 320
+        alto = R_.randint(5, 11) if centro else R_.randint(8, 22)
+        inclina = R_.choice((-1, 0, 0, 1))
+        c_ = R_.choice(verdes)
+        for k in range(alto):
+            x_ = x + (inclina * k) // 5
+            pt(img, x_, ALTO - 1 - k, c_)
+            if k < alto - 3:
+                pt(img, x_ + 1, ALTO - 1 - k, c_)
+        if R_.random() < 0.25:
+            pt(img, x + (inclina * alto) // 5, ALTO - alto, CESPED[3])
+    # matitas bajas justo delante de donde se sientan (fila 216)
+    for cx in (186, 197, 208, 222, 238, 250, 262, 278, 292, 304):
+        for k, alto in ((-2, 3), (-1, 5), (0, 4), (1, 6), (2, 3)):
+            rc(img, cx + k, 220 - alto, cx + k, 220, CESPED[0] if k % 2 else CESPED[1])
+        pt(img, cx + 1, 213, CESPED[3])
+    # flores altas en las puntas
+    for x, ton, alto in ((14, Q.BLAN, 20), (30, Q.AMAR, 15), (52, Q.LILA, 22), (78, Q.BLAN, 13), (104, Q.ROSAP, 17),
+                         (130, Q.AMAR, 12), (350, Q.BLAN, 13), (376, Q.LILA, 18), (402, Q.AMAR, 22), (424, Q.BLAN, 16),
+                         (446, Q.ROSAP, 21), (468, Q.AMAR, 14)):
+        rc(img, x, ALTO - alto, x, ALTO - 1, h("#2f4d3a"))
+        pt(img, x - 1, ALTO - alto // 2, CESPED[1]); pt(img, x - 2, ALTO - alto // 2 - 1, CESPED[1])
+        Q.sello(img, x, ALTO - alto - 1, Q.S_MARGA if ton is Q.BLAN else Q.S_ROSA, ton)
+    return img
+
+
+# --- EL VESTIDOR v2: un rincón del cuarto de Rena (miel, rosa y lila; ropa por todos lados) -----
+PLAC = tn("#c9a57c", "#f3e3c4", "#fff6e2")              # placard pintado de blanco tiza
+PLAC_IN = tn("#7a5038", "#9a6a48", "#b98a5e")           # el fondo del placard, en sombra
+TELA = tn("#f2dfb6", "#fbeccb", "#fff7e3", "#fffdf4")   # cortinas de voile
+
+
+def _vestido(img, x, y0, largo, ton, ancho=13, estampado="liso", R_=None, mangas=False):
+    """Vestido colgado de una percha. (x, y0) = el gancho; ton = (sombra, base, luz, brillo)."""
+    lay = lienzo(img)
+    cint = y0 + 4 + int(largo * 0.3)
+    for y in range(y0 + 4, y0 + largo + 1):
+        if y <= cint:
+            t = (y - y0 - 4) / max(1, cint - y0 - 4)
+            m = (ancho * 0.36) * (1 - t) + (ancho * 0.26) * t
+        else:
+            t = (y - cint) / max(1, y0 + largo - cint)
+            m = ancho * 0.26 + (ancho * 0.5 - ancho * 0.26) * t ** 0.7
+        m = round(m)
+        rc(lay, x - m, y, x + m, y, ton[1])
+        rc(lay, x - m, y, x - m + max(0, m // 3), y, ton[2])
+        rc(lay, x + m - max(0, m // 3), y, x + m, y, ton[0])
+        if y > cint and (x - m + 3) < x + m - 3:                       # pliegues de la pollera
+            for k in range(-m + 3, m - 1, 4):
+                pt(lay, x + k, y, ton[0] if (y + k) % 7 else ton[1])
+    rc(lay, x - 2, cint, x + 2, cint, ton[0])                           # cintura
+    pt(lay, x, y0 + 4, VACIO); pt(lay, x, y0 + 5, VACIO)                # escote
+    if mangas:
+        rc(lay, x - round(ancho * 0.36) - 2, y0 + 4, x - round(ancho * 0.36), y0 + 9, ton[1])
+        rc(lay, x + round(ancho * 0.36), y0 + 4, x + round(ancho * 0.36) + 2, y0 + 9, ton[0])
+    if estampado == "lunares":
+        for yy_ in range(y0 + 7, y0 + largo - 1, 4):
+            for xx_ in range(x - ancho // 2, x + ancho // 2 + 1, 4):
+                if lay.getpixel((min(ANCHO - 1, max(0, xx_ + (yy_ // 4) % 2 * 2)), yy_))[3]:
+                    pt(lay, xx_ + (yy_ // 4) % 2 * 2, yy_, Q.BLAN[2])
+    elif estampado == "flores":
+        for _ in range(largo // 3):
+            fx, fy = x + R_.randint(-ancho // 2 + 1, ancho // 2 - 1), y0 + R_.randint(8, largo - 2)
+            if lay.getpixel((max(0, min(ANCHO - 1, fx)), fy))[3]:
+                pt(lay, fx, fy, Q.AMAR[2]); pt(lay, fx + 1, fy, Q.ROSA[1]); pt(lay, fx, fy + 1, Q.VERDE[1])
+    elif estampado == "rayas":
+        for yy_ in range(y0 + 6, y0 + largo, 3):
+            for xx_ in range(x - ancho, x + ancho):
+                if 0 <= xx_ < ANCHO and lay.getpixel((xx_, yy_))[3]:
+                    pt(lay, xx_, yy_, Q.BLAN[2])
+    elif estampado == "ruedo":
+        for xx_ in range(x - ancho, x + ancho):
+            for yy_ in (y0 + largo, y0 + largo - 1):
+                if 0 <= xx_ < ANCHO and lay.getpixel((xx_, yy_))[3]:
+                    pt(lay, xx_, yy_, Q.BLAN[2] if xx_ % 2 else ton[3])
+    fijar(img, lay)
+    # la percha
+    for k in range(-4, 5):
+        pt(img, x + k, y0 + 3 - (1 if abs(k) < 3 else 0), Q.MADERA[3])
+    pt(img, x, y0 + 1, Q.HIERRO[2]); pt(img, x, y0, Q.HIERRO[2]); pt(img, x + 1, y0 - 1, Q.HIERRO[2])
+
+
+def _dibujo(img, x0, y0, x1, y1, tipo, R_, cinta=None):
+    """Una hoja con un dibujo de ella, pegada con cinta de papel."""
+    lay = lienzo(img)
+    bloque(lay, x0, y0, x1, y1, (Q.BLAN[0], Q.BLAN[2], Q.BLAN[3]))
+    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+    lapiz = h("#8a6450")
+    if tipo == "flor":
+        rc(lay, cx, cy, cx, y1 - 2, Q.VERDE[0])
+        Q.sello(lay, cx, cy - 2, Q.S_MARGA, [Q.AMAR[0], Q.AMAR[1], Q.AMAR[2]])
+        pt(lay, cx + 1, cy + 3, Q.VERDE[1]); pt(lay, cx + 2, cy + 2, Q.VERDE[1])
+    elif tipo == "cara":
+        ImageDraw.Draw(lay).ellipse([cx - 4, cy - 5, cx + 3, cy + 4], outline=lapiz)
+        pt(lay, cx - 2, cy - 1, lapiz); pt(lay, cx + 1, cy - 1, lapiz); rc(lay, cx - 1, cy + 2, cx, cy + 2, Q.ROJO[1])
+        rc(lay, cx - 5, cy - 6, cx + 4, cy - 5, Q.NARA[1]); rc(lay, cx - 5, cy - 4, cx - 5, cy + 5, Q.NARA[1]); rc(lay, cx + 4, cy - 4, cx + 4, cy + 5, Q.NARA[1])
+    elif tipo == "paisaje":
+        rc(lay, x0 + 2, y0 + 2, x1 - 2, cy, Q.CELE[2]); rc(lay, x0 + 2, cy + 1, x1 - 2, y1 - 2, Q.VERDE[2])
+        rc(lay, x1 - 5, y0 + 3, x1 - 4, y0 + 4, Q.AMAR[1])
+        Q.manchon(lay, [(x0 + 5, cy, 3)], Q.VERDE, None, sem=1)
+    elif tipo == "abstracto":
+        for _ in range(7):
+            ax, ay = R_.randint(x0 + 2, x1 - 4), R_.randint(y0 + 2, y1 - 4)
+            rc(lay, ax, ay, ax + R_.randint(1, 3), ay + R_.randint(1, 3), R_.choice([Q.ROSA[1], Q.AMAR[1], Q.CELE[1], Q.LILA[1], Q.CORAL[1]]))
+    elif tipo == "manos":
+        for k in range(4):
+            rc(lay, x0 + 3 + k * 2, y0 + 3 + (k % 2), x0 + 3 + k * 2, cy + 1, lapiz)
+        rc(lay, x0 + 3, cy + 1, x0 + 10, y1 - 3, Q.ROSAP[1]); ImageDraw.Draw(lay).rectangle([x0 + 3, cy + 1, x0 + 10, y1 - 3], outline=lapiz)
+    elif tipo == "vestido":                  # un figurín
+        rc(lay, cx, y0 + 3, cx, y0 + 5, lapiz)
+        for k in range(8):
+            rc(lay, cx - 1 - k // 2, y0 + 6 + k, cx + 1 + k // 2, y0 + 6 + k, Q.AMAR[1] if k < 3 else Q.AMAR[2])
+        pt(lay, cx - 1, y1 - 3, lapiz); pt(lay, cx + 1, y1 - 3, lapiz)
+    fijar(img, lay, h("#b08a6a"))
+    c_ = cinta or R_.choice([Q.ROSA[2], Q.AMAR[2], Q.LILA[2], Q.CELE[2]])
+    rc(img, cx - 2, y0 - 1, cx + 2, y0, c_)
+
+
+def _poster_cine(lay, x0, y0, x1, y1):
+    """Afiche de película genérico: noche, luna, dos siluetas y una tira de estrellas."""
+    degrade_v(lay, x0, y0, x1, y1 - 10, [Q.VIOL[0], Q.VIOL[1], Q.LILA[1], Q.ROSAP[1], Q.NARA[2]])
+    ImageDraw.Draw(lay).ellipse([x1 - 12, y0 + 4, x1 - 4, y0 + 12], fill=Q.AMAR[3])
+    rc(lay, x0, y1 - 16, x1, y1 - 10, h("#3a2a4a"))
+    for px_ in (x0 + 8, x0 + 13):
+        rc(lay, px_, y1 - 24, px_ + 2, y1 - 16, h("#2e1f2e")); rc(lay, px_, y1 - 27, px_ + 2, y1 - 25, h("#2e1f2e"))
+    rc(lay, x0, y1 - 9, x1, y1, Q.BLAN[2])
+    rc(lay, x0 + 3, y1 - 7, x1 - 3, y1 - 6, Q.ROJO[1]); rc(lay, x0 + 7, y1 - 3, x1 - 7, y1 - 3, Q.TRONCO[1])
+    for sx in range(x0 + 2, x1 - 1, 5):
+        pt(lay, sx, y0 + 2, Q.AMAR[2])
+
+
+def _poster_arte(lay, x0, y0, x1, y1):
+    """Lámina de arte genérica: un campo con cielo arremolinado."""
+    degrade_v(lay, x0, y0, x1, y1, [Q.VIOL[0], Q.CELE[0], Q.CELE[1], Q.AMAR[2], Q.AMAR[1], Q.OLIVA[1]])
+    R_ = random.Random(x0)
+    for _ in range(10):
+        ax, ay = R_.randint(x0, x1 - 2), R_.randint(y0, (y0 + y1) // 2)
+        rc(lay, ax, ay, ax + 2, ay, Q.CELE[2]); pt(lay, ax + 1, ay - 1, Q.AMAR[2])
+    ImageDraw.Draw(lay).ellipse([x1 - 6, y0 + 2, x1 - 2, y0 + 6], fill=Q.AMAR[2])
+    for sx in range(x0 + 1, x1, 3):
+        pt(lay, sx, y1 - 2 - (sx % 2), Q.AMAR[3])
+
+
+def _zapatos(img, x, y, tipo, ton):
+    lay = lienzo(img)
+    for dx in (0, 9):
+        if tipo == "zapatilla":
+            rc(lay, x + dx, y - 3, x + dx + 6, y - 1, ton[1]); rc(lay, x + dx, y - 5, x + dx + 3, y - 4, ton[1])
+            rc(lay, x + dx, y, x + dx + 7, y, Q.BLAN[2]); pt(lay, x + dx + 4, y - 3, Q.BLAN[2]); pt(lay, x + dx + 1, y - 5, ton[2])
+        elif tipo == "taco":
+            rc(lay, x + dx + 2, y - 1, x + dx + 6, y, ton[1]); rc(lay, x + dx, y - 5, x + dx + 2, y - 2, ton[1]); rc(lay, x + dx, y - 1, x + dx, y, ton[0])
+            pt(lay, x + dx + 1, y - 5, ton[2])
+        else:
+            rc(lay, x + dx, y, x + dx + 6, y, Q.MADERA[2]); rc(lay, x + dx + 1, y - 2, x + dx + 2, y - 1, ton[1]); rc(lay, x + dx + 4, y - 1, x + dx + 5, y - 1, ton[1])
+    fijar(img, lay)
+
+
+def vestidor_fondo():
+    img = Image.new("RGBA", (ANCHO, ALTO), PARED)
+    R_ = random.Random(52)
+    # --- pared: empapelado miel a rayas anchas con ramitos, como el del cuarto
+    for x in range(0, ANCHO, 24):
+        rc(img, x, 0, x + 11, V_PISO - 1, h("#fbeaba"))
+        rc(img, x, 0, x, V_PISO - 1, PARED_DIB)
+    for j, y in enumerate(range(12, 186, 14)):
+        for x in range(6 if j % 2 else 18, ANCHO, 24):
+            Q.sello(img, x, y, [".b.", "bab", ".b.", ".g."], [Q.AMAR[1], h("#f0b6a0")])
+    rc(img, 0, 0, ANCHO - 1, 1, M4); rc(img, 0, 2, ANCHO - 1, 2, M3); rc(img, 0, 3, ANCHO - 1, 3, PARED_SOMBRA)
+    rc(img, 0, V_PISO - 12, ANCHO - 1, V_PISO - 12, PARED_SOMBRA)
+    rc(img, 0, V_PISO - 11, ANCHO - 1, V_PISO - 11, Q.BLAN[3])
+    rc(img, 0, V_PISO - 10, ANCHO - 1, V_PISO - 2, Q.BLAN[2])
+    rc(img, 0, V_PISO - 4, ANCHO - 1, V_PISO - 3, Q.BLAN[1])
+    rc(img, 0, V_PISO - 1, ANCHO - 1, V_PISO - 1, Q.BLAN[0])
+    _piso_tablas(img, V_PISO, ALTO - 1)
+    yy, xx, hh = _campo(img, 2)
+
+    # --- la ventana con las cortinas de voile corridas: afuera cae la tarde
+    wx0, wy0, wx1, wy1 = 270, 30, 454, 180
+    lay = lienzo(img)
+    bloque(lay, wx0, wy0, wx1, wy1, (Q.BLAN[0], Q.BLAN[2], Q.BLAN[3]))
+    degrade_v(lay, wx0 + 4, wy0 + 4, wx1 - 4, wy1 - 4, tn("#f6c9a0", "#f7bfa0", "#f2b0a4", "#e6a4ac", "#d49cb4"))
+    for mx in (wx0 + 62, wx0 + 122):
+        rc(lay, mx, wy0 + 4, mx + 2, wy1 - 4, Q.BLAN[2])
+    rc(lay, wx0 + 4, wy0 + 60, wx1 - 4, wy0 + 62, Q.BLAN[2])
+    Q.manchon(lay, [(wx0 + 30, wy1 - 2, 30, 22), (wx0 + 80, wy1, 34, 16), (wx1 - 40, wy1 - 4, 40, 26)], tn("#b08a8a", "#c49a90", "#d8ac98"), None, grano=0.2, sem=3)
+    lay2 = lienzo(img)
+    lay2.alpha_composite(lay.crop((wx0, wy0, wx1 + 1, wy1 + 1)), (wx0, wy0))
+    fijar(img, lay2)
+    bloque(img, wx0 - 4, wy1 + 1, wx1 + 4, wy1 + 4, (Q.BLAN[0], Q.BLAN[2], Q.BLAN[3]))
+    rc(img, wx0 - 4, wy1 + 5, wx1 + 4, wy1 + 5, Q.CONT)
+    # el voile: deja pasar la luz (aclara todo lo de atrás) y tiene pliegues verticales
+    cort = (xx >= wx0 - 8) & (xx <= wx1 + 8) & (yy >= 24) & (yy <= 187 + ((xx // 4) % 2))
+    tinte(img, cort, TELA[2], 0.5)
+    for x in range(wx0 - 8, wx1 + 9):
+        k = (x - wx0 + int(3 * math.sin(x / 9.0))) % 9
+        if k in (0,):
+            tinte(img, cort & (xx == x), (214, 170, 130), 0.3)
+        elif k in (1, 2):
+            tinte(img, cort & (xx == x), (230, 190, 150), 0.14)
+        elif k in (5, 6):
+            tinte(img, cort & (xx == x), (255, 255, 250), 0.5)
+    for x in range(wx0 - 8, wx1 + 9, 2):                           # puntilla del ruedo
+        pt(img, x, 186, TELA[3]); pt(img, x + 1, 188, TELA[1])
+    rc(img, wx0 - 8, 24, wx0 - 8, 187, h("#d9b48a")); rc(img, wx1 + 8, 24, wx1 + 8, 187, h("#d9b48a"))
+    lay = lienzo(img)
+    rc(lay, wx0 - 14, 21, wx1 + 14, 22, Q.MADERA[2]); rc(lay, wx0 - 14, 21, wx1 + 14, 21, Q.MADERA[3])
+    rc(lay, wx0 - 16, 20, wx0 - 15, 23, Q.AMAR[1]); rc(lay, wx1 + 15, 20, wx1 + 16, 23, Q.AMAR[1])
+    fijar(img, lay)
+    for x in range(wx0 - 6, wx1 + 8, 6):                           # argollas
+        pt(img, x, 24, Q.AMAR[0]); pt(img, x, 25, Q.AMAR[1])
+    # el resplandor de la ventana sobre la pared
+    halo(img, 362, 104, 150, 120, (255, 226, 190), 0.1, 3, sem=4, zona=~cort & (yy < V_PISO))
+    tinte(img, (yy >= V_PISO) & (np.abs(xx - 362 - (yy - V_PISO) * 0.3) < 96 + (yy - V_PISO)), (255, 230, 170), 0.16)
+
+    # --- sus dibujos colgados de un hilo con brochecitos, arriba de la cortina
+    for x in range(258, ANCHO):
+        pt(img, x, 6 + round(2.5 * math.sin((x - 258) / 36.0 * math.pi) ** 2), Q.TRONCO[2])
+    tipos = ["flor", "cara", "abstracto", "paisaje", "vestido", "manos", "flor", "abstracto", "cara", "paisaje"]
+    for i, x in enumerate(range(264, 470, 21)):
+        yb = 8 + round(2.5 * math.sin((x + 6 - 258) / 36.0 * math.pi) ** 2)
+        _dibujo(img, x, yb, x + 12, yb + 11 + (i % 2) * 2, tipos[i], R_, cinta=Q.MADERA[3])
+
+    # --- la columna de cuadros entre el espejo y la ventana: cine, arte y dibujos
+    marco(img, 222, 24, 254, 70, (Q.HIERRO[0], Q.HIERRO[1], Q.HIERRO[2]), _poster_cine, grosor=1)
+    # la claqueta, en una repisita
+    lay = lienzo(img)
+    bloque(lay, 222, 96, 256, 98, (Q.MADERA[1], Q.MADERA[2], Q.MADERA[3]))
+    rc(lay, 226, 82, 246, 95, h("#3a2a30")); rc(lay, 226, 78, 246, 81, Q.BLAN[2])
+    for k in range(226, 246, 5):
+        rc(lay, k, 78, k + 2, 81, h("#3a2a30"))
+    for y in (85, 88, 91):
+        rc(lay, 228, y, 240, y, Q.BLAN[1])
+    rc(lay, 242, 85, 244, 91, Q.BLAN[1])
+    # un rollo de película y un baldecito de pochoclo
+    ImageDraw.Draw(lay).ellipse([247, 86, 256, 95], fill=h("#5a4a50")); ImageDraw.Draw(lay).ellipse([250, 89, 253, 92], fill=Q.PIEDRA[1])
+    fijar(img, lay)
+    for a in range(0, 360, 60):
+        pt(img, round(251.5 + math.cos(math.radians(a)) * 3.4), round(90.5 + math.sin(math.radians(a)) * 3.4), Q.PIEDRA[2])
+    _dibujo(img, 222, 106, 238, 128, "cara", R_)
+    _dibujo(img, 241, 112, 256, 132, "flor", R_)
+    marco(img, 224, 138, 254, 162, (Q.AMAR[0], Q.AMAR[1], Q.AMAR[2]), _poster_arte)
+    for i, x in enumerate((223, 235, 247)):                       # entradas de cine pinchadas
+        bloque(img, x, 168 + i % 2 * 2, x + 9, 174 + i % 2 * 2, ((Q.ROSA, Q.AMAR, Q.CELE)[i][1], (Q.ROSA, Q.AMAR, Q.CELE)[i][2], (Q.ROSA, Q.AMAR, Q.CELE)[i][3]))
+        pt(img, x + 4, 168 + i % 2 * 2, Q.ROJO[1]); rc(img, x + 2, 171 + i % 2 * 2, x + 7, 171 + i % 2 * 2, Q.TRONCO[2])
+    # a la derecha de la ventana: una lámina y una tira de fotos de cabina
+    marco(img, 464, 34, 479, 70, (Q.MADERA[1], Q.MADERA[2], Q.MADERA[3]), _poster_arte)
+    lay = lienzo(img)
+    rc(lay, 468, 84, 476, 128, Q.BLAN[2])
+    for i, y in enumerate(range(86, 126, 10)):
+        rc(lay, 469, y, 475, y + 7, (Q.ROSAP[1], Q.CELE[1], Q.AMAR[2], Q.LILA[1])[i])
+        rc(lay, 471, y + 2, 473, y + 4, h("#e8b096")); rc(lay, 471, y + 1, 473, y + 1, Q.NARA[0]); rc(lay, 470, y + 5, 474, y + 7, Q.TRONCO[1])
+    fijar(img, lay, h("#b08a6a"))
+    pt(img, 472, 83, Q.ROJO[1])
+
+    # --- el placard abierto, a la izquierda, lleno de ropa
+    lay = lienzo(img)
+    rc(lay, 0, 4, 53, 262, PLAC_IN[0])
+    rc(lay, 0, 4, 49, 30, PLAC_IN[1])
+    bloque(lay, 50, 4, 53, 262, PLAC)                              # el costado
+    bloque(lay, 0, 26, 49, 28, PLAC)                               # estante de arriba
+    bloque(lay, 0, 4, 53, 6, PLAC)
+    bloque(lay, 0, 196, 49, 198, PLAC)                             # estante de los zapatos
+    bloque(lay, 0, 228, 49, 230, PLAC)
+    bloque(lay, 0, 259, 53, 262, PLAC)
+    rc(lay, 0, 33, 49, 34, Q.AMAR[0]); rc(lay, 0, 33, 49, 33, Q.AMAR[2])          # el caño
+    # cajas de sombreros y pulóveres doblados, arriba
+    bloque(lay, 2, 12, 18, 25, (Q.ROSA[0], Q.ROSAP[1], Q.ROSAP[2]))
+    for x in range(4, 18, 4):
+        rc(lay, x, 13, x + 1, 24, Q.BLAN[2])
+    rc(lay, 1, 10, 19, 12, Q.ROSA[1])
+    for k, ton in enumerate((Q.AMAR, Q.CELE, Q.CORAL, Q.VERDE_C)):
+        bloque(lay, 22, 22 - k * 4, 46, 25 - k * 4, (ton[0], ton[1], ton[2]))
+    fijar(img, lay)
+    prendas = [(3, 150, Q.LILA, "liso", False), (14, 104, Q.CELE, "rayas", False), (40, 138, Q.CORAL, "flores", True),
+               (8, 96, Q.BLAN, "flores", False), (27, 128, Q.ROSA, "lunares", True), (19, 84, Q.VERDE_C, "liso", False),
+               (35, 112, Q.AMAR, "ruedo", True)]
+    for x, largo, ton, est, mg in prendas:
+        _vestido(img, x, 35, largo, ton, ancho=21, estampado=est, R_=R_, mangas=mg)
+    tinte(img, (xx < 50) & (yy > 34) & (yy < 60), (60, 30, 40), 0.18)              # sombra del estante sobre la ropa
+    _zapatos(img, 3, 226, "taco", Q.ROJO); _zapatos(img, 24, 226, "zapatilla", Q.AMAR)
+    _zapatos(img, 4, 257, "sandalia", Q.CORAL); _zapatos(img, 26, 257, "zapatilla", Q.BLAN)
+    lay = lienzo(img)                                              # una cartera colgada del costado
+    rc(lay, 34, 204, 46, 214, Q.MADERA[2]); rc(lay, 34, 204, 46, 205, Q.MADERA[3]); rc(lay, 39, 208, 41, 209, Q.AMAR[1])
+    fijar(img, lay)
+
+    # --- alfombra, silla con ropa, botas, cajas y zapatos por el piso
+    _v_alfombra(img)
+    lay = lienzo(img)
+    for a in range(0, 360, 12):                                    # guarda de la alfombra
+        Q.sello(lay, round(318 + math.cos(math.radians(a)) * 34), round(244 + math.sin(math.radians(a)) * 6), ["ba", "ab"], [Q.ROSA[1], Q.AMAR[1]])
+    Q.sello(lay, 318, 244, Q.S_GIRASOL, Q.AMAR)
+    img.alpha_composite(lay)
+    _v_silla(img)
+    _v_botas(img)
+    lay = lienzo(img)                                              # cajas de sombreros apiladas, bajo la ventana
+    bloque(lay, 340, 207, 370, 224, (Q.LILA[0], Q.LILA[1], Q.LILA[2]))
+    rc(lay, 338, 204, 372, 208, Q.LILA[2]); rc(lay, 338, 208, 372, 208, Q.LILA[0])
+    for x in range(343, 370, 5):
+        rc(lay, x, 209, x + 1, 223, Q.BLAN[2])
+    bloque(lay, 345, 192, 366, 203, (Q.AMAR[0], Q.AMAR[1], Q.AMAR[2]))
+    rc(lay, 343, 189, 368, 192, Q.AMAR[2]); rc(lay, 354, 189, 356, 203, Q.ROSA[1])
+    fijar(img, lay)
+    lay = lienzo(img)                                              # sombrero de paja arriba de las cajas
+    rc(lay, 346, 187, 366, 188, Q.AMAR[2]); rc(lay, 351, 182, 361, 186, Q.AMAR[2]); rc(lay, 351, 185, 361, 186, Q.ROJO[1]); rc(lay, 351, 182, 353, 184, Q.AMAR[3])
+    fijar(img, lay)
+    _zapatos(img, 268, 262, "zapatilla", Q.ROSA); _zapatos(img, 350, 262, "taco", Q.VIOL); _zapatos(img, 280, 232, "sandalia", Q.AMAR)
+    lay = lienzo(img)                                              # una cartera en el piso
+    rc(lay, 268, 226, 268 + 13, 238, Q.CORAL[1]); rc(lay, 268, 226, 281, 227, Q.CORAL[2]); rc(lay, 280, 228, 281, 238, Q.CORAL[0]); rc(lay, 273, 230, 276, 231, Q.AMAR[1])
+    fijar(img, lay)
+    for k in range(8):
+        pt(img, 270 + k, 222 - round(3 * math.sin(k / 7.0 * math.pi)), Q.CORAL[0]); pt(img, 271 + k, 223 - round(3 * math.sin(k / 7.0 * math.pi)), Q.CORAL[0]) if k in (0, 7) else None
+
+    # --- la cama, con almohadones y un vestido que no fue
+    _v_cama(img)
+    lay = lienzo(img)
+    ImageDraw.Draw(lay).ellipse([434, 186, 450, 200], fill=Q.LILA[1]); ImageDraw.Draw(lay).ellipse([436, 187, 446, 196], fill=Q.LILA[2])
+    Q.sello(lay, 442, 193, Q.S_CRUZ, Q.BLAN[1:] + [Q.BLAN[3]])
+    fijar(img, lay)
+    lay = lienzo(img)                                              # vestido estirado sobre el acolchado, cae por el frente
+    ImageDraw.Draw(lay).polygon([(444, 203), (466, 202), (472, 216), (474, 236), (446, 238), (442, 216)], fill=Q.ROSA[1])
+    ImageDraw.Draw(lay).polygon([(444, 203), (452, 203), (450, 216), (452, 237), (446, 238), (442, 216)], fill=Q.ROSA[2])
+    rc(lay, 443, 215, 472, 216, Q.ROSA[0])
+    for fx, fy in ((456, 208), (462, 211), (458, 222), (466, 226), (452, 230), (462, 232), (468, 220)):
+        pt(lay, fx, fy, Q.BLAN[3]); pt(lay, fx + 1, fy, Q.AMAR[2])
+    fijar(img, lay)
+
+    # --- el espejo, con lo de enfrente reflejado y foquitos alrededor (espejo de camarín)
+    _v_espejo(img)
+    gx0, gy0, gx1, gy1 = ESPEJO_VIDRIO
+    refl = lienzo(img)
+    _poster_cine(refl, gx0 + 6, gy0 + 22, gx0 + 34, gy0 + 64)
+    _poster_arte(refl, gx1 - 34, gy0 + 16, gx1 - 6, gy0 + 44)
+    bloque(refl, gx1 - 30, gy0 + 54, gx1 - 10, gy0 + 80, (Q.BLAN[0], Q.BLAN[2], Q.BLAN[3]))
+    Q.sello(refl, gx1 - 20, gy0 + 66, Q.S_GIRASOL, Q.AMAR)
+    for x in range(gx0 + 4, gx0 + 40, 9):                          # ropa colgada, reflejada
+        rc(refl, x, gy0 + 96, x + 6, gy0 + 150 + (x % 3) * 8, (Q.CELE[1], Q.CORAL[1], Q.AMAR[1], Q.LILA[1])[(x // 9) % 4])
+    a = np.array(refl).astype(float)
+    op = a[:, :, 3] > 0
+    a[:, :, :3][op] = a[:, :, :3][op] * 0.42 + np.array([253, 244, 220]) * 0.58
+    img.alpha_composite(Image.fromarray(a.astype(np.uint8), "RGBA"))
+    x0, y0, x1, y1 = ESPEJO_MARCO
+    focos = [(x, y0 + 2) for x in range(x0 + 10, x1 - 4, 14)] + [(x0 + 2, y) for y in range(y0 + 16, y1 - 6, 16)] + \
+            [(x1 - 3, y) for y in range(y0 + 16, y1 - 6, 16)]
+    for i, (fx, fy) in enumerate(focos):
+        halo(img, fx, fy, 6, 6, (255, 236, 170), 0.2, 2, sem=i)
+        rc(img, fx, fy, fx + 1, fy + 1, Q.AMAR[3]); pt(img, fx, fy, Q.BLAN[3]); pt(img, fx + 1, fy + 2, Q.AMAR[1])
+    lay = lienzo(img)                                              # un pañuelo y un collar colgados de la esquina
+    for k in range(26):
+        rc(lay, x1 - 8 + round(math.sin(k / 5.0) * 2), y0 + 4 + k, x1 - 3 + round(math.sin(k / 5.0) * 2), y0 + 4 + k, Q.ROSA[1] if k % 6 < 3 else Q.ROSA[2])
+    fijar(img, lay)
+    for k in range(14):
+        pt(img, x0 + 4 + round(math.sin(k / 13.0 * math.pi) * 5), y0 + 4 + k, Q.AMAR[1] if k % 2 else Q.AMAR[2])
+    # lucecitas de un lado a otro, arriba
+    for x in range(54, 262):
+        y = 5 + round(6 * math.sin((x - 54) / 208.0 * math.pi))
+        pt(img, x, y, Q.TRONCO[1])
+        if x % 13 == 5 and y < 13:
+            halo(img, x, y + 3, 6, 6, (255, 236, 170), 0.2, 2, sem=x)
+            rc(img, x, y + 1, x, y + 3, Q.AMAR[2]); pt(img, x, y + 3, Q.BLAN[3])
     return img
 
 
