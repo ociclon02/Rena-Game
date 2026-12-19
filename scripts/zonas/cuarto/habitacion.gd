@@ -49,7 +49,7 @@ func construir() -> void:
 		var columna := i % 6
 		var fila := i / 6
 		_marcos[ids[i]] = Vector2(PARED_FOTOS.position.x + 16 + columna * 39, PARED_FOTOS.position.y + 26 + fila * 30)
-	var cama := bloque(Vector2(80, 196), Vector2(78, 40), Color(0.95, 0.8, 0.55), "", "Cama", _cama)
+	var cama := bloque(Vector2(80, 196), Vector2(92, 50), Color(0.95, 0.8, 0.55), "", "Cama", _cama)
 	cama.punto_llegada_relativo = Vector2(48, -6)
 	ventana = bloque(Vector2(58, 76), Vector2(60, 50), Color(0, 0, 0, 0), "", "Ventana", _ventana)
 	ventana.punto_llegada_relativo = Vector2(0, 48)
@@ -62,9 +62,9 @@ func construir() -> void:
 	mesita = bloque(Vector2(150, 172), Vector2(22, 18), Color(0.7, 0.52, 0.36), "", "Mesita de luz", _velas)
 	mesita.punto_llegada_relativo = Vector2(0, 14)
 	marcas = {"centro": Vector2(240, 190), "puerta": Vector2(432, 128), "pared": Vector2(240, 124)}
-	_vestir(cama, IMG_CAMA, Vector2(41, 147))
+	_vestir(cama, IMG_CAMA, Vector2(33, 133))
 	_vestir(mesita, IMG_MESITA, Vector2(139, 154))
-	_vestir(escritorio, IMG_ESCRITORIO, Vector2(338, 158))
+	_vestir(escritorio, IMG_ESCRITORIO, Vector2(320, 141))
 	_vestir(buzon, IMG_BUZON, Vector2(384, 76))
 	for b in [ventana, puerta]:
 		b.color = Color(0, 0, 0, 0)

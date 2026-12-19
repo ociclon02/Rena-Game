@@ -14,7 +14,7 @@ Respeta scripts/zonas/sueno/patio.gd:
 Todo lo que tiene volumen está FUERA de esa zona (contra la pared, en los bordes
 o abajo de y=248), salvo `macetas_susana.png`, que va suelta (ver abajo).
 
-Usa las herramientas y la paleta de escenario_cuarto.py (no se toca).
+Trae copiadas las herramientas y la paleta base de escenario_cuarto.py (no depende de ese archivo).
 
 Salidas (en arte/escenarios/sueno/):
   patio_fondo.png          todo lo fijo: cielo, árboles, pared con jazmín, piso, macetas del fondo
@@ -33,11 +33,96 @@ import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from escenario_cuarto import (  # noqa: E402
-    h, R, P, capa, contornear, mezclar, tenir, pegar, recortar, sombra_rect,
-    TINTA, OSC, M1, M2, M3, M4, A0, A1, A2, A3, C1, C2, C3, R1, R2, R3, V1, V2, V3,
-    NAR, BARRO, BARRO2, SOL, SOMBRA, VACIO, ANCHO, ALTO, RAIZ)
+# --- Herramientas y paleta base ------------------------------------------------------
+# Son las mismas del escenario de muestra (escenario_cuarto.py), copiadas acá para que este
+# script no se rompa cuando aquel cambia.
+RAIZ = Path(__file__).resolve().parent.parent
+ANCHO, ALTO = 480, 270
+
+
+def h(c):
+    return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+
+
+TINTA = h("#4a2f2a")       # contorno de los escenarios (los personajes usan #2e1f1f)
+OSC = h("#2e1f1f")
+M1, M2, M3, M4 = h("#6b3e2e"), h("#9c5b3a"), h("#c98552"), h("#e8b07a")
+A0, A1, A2, A3 = h("#d49a2e"), h("#f2c14e"), h("#f7d97e"), h("#fff1c1")
+C1, C2, C3 = h("#fff8e8"), h("#f3e6cf"), h("#d8bd9c")
+R1, R2, R3 = h("#a8434a"), h("#e07a7a"), h("#f4b6b0")
+V1, V2, V3 = h("#3f6b4a"), h("#6f9a5a"), h("#a8c483")
+NAR = h("#e8913a")
+BARRO, BARRO2 = h("#c9773e"), h("#a85a30")    # macetas de barro
+SOL = h("#ffe78a")          # hacia dónde tira la luz del sol
+SOMBRA = h("#6b3540")       # sombra tibia (bordó), nunca gris
+VACIO = (0, 0, 0, 0)
+
+
+def capa(w=ANCHO, alto=ALTO):
+    return Image.new("RGBA", (w, alto), VACIO)
+
+
+def R(d, x0, y0, x1, y1, c):
+    """Rectángulo relleno, coordenadas inclusivas."""
+    d.rectangle([x0, y0, x1, y1], fill=c)
+
+
+def P(d, puntos, c):
+    for x, y in puntos:
+        d.point((x, y), fill=c)
+
+
+def contornear(img, color=TINTA):
+    """Agrega 1 px de contorno por fuera de la silueta (vecinos en cruz)."""
+    w, alto = img.size
+    src = img.load()
+    out = img.copy()
+    px = out.load()
+    caja = img.getbbox()
+    if not caja:
+        return out
+    for y in range(max(0, caja[1] - 1), min(alto, caja[3] + 1)):
+        for x in range(max(0, caja[0] - 1), min(w, caja[2] + 1)):
+            if src[x, y][3]:
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < w and 0 <= ny < alto and src[nx, ny][3]:
+                    px[x, y] = color
+                    break
+    return out
+
+
+def mezclar(c, hacia, k):
+    return tuple(round(c[i] + (hacia[i] - c[i]) * k) for i in range(3)) + (c[3],)
+
+
+def tenir(img, poligono, hacia, k):
+    """Tiñe (aclara u oscurece) con un tono plano los píxeles dentro del polígono."""
+    mascara = Image.new("1", img.size, 0)
+    ImageDraw.Draw(mascara).polygon(poligono, fill=1)
+    m, px = mascara.load(), img.load()
+    xs = [p[0] for p in poligono]
+    ys = [p[1] for p in poligono]
+    for y in range(max(0, min(ys)), min(img.size[1], max(ys) + 1)):
+        for x in range(max(0, min(xs)), min(img.size[0], max(xs) + 1)):
+            if m[x, y] and px[x, y][3]:
+                px[x, y] = mezclar(px[x, y], hacia, k)
+
+
+def sombra_rect(img, x0, y0, x1, y1, k=0.22):
+    tenir(img, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], SOMBRA, k)
+
+
+def pegar(dest, src, xy=(0, 0)):
+    dest.alpha_composite(src, xy)
+
+
+def recortar(img):
+    """Recorta al contenido; devuelve (imagen, (x, y) de la esquina)."""
+    caja = img.getbbox()
+    return img.crop(caja), (caja[0], caja[1])
+
 
 SALIDA = RAIZ / "escenarios" / "sueno"
 
@@ -321,6 +406,11 @@ def pintar_cielo(img):
     for x0, y0, w in ((150, 6, 30), (168, 9, 22), (300, 4, 24), (310, 7, 34), (232, 20, 18)):   # nubes
         R(d, x0, y0, x0 + w, y0 + 1, NUBE)
         R(d, x0 + 3, y0 - 1, x0 + w - 5, y0 - 1, NUBE)
+    for x in range(ANCHO):                               # arboleda lejana, velada
+        y = 27 + round(2.5 * math.sin(x / 13.0) + 1.5 * math.sin(x / 5.0 + 1))
+        R(d, x, y, x, CIELO_Y, h("#ead99a"))
+        R(d, x, y + 4 + round(1.5 * math.sin(x / 7.0)), x, CIELO_Y, h("#d6d38e"))
+    d.ellipse([250, 4, 286, 40], fill=h("#ffeeba"))
     # el sol, bajito, entre los árboles
     d.ellipse([258, 12, 278, 32], fill=h("#fff3c4"))
     d.ellipse([261, 15, 275, 29], fill=h("#fffbe6"))
@@ -341,7 +431,7 @@ def arbol_lejos(img, cx, cy, rx, ry, flor, rng):
     pegar(img, contornear(f, h("#6f8650")))
     if flor:
         d = ImageDraw.Draw(img)
-        for x, y in puntos_en(f, int(rx * ry / 5), rng, 3):
+        for x, y in puntos_en(f, int(rx * ry / 3), rng, 2):
             if y < CIELO_Y + 2:
                 d.point((x, y), fill=flor[rng.randint(0, 1)])
                 if rng.random() < 0.5:
@@ -361,7 +451,7 @@ def pintar_pared(img, rng):
         c = PARED_L if rng.random() < 0.6 else PARED_S
         d.ellipse([x, y, x + w, y + alto], fill=c)
     # ladrillos que asoman donde se cayó el revoque
-    for bx, by, filas in ((30, 86, 4), (432, 64, 3), (452, 98, 3), (16, 60, 2)):
+    for bx, by, filas in ((62, 88, 3), (432, 64, 3), (452, 98, 3), (8, 62, 2)):
         for f_ in range(filas):
             corr = 4 if f_ % 2 else 0
             for k in range(3 - (f_ % 2) + (1 if f_ in (1, 2) else 0)):
@@ -496,7 +586,7 @@ def flores_enredadera(img, f, rng):
             if any(abs(x - a) < 4 and abs(y - b) < 4 for a, b in usados):
                 continue
             usados.append((x, y))
-            jazmin(d, x, y, rng.choice((0, 0, 1, 1, 2, 3)))
+            jazmin(d, x, y, rng.choice((0, 1, 1, 1, 2, 3)))
     for x, y in puntos_en(f, 150, rng, 4):
         if any(abs(x - a) < 4 and abs(y - b) < 4 for a, b in usados):
             continue
@@ -582,6 +672,8 @@ def capa_glicina(rng):
         racimo(dr, x, y0, largo, rng)
     for i in range(10):                                         # racimos cortitos entre las hojas
         racimo(dr, rng.randint(4, PERGOLA_X1), rng.randint(30, 44), rng.randint(5, 8), rng)
+    for _ in range(9):                                          # más racimos, para que quede bien cargada
+        racimo(dr, rng.randint(4, PERGOLA_X1 - 4), 50 + rng.randint(0, 3), rng.randint(8, 18), rng)
     out.alpha_composite(contornear(r, h("#5a4a8a")))
     for _ in range(14):                                         # hojitas al sol
         x, y = rng.randint(2, PERGOLA_X1 + 6), rng.randint(27, 48)
@@ -620,8 +712,16 @@ def pintar_piso(img, rng):
             if clara:
                 cq = mezclar(base, SOMBRA, 0.12)
                 P(d, [(x + 2, y + 2), (x + T - 4, y + 2), (x + 2, y + T - 4), (x + T - 4, y + T - 4)], cq)
+            # la guarda de baldosas con dibujo y el rosetón del medio
+            en_guarda = ((i in (3, 27) and 1 <= j <= 7) or (j in (1, 7) and 3 <= i <= 27))
+            en_roseton = 14 <= i <= 16 and 3 <= j <= 5
+            if en_guarda:
+                baldosa_dibujo(d, x, y, h("#e9a384"), A1)
+            elif en_roseton:
+                baldosa_dibujo(d, x, y, A1 if (i, j) != (15, 4) else h("#e9a384"), h("#e9a384") if (i, j) != (15, 4) else A1,
+                               ocho=True)
             # rajaduras
-            if rng.random() < 0.09:
+            if not (en_guarda or en_roseton) and rng.random() < 0.09:
                 x0, y0 = x + rng.randint(2, 6), y + rng.randint(1, 4)
                 for s in range(rng.randint(4, 8)):
                     d.point((x0 + s, y0 + s // 2 + (s % 3 == 0)), fill=B_J)
@@ -662,10 +762,13 @@ def petalos_en_el_piso(img, rng):
             d.point((x, y), fill=c)
             if rng.random() < 0.45:
                 d.point((x + 1, y), fill=c)
-    tirar(90, 96, PISO_Y + 2, 470, 150, (C1, C1, h("#fff3d6"), R3))        # al pie del jazmín
-    tirar(70, 24, 150, 456, 262, (C1, C1, h("#fff3d6")))
-    tirar(46, 0, PISO_Y + 2, 110, 168, (L3, L2, L4))                        # bajo la glicina
-    tirar(18, 400, 200, 478, 268, (C1, A3))                                 # azahares del limonero
+    tirar(240, 84, PISO_Y + 1, 412, 129, (C1, C1, h("#fffdf4"), R3))               # la nevada al pie del jazmín
+    tirar(120, 96, PISO_Y + 2, 470, 152, (C1, C1, h("#fffdf4"), R3))        # al pie del jazmín
+    tirar(110, 24, 150, 456, 262, (C1, C1, h("#fffdf4")))
+    tirar(150, 0, PISO_Y + 2, 100, 160, (L3, L2, L4, L3))                   # alfombra lila
+    tirar(60, 0, PISO_Y + 2, 130, 176, (L3, L2, L4))                        # bajo la glicina
+    tirar(46, 396, 204, 478, 268, (C1, C1, A3))
+    tirar(40, 440, 124, 479, 160, (MAGE[1], MAGE[2], MAGE[2]))                   # santa rita                                 # azahares del limonero
     for x, y in ((180, 160), (268, 214), (120, 226), (392, 186), (306, 150), (70, 150), (228, 172)):
         jazmin(d, x, y, 0)                                                  # jazmines caídos enteros
 
@@ -892,13 +995,13 @@ def capa_limonero(rng):
         mata(f, x, y, a, b, CLARO, rng)
     out.alpha_composite(contornear(f, V0))
     d = ImageDraw.Draw(out)
-    for x, y in puntos_en(f, 15, rng, 9):                             # limones
+    for x, y in puntos_en(f, 21, rng, 8):                             # limones
         d.ellipse([x - 3, y - 2, x + 2, y + 3], fill=V0)
         d.ellipse([x - 2, y - 1, x + 1, y + 2], fill=A1)
         R(d, x - 2, y, x + 1, y + 1, A1)
         P(d, [(x - 1, y - 1), (x - 2, y), (x - 1, y)], A3)
         P(d, [(x + 1, y + 2), (x + 1, y + 1), (x, y + 2)], A0)
-    for x, y in puntos_en(f, 22, rng, 6):                             # azahares
+    for x, y in puntos_en(f, 34, rng, 5):                             # azahares
         jazmin(d, x, y, rng.choice((0, 3)))
     return out
 
@@ -908,17 +1011,15 @@ def macetas_del_fondo(img, rng):
     """La hilera de macetas contra la pared y en los bordes (todas fuera de la zona caminable)."""
     # (cx, base, tipo, ancho, alto de la maceta, color)  -- de atrás para adelante
     fila = [
-        (16, 133, "helecho", 14, 11, "barro"),
-        (40, 134, "hortensia", 16, 12, "crema"),
-        (60, 133, "malvon", 10, 8, "lata"),
-        (96, 133, "malvon", 12, 9, "barro"),
-        (114, 134, "alegria", 9, 7, "amarilla"),
-        (130, 133, "jazmin", 13, 10, "barro"),
+        (12, 133, "helecho", 14, 11, "barro"),
+        (63, 134, "malvon", 10, 8, "lata"),
+        (88, 133, "hortensia", 15, 11, "crema"),
+        (104, 135, "malvon", 11, 9, "barro"),
+        (118, 134, "alegria", 9, 7, "amarilla"),
+        (133, 133, "jazmin", 13, 10, "barro"),
         (148, 135, "rosa", 9, 7, "crema"),
         (216, 134, "malvon", 13, 10, "barro"),
         (230, 135, "margarita", 8, 6, "lata"),
-        (298, 133, "hortensia", 15, 11, "barro"),
-        (315, 135, "alegria", 9, 7, "crema"),
         (332, 133, "jazmin", 16, 13, "barro"),
         (351, 135, "lavanda", 10, 8, "amarilla"),
         (367, 133, "malvon", 12, 9, "rosa"),
@@ -931,10 +1032,12 @@ def macetas_del_fondo(img, rng):
         sombra_rect(img, cx - pw // 2 + 2, base + 1, cx + pw // 2 + 3, base + 2, 0.2)
         planta(img, cx, base, tipo, pw, ph, color, rng)
     # bordes izquierdo y derecho (x < 24 y x > 456)
+    cantero(img, (2, 140, 18, 147), rng, 9, 0.5, (6, 10))
+    cantero(img, (2, 236, 14, 268), rng, 16, 0.4)
+    cantero(img, (462, 142, 478, 236), rng, 34, 0.4)
     lados = [
-        (9, 158, "jazmin", 14, 11, "barro"),
-        (11, 236, "hortensia", 16, 12, "barro"),
-        (8, 252, "margarita", 10, 8, "amarilla"),
+        (9, 246, "hortensia", 14, 11, "barro"),
+        (8, 262, "margarita", 10, 8, "amarilla"),
         (470, 158, "hortensia", 15, 11, "barro"),
         (472, 180, "alegria", 10, 8, "lata"),
         (468, 204, "jazmin", 14, 11, "crema"),
@@ -966,8 +1069,10 @@ def capa_frente(rng):
         (384, 273, "alegria", 12, 9, "barro", None),
         (404, 274, "rosa", 11, 9, "lata", None),
     ]
+    cantero(c, (24, 257, 408, 266), random.Random(71), 70, 0.4, (7, 13))      # atrás de las macetas
     for cx, base, tipo, pw, ph, color, alto in fila:
         planta(c, cx, base, tipo, pw, ph, color, rng, alto)
+    cantero(c, (24, 267, 408, 272), random.Random(72), 44, 0.0)               # adelante, bajito
     return c.crop((0, 0, ANCHO, ALTO))
 
 
@@ -1033,6 +1138,269 @@ def hoja_mariposa():
     return hoja
 
 
+# --- Canteros, y más cosas de patio de abuela (segunda pasada: más densidad) -----------------
+MAGE = (h("#9a2f6a"), h("#cf4f8e"), h("#ea86b2"))            # santa rita
+CELE = (h("#6f78b8"), h("#98a2dc"), h("#c0c8f0"))
+ROSAP = (h("#d9818a"), h("#f4b6b0"), h("#fbd6cf"))
+AMAR = (A0, A1, A2)
+BLAN = (h("#d6c2b4"), C2, C1)
+LILA = (L1, L2, L3)
+ROSA = (RS1, RS2, RS3)
+FAMILIAS = [ROSA, ROSAP, LILA, BLAN, AMAR, CORAL, MAGE, CELE, ROJO, ROSAP, BLAN]
+TEJA1, TEJA2, TEJA3 = h("#a8553a"), h("#cf7a52"), h("#e8a070")
+HIERRO = h("#5a3a34")
+
+
+def elipse(cx, cy, rx, ry, n=14):
+    return [(round(cx + math.cos(k * 6.283 / n) * rx), round(cy + math.sin(k * 6.283 / n) * ry)) for k in range(n)]
+
+
+def mata_suelta(img, cx, cy, rx, ry, pal, rng, borde=V0):
+    """Como `mata`, pero con su contorno y en una capita propia (rápido para sembrar muchas)."""
+    m = 4
+    w, al = int(rx * 2 + m * 2 + 2), int(ry * 2 + m * 2 + 2)
+    c = capa(w, al)
+    mata(c, w / 2, al / 2, rx, ry, pal, rng)
+    img.alpha_composite(contornear(c, borde), (max(0, int(cx - w / 2)), max(0, int(cy - al / 2)))) \
+        if cx - w / 2 >= 0 and cy - al / 2 >= 0 and cx + w / 2 < img.size[0] and cy + al / 2 < img.size[1] else \
+        mata(img, cx, cy, rx, ry, pal, rng)
+
+
+def espiga(d, x, base, alto, tonos, gruesa=False):
+    """Vara de flores (malvarrosa, delfinio, lupino): tallo verde y florcitas que suben alternadas."""
+    for s in range(alto):
+        y = base - s
+        d.point((x, y), fill=V2 if s % 3 else V1)
+        if s < alto * 0.3:
+            if s % 4 == 1:
+                d.point((x + (1 if s % 8 == 1 else -1), y), fill=V3)
+            continue
+        lado = 1 if (s // 2) % 2 else -1
+        if gruesa:
+            if s % 3 == 0:
+                d.point((x + lado, y), fill=tonos[1])
+                d.point((x + lado, y - 1), fill=tonos[2])
+                d.point((x + lado * 2, y), fill=tonos[0] if lado > 0 else tonos[2])
+                d.point((x, y), fill=tonos[1])
+        else:
+            d.point((x + lado, y), fill=tonos[1] if s % 2 else tonos[0])
+            if s % 2:
+                d.point((x, y), fill=tonos[2])
+    d.point((x, base - alto), fill=tonos[2])
+    d.point((x, base - alto - 1), fill=tonos[1])
+
+
+def cantero(img, caja, rng, n, espigas=0.3, alto=(8, 15), familias=None):
+    """Un cantero apretado de flores: matas bajas cubiertas de flor y varas que asoman por atrás."""
+    x0, y0, x1, y1 = caja
+    familias = familias or FAMILIAS
+    cosas = [(rng.uniform(x0, x1), rng.uniform(y0, y1), rng.uniform(4, 6.5), rng.uniform(3, 4.5), rng.choice(familias))
+             for _ in range(n)]
+    cosas.sort(key=lambda m: m[1])
+    d = ImageDraw.Draw(img)
+    for x, y, rx, ry, fam in cosas:
+        if rng.random() < espigas:
+            for _ in range(rng.randint(1, 3)):
+                espiga(d, int(x + rng.randint(-5, 5)), int(y), rng.randint(*alto), rng.choice(familias), rng.random() < 0.4)
+        mata_suelta(img, x, y, rx, ry, JAZ if fam is BLAN else CLARO, rng)
+        d = ImageDraw.Draw(img)
+        for _ in range(int(rx * ry / 4)):
+            fx = int(x + rng.uniform(-rx, rx) * 0.8)
+            fy = int(y + rng.uniform(-ry, ry * 0.5) * 0.8)
+            if fam is BLAN:
+                jazmin(d, fx, fy, rng.choice((0, 0, 1, 3)))
+            elif rng.random() < 0.5:
+                bola(d, fx, fy, 1, 1, fam)
+            else:
+                margarita(d, fx, fy, fam[1], fam[2])
+
+
+def dibujar_tejado(img):
+    """El techo de tejas de la casa de Susana, que asoma arriba a la izquierda (la misma casa de la calle)."""
+    c = capa()
+    d = ImageDraw.Draw(c)
+    borde = lambda y: 140 + (y - 4) * 0.42
+    d.polygon([(0, 4), (140, 4), (154, CIELO_Y - 1), (0, CIELO_Y - 1)], fill=TEJA2)
+    for fila, y in enumerate(range(7, CIELO_Y, 5)):
+        for x in range(-4 + (fila % 2) * 3, 156, 6):
+            if x + 4 < borde(y):
+                R(d, x, y + 3, x + 4, y + 3, TEJA1)
+                d.point((x + 5, y + 2), fill=TEJA1)
+                R(d, x + 1, y, x + 2, y, TEJA3)
+    R(d, 0, 4, 140, 5, TEJA3)
+    R(d, 108, -2, 118, 8, PARED)                                   # chimenea
+    R(d, 116, -2, 118, 8, PARED_S)
+    R(d, 106, 0, 120, 1, TEJA2)
+    pegar(img, contornear(c))
+
+
+def dibujar_puerta(img, x0=28, y0=68, x1=54, y1=121):
+    """La puerta de la cocina, abierta, con su cortina de tiras de colores y la luz de adentro."""
+    c = capa()
+    d = ImageDraw.Draw(c)
+    R(d, x0, y0, x1, y1, C2)
+    R(d, x0, y0, x1, y0, C1)
+    R(d, x1, y0, x1, y1, C3)
+    R(d, x0 + 2, y0 + 2, x1 - 2, y1, h("#fbe38e"))                  # la luz de la cocina
+    R(d, x0 + 5, y0 + 20, x1 - 5, y1, A3)
+    R(d, x0 + 2, y1 - 3, x1 - 2, y1, h("#e8c98a"))
+    R(d, x0 + 2, y0 + 2, x1 - 2, y0 + 3, M3)                       # barral
+    colores = (A2, C1, CORAL[2], C1, V4, C1, RS3, C1)
+    for k, x in enumerate(range(x0 + 2, x1 - 2, 2)):               # tiras
+        fin = y1 - 9 - (k * 5) % 7 - (6 if 4 <= k <= 6 else 0)
+        col = colores[k % len(colores)]
+        R(d, x, y0 + 4, x + 1, fin, col)
+        R(d, x + 1, y0 + 4, x + 1, fin, mezclar(col, SOMBRA, 0.14))
+        for y in range(y0 + 8, fin, 6):
+            d.point((x, y + (k % 3)), fill=mezclar(col, SOMBRA, 0.3))
+    R(d, x0 - 2, y1 + 1, x1 + 2, y1 + 3, C2)                       # umbral
+    R(d, x0 - 2, y1 + 1, x1 + 2, y1 + 1, C1)
+    R(d, x0 - 2, y1 + 3, x1 + 2, y1 + 3, C3)
+    pegar(img, contornear(c))
+    tenir(img, [(x0 - 4, y1 + 5), (x1 + 4, y1 + 5), (x1 + 16, y1 + 22), (x0 + 2, y1 + 22)], h("#fff3b0"), 0.3)
+
+
+def santa_rita(img, rng):
+    """La santa rita que desborda el tapial arriba a la derecha: un manchón magenta."""
+    f = capa()
+    copetes = []
+    for gx in range(436, 486, 6):
+        for gy in range(30, 74, 5):
+            lim = 52 + (gx - 436) * 0.55 + 5 * math.sin(gx / 6.0)
+            if gy < lim and rng.random() > 0.08:
+                copetes.append((gx + rng.uniform(-2, 2), gy + rng.uniform(-2, 2), rng.uniform(5, 7), rng.uniform(4, 5)))
+    for s in range(0, 22, 4):
+        copetes.append((474 + 2 * math.sin(s / 3.0), 74 + s, 3.5, 3))
+    copetes.sort(key=lambda m: m[1])
+    for x, y, rx, ry in copetes:
+        mata(f, x, y, rx, ry, SOLEADO, rng)
+    pegar(img, contornear(f, V0))
+    d = ImageDraw.Draw(img)
+    for x, y in puntos_en(f, 460, rng, 2):
+        t = rng.random()
+        col = MAGE[1] if t < 0.5 else (MAGE[2] if t < 0.8 else MAGE[0])
+        d.point((x, y), fill=col)
+        d.point((x + 1, y), fill=col)
+        if t > 0.35:
+            d.point((x, y - 1), fill=MAGE[2] if t > 0.6 else MAGE[1])
+        if t > 0.9:
+            d.point((x + 1, y - 1), fill=h("#f8c4da"))
+
+
+def dibujar_estante(img, rng, x0=291, base=135):
+    """La escalerita de macetas: tres estantes blancos llenos de macetitas con flores."""
+    c = capa()
+    d = ImageDraw.Draw(c)
+    niveles = ((x0, x0 + 30, base - 9), (x0 + 3, x0 + 27, base - 18), (x0 + 7, x0 + 23, base - 27))
+    for xa, xb, y in niveles:
+        R(d, xa, y, xb, y + 1, C1)
+        R(d, xa, y + 1, xb, y + 1, C3)
+        R(d, xa + 1, y + 2, xa + 2, y + 9, C2)
+        R(d, xb - 2, y + 2, xb - 1, y + 9, C3)
+    R(d, x0, base - 7, x0 + 1, base, C2)
+    R(d, x0 + 29, base - 7, x0 + 30, base, C3)
+    pegar(img, contornear(c))
+    pots, hojas = capa(), capa()
+    dp = ImageDraw.Draw(pots)
+    lugares = []
+    for (xa, xb, y), n in zip(niveles, (4, 3, 2)):
+        for k in range(n):
+            lugares.append((xa + 4 + round(k * (xb - xa - 8) / max(1, n - 1)), y - 1))
+    colores = ("barro", "amarilla", "crema", "barro", "rosa", "lata", "barro", "crema", "amarilla")
+    for (px_, py_), col in zip(lugares, colores):
+        med, osc, luz = MACETAS[col]
+        R(dp, px_ - 2, py_ - 3, px_ + 2, py_, med)
+        R(dp, px_ - 2, py_ - 3, px_ + 2, py_ - 3, luz)
+        R(dp, px_ + 2, py_ - 2, px_ + 2, py_, osc)
+        mata(hojas, px_, py_ - 6, 3.4, 2.8, SOLEADO, rng)
+    pegar(img, contornear(pots))
+    pegar(img, contornear(hojas, V0))
+    d = ImageDraw.Draw(img)
+    fams = (ROJO, AMAR, ROSA, LILA, BLAN, CORAL, MAGE, ROSAP, CELE)
+    for (px_, py_), fam in zip(lugares, fams):
+        for dx, dy in ((-2, -7), (1, -8), (2, -5)):
+            if fam is BLAN:
+                jazmin(d, px_ + dx, py_ + dy, 0)
+            else:
+                bola(d, px_ + dx, py_ + dy, 1, 1, fam)
+
+
+def dibujar_pilar(img, cx, base):
+    """Pilar blanco del portón con su farolito (igual a los de la calle)."""
+    c = capa()
+    d = ImageDraw.Draw(c)
+    R(d, cx - 4, base - 22, cx + 4, base, C1)
+    R(d, cx + 2, base - 22, cx + 4, base, h("#e6d6bc"))
+    R(d, cx - 5, base - 24, cx + 5, base - 22, C2)
+    R(d, cx - 5, base - 2, cx + 5, base, C2)
+    R(d, cx - 2, base - 31, cx + 2, base - 26, A2)                  # farol
+    R(d, cx - 1, base - 30, cx, base - 27, A3)
+    R(d, cx - 3, base - 32, cx + 3, base - 32, M1)
+    d.point((cx, base - 33), fill=M1)
+    R(d, cx - 2, base - 25, cx + 2, base - 25, M1)
+    pegar(img, contornear(c))
+
+
+def dibujar_reja(img, x0, x1, base):
+    """Hoja del portón de hierro, abierta contra el cantero."""
+    d = ImageDraw.Draw(img)
+    R(d, x0, base - 15, x1, base - 15, HIERRO)
+    R(d, x0, base - 3, x1, base - 3, HIERRO)
+    for x in range(x0, x1 + 1, 3):
+        R(d, x, base - 17, x, base - 1, HIERRO)
+        d.point((x, base - 18), fill=A0)
+
+
+def dibujar_pajarito(img, x, y, mira=1):
+    """Un gorrión parado en (x, y), mirando a la derecha (1) o a la izquierda (-1)."""
+    c = capa(12, 10)
+    d = ImageDraw.Draw(c)
+    R(d, 3, 4, 7, 6, M3)
+    R(d, 4, 6, 7, 6, C2)
+    R(d, 6, 2, 8, 4, M2)
+    d.point((9, 3), fill=A1)
+    P(d, [(2, 4), (1, 3)], M1)
+    d.point((7, 3), fill=OSC)
+    P(d, [(5, 7), (6, 7)], M1)
+    c = contornear(c)
+    if mira < 0:
+        c = c.transpose(Image.FLIP_LEFT_RIGHT)
+    pegar(img, c, (x - 6, y - 8))
+
+
+def baldosa_dibujo(d, x, y, petalo, centro, ocho=False):
+    """Baldosa calcárea con dibujo: flor de cuatro pétalos y esquinas, sobre crema."""
+    R(d, x, y, x + 14, y + 14, h("#fbe6c4"))
+    R(d, x, y, x + 14, y, h("#fff4dc"))
+    cx, cy = x + 7, y + 7
+    for dx, dy in ((0, -4), (0, 4), (-4, 0), (4, 0)):
+        R(d, cx + dx - 1, cy + dy - 1, cx + dx + 1, cy + dy + 1, petalo)
+        d.point((cx + dx - (dx > 0) + (dx < 0), cy + dy - (dy > 0) + (dy < 0)), fill=petalo)
+    if ocho:
+        for dx, dy in ((-3, -3), (3, -3), (-3, 3), (3, 3)):
+            R(d, cx + dx, cy + dy, cx + dx, cy + dy, centro)
+            d.point((cx + dx - (dx > 0) + (dx < 0), cy + dy - (dy > 0) + (dy < 0)), fill=centro)
+    R(d, cx - 1, cy - 1, cx + 1, cy + 1, centro)
+    d.point((cx, cy), fill=h("#fff4dc"))
+    esq = h("#b9cf96")
+    for ex, ey, sx, sy in ((x, y, 1, 1), (x + 14, y, -1, 1), (x, y + 14, 1, -1), (x + 14, y + 14, -1, -1)):
+        P(d, [(ex, ey), (ex + sx, ey), (ex, ey + sy), (ex + 2 * sx, ey), (ex, ey + 2 * sy), (ex + sx, ey + sy)], esq)
+
+
+def moteado(img, rng):
+    """Sombra moteada de las hojas (bajo la pérgola y el limonero) y manchitas de sol."""
+    for _ in range(46):
+        x, y = rng.randint(-4, 104), rng.randint(PISO_Y + 2, 176)
+        if x + (y - PISO_Y) * 0.5 < 118:
+            tenir(img, elipse(x, y, rng.randint(2, 5), rng.randint(1, 2)), SOMBRA, 0.07)
+    for _ in range(30):
+        x, y = rng.randint(396, 478), rng.randint(206, 268)
+        tenir(img, elipse(x, y, rng.randint(2, 5), rng.randint(1, 2)), SOMBRA, 0.07)
+    for _ in range(26):
+        x, y = rng.randint(110, 400), rng.randint(140, 244)
+        tenir(img, elipse(x, y, rng.randint(2, 5), rng.randint(1, 2)), h("#fff6c8"), 0.22)
+
+
 # --- Armado ---------------------------------------------------------------------------------
 def armar_fondo():
     rng = random.Random(1307)
@@ -1041,11 +1409,13 @@ def armar_fondo():
     arbol_lejos(img, 196, 22, 34, 18, (RS2, RS3, C1), rng)            # lapacho rosado
     arbol_lejos(img, 372, 20, 40, 20, (A1, A2, A3), rng)              # aromo, todo amarillo
     arbol_lejos(img, 452, 26, 26, 14, None, rng)
-    arbol_lejos(img, 122, 30, 20, 10, None, rng)
-    arbol_lejos(img, 300, 32, 18, 8, (C1, A3, C1), rng)
+    arbol_lejos(img, 322, 26, 20, 12, (L2, L3, L4), rng)              # jacarandá
+    arbol_lejos(img, 164, 30, 14, 9, None, rng)
+    dibujar_tejado(img)
     pintar_pared(img, rng)
     pintar_piso(img, rng)
     dibujar_ventana(img)
+    dibujar_puerta(img)
     # la enredadera: primero su sombra sobre la pared, después las hojas y las flores
     vid = enredadera(rng)
     sombra = Image.new("RGBA", img.size, VACIO)
@@ -1060,11 +1430,24 @@ def armar_fondo():
         tenir(img, [(x0, CIELO_Y + 6), (x0 + ancho, CIELO_Y + 6), (x0 + ancho + 38, PISO_Y - 1), (x0 + 38, PISO_Y - 1)],
               SOL, 0.16)
     flores_enredadera(img, vid, rng)
-    maceta_colgante(img, 34, 80, "rosa", rng)
-    maceta_colgante(img, 460, 90, "roja", rng)
+    santa_rita(img, rng)
+    maceta_colgante(img, 14, 86, "rosa", rng)
+    maceta_colgante(img, 458, 100, "lila", rng)
+    dibujar_pajarito(img, 232, CIELO_Y - 1, 1)
+    dibujar_pajarito(img, 243, CIELO_Y - 1, -1)
     dibujar_pergola(img)
     luz_del_piso(img)
+    moteado(img, rng)
+    tenir(img, elipse(14, 190, 30, 16), h("#fff3b0"), 0.22)           # la luz que entra por el portón
     petalos_en_el_piso(img, rng)
+    # varas altas de flores contra la pared, atrás de las macetas
+    d = ImageDraw.Draw(img)
+    for x in range(84, 408, 4):
+        if 158 <= x <= 208 or 234 <= x <= 324 or rng.random() < 0.35:
+            continue
+        espiga(d, x, 131, rng.randint(18, 32), rng.choice((ROSA, ROSAP, BLAN, LILA, CELE, AMAR, CORAL)), rng.random() < 0.6)
+    # el portón por donde se entra (a la izquierda), con sus pilares y farolitos
+    # (los pilares se pintan más abajo, después de los canteros)
     # sombras cortitas de los muebles
     sombra_rect(img, 164, 136, 209, 137)
     sombra_rect(img, 240, 136, 266, 137)
@@ -1076,12 +1459,23 @@ def armar_fondo():
     macetas_del_fondo(img, rng)
     dibujar_silla(img)
     dibujar_mesa(img)
+    dibujar_estante(img, rng)
+    sombra_rect(img, 293, 136, 323, 137)
+    dibujar_reja(img, 8, 20, 169)
+    dibujar_pilar(img, 5, 171)
+    dibujar_reja(img, 8, 20, 231)
+    dibujar_pilar(img, 5, 233)
+    dibujar_pajarito(img, 196, 109, -1)                               # uno en el respaldo del banco
     # sombra del limonero sobre el piso y su cantero
     cx, base = LIMONERO
     tenir(img, [(cx - 14, base - 14), (cx + 10, base - 20), (cx + 30, base - 18), (cx + 40, base - 8), (cx + 40, base + 8),
                 (cx - 20, base + 8), (cx - 26, base - 2)], SOMBRA, 0.14)
     dibujar_cantero_limonero(img)
     return img
+
+
+# Cajas fijas (x0, y0, x1, y1) de las capas altas: no cambiarlas sin avisar, patio.gd las pega en esa esquina.
+CAJAS = {"patio_glicina": (0, 23, 129, 75), "patio_limonero": (404, 183, 479, 264), "patio_frente": (16, 237, 415, 270)}
 
 
 def componer(fondo, capas, macetas, personajes=()):
@@ -1108,11 +1502,13 @@ def main():
     capas = []
     print("Capas altas (esquina de arriba a la izquierda de cada una):")
     for nombre, img in altas.items():
-        rec, esquina = recortar(img)
+        caja = CAJAS[nombre]                                 # tamaño y esquina fijos: el juego ya los usa
+        rec, esquina = img.crop(caja), caja[:2]
         rec.save(SALIDA / f"{nombre}.png")
         capas.append((rec, esquina))
         print(f"  {nombre}.png  {rec.size[0]}x{rec.size[1]}  en {esquina}")
     mac, esquina = sprite_macetas_susana()
+    assert (mac.size, esquina) == ((48, 46), (340, 129)), (mac.size, esquina)
     mac.save(SALIDA / "macetas_susana.png")
     print(f"  macetas_susana.png  {mac.size[0]}x{mac.size[1]}  en {esquina}  (ordenar por Y, base y={MACETAS_SUSANA[1]})")
     hoja_petalo().save(SALIDA / "petalo_cae.png")

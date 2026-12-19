@@ -196,6 +196,9 @@ func _cuadro_actual() -> Array:
 func _draw() -> void:
 	if aspecto != "" and _dibujar_sprite():
 		return
+	if not es_perro and tamano.x > tamano.y:
+		_dibujar_acostado()
+		return
 	# Sombra
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.35))
 	draw_circle(Vector2.ZERO, tamano.x * 0.6, Color(0, 0, 0, 0.18))
@@ -237,3 +240,22 @@ func _dibujar_sprite() -> bool:
 	var mod := Color(1.18, 1.14, 1.08) if resaltado else Color.WHITE
 	draw_texture_rect_region(tex, destino, Rect2(c[1] * 24, 0, 24, alto), mod)
 	return true
+
+
+## Alguien durmiendo en el piso: una bolsa de dormir de su color, con la cabeza asomando.
+func _dibujar_acostado() -> void:
+	var r := rect_local()
+	var tinta := Color("#4a2f2a")
+	var bolsa := Rect2(r.position + Vector2(6, 0), r.size - Vector2(6, 0))
+	draw_rect(bolsa.grow(1), tinta)
+	draw_rect(bolsa, color)
+	draw_rect(Rect2(bolsa.position, Vector2(bolsa.size.x, 2)), color.lightened(0.25))
+	draw_rect(Rect2(bolsa.position + Vector2(0, bolsa.size.y - 2), Vector2(bolsa.size.x, 2)), color.darkened(0.2))
+	draw_rect(Rect2(bolsa.position + Vector2(3, 0), Vector2(5, bolsa.size.y)), color.darkened(0.1))   # la parte doblada
+	var cabeza := r.position + Vector2(4, r.size.y / 2.0)
+	draw_rect(Rect2(cabeza - Vector2(5, 4), Vector2(9, 8)), tinta)
+	draw_rect(Rect2(cabeza - Vector2(4, 3), Vector2(7, 6)), Color("#f6d3b8"))
+	draw_rect(Rect2(cabeza - Vector2(4, 3), Vector2(3, 6)), Color(0.33, 0.22, 0.16).lerp(color, 0.15))   # pelo
+	draw_rect(Rect2(cabeza + Vector2(0, -1), Vector2(2, 1)), tinta)        # ojo cerrado
+	if resaltado:
+		draw_rect(r.grow(2), Color(1, 1, 1, 0.9), false, 1.0)

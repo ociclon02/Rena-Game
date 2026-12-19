@@ -4,12 +4,20 @@ extends Sala
 ## Renatita". Es pura escena: `sueno/patio`. Acciones: [dar_jazmin], [regar], [devolver_jazmin],
 ## [abrazo], [foto], [despertar].
 
+# El arte (Fable): el patio lleno de jazmines; glicina, limonero y macetas del frente como capas.
+const A := "res://arte/escenarios/sueno/"
+const FONDO := preload(A + "patio_fondo.png")
+const PETALO := preload(A + "petalo_cae.png")
+const LUCECITA := preload(A + "lucecita.png")
+const MARIPOSA := preload(A + "mariposa.png")
+
 var susana: Personaje
 var rena_pasado: Personaje
 var jazmin_roto: Jazmin
 var _regadera: Node2D
 var _t := 0.0
 var _luces: Array = []
+var _petalos: Array = []
 
 
 func construir() -> void:
@@ -36,6 +44,12 @@ func construir() -> void:
 	susana.add_child(_regadera)
 	for i in 16:
 		_luces.append(Vector2(randf_range(0, 480), randf_range(0, 270)))
+	for i in 14:
+		_petalos.append(Vector2(randf_range(0, 480), randf_range(0, 270)))
+	_capa("patio_glicina.png", Vector2(0, 23), 80.0)
+	_capa("patio_limonero.png", Vector2(404, 183), 262.0)
+	_capa("macetas_susana.png", Vector2(340, 129), 173.0)
+	_capa("patio_frente.png", Vector2(16, 237), 290.0)
 	marcas = {"susana": Vector2(312, 176), "centro": Vector2(240, 190), "entrada": Vector2(40, 190)}
 
 
@@ -65,9 +79,23 @@ func _process(delta: float) -> void:
 		_luces[i] += Vector2(sin(_t * 0.6 + i) * 4.0, -5.0) * delta
 		if _luces[i].y < -4:
 			_luces[i] = Vector2(randf_range(0, 480), 274)
+	for i in _petalos.size():
+		_petalos[i] += Vector2(8.0 + sin(_t * 0.8 + i) * 5.0, 12.0) * delta
+		if _petalos[i].y > 274 or _petalos[i].x > 484:
+			_petalos[i] = Vector2(randf_range(-40, 440), -6)
 	if susana.has_meta("regando"):
 		_regadera.rotation = sin(_t * 3.0) * 0.3
 	queue_redraw()
+
+
+## Una capa del fondo, ordenada por Y con los personajes.
+func _capa(archivo: String, esquina: Vector2, orden_y: float) -> void:
+	var sp := Sprite2D.new()
+	sp.texture = load(A + archivo)
+	sp.centered = false
+	sp.position = Vector2(esquina.x, orden_y)
+	sp.offset = Vector2(0, esquina.y - orden_y)
+	mundo.add_child(sp)
 
 
 ## `[dar_jazmin]`: Rena le da a Susana el jazmín sin pétalos.
@@ -163,30 +191,17 @@ func despertar() -> void:
 
 
 func _draw() -> void:
-	# El patio: baldosas viejas, una pared con jazmines que la cubren, y más jazmines en macetas.
-	draw_rect(Rect2(0, 0, 480, 270), Color(1.0, 0.92, 0.82))
-	draw_rect(Rect2(0, 0, 480, 128), Color(0.96, 0.9, 0.84))
-	draw_rect(Rect2(0, 128, 480, 142), Color(0.86, 0.66, 0.56))
-	for x in range(0, 480, 24):
-		for y in range(128, 270, 24):
-			draw_rect(Rect2(x + 1, y + 1, 22, 22), Color(0.9, 0.7, 0.6) if (x / 24 + y / 24) % 2 == 0 else Color(0.84, 0.64, 0.54))
-	# La enredadera de jazmín sobre la pared.
-	for i in 26:
-		var p := Vector2(20 + (i * 37) % 450, 30 + (i * 23) % 90)
-		draw_circle(p, 12, Color(0.32, 0.54, 0.32))
-	for i in 60:
-		var p := Vector2(14 + (i * 53) % 460, 24 + (i * 31) % 100)
-		for j in 5:
-			draw_circle(p + Vector2.from_angle(j * TAU / 5.0) * 2.2, 1.5, Color(1, 1, 0.97))
-		draw_circle(p, 0.9, Color(1, 0.9, 0.55))
-	# Macetas con jazmines.
-	for x in [90, 200, 420]:
-		draw_rect(Rect2(x - 10, 232, 20, 14), Color(0.7, 0.4, 0.3))
-		draw_circle(Vector2(x, 226), 12, Color(0.34, 0.56, 0.34))
-		for j in 4:
-			draw_circle(Vector2(x - 6 + j * 4, 220 + (j % 2) * 5), 1.8, Color(1, 1, 0.97))
-	for l in _luces:
-		draw_circle(l, 1.2, Color(1, 1, 0.9, 0.5 + 0.3 * sin(_t * 2.0 + l.x)))
+	draw_texture(FONDO, Vector2.ZERO)
+	# Mariposas cerca de las macetas, pétalos que caen y lucecitas (es un sueño).
+	for k in 2:
+		var m := Vector2(372 + sin(_t * 0.9 + k * 2.0) * 26.0, 120 + cos(_t * 1.3 + k) * 10.0 - k * 14.0)
+		draw_texture_rect_region(MARIPOSA, Rect2(m.round(), Vector2(7, 6)), Rect2((int(_t * 8.0) + k) % 4 * 7, 0, 7, 6))
+	for i in _petalos.size():
+		var p: Vector2 = _petalos[i]
+		draw_texture_rect_region(PETALO, Rect2(p.round(), Vector2(5, 5)), Rect2((int(_t * 5.0) + i) % 4 * 5, 0, 5, 5))
+	for i in _luces.size():
+		var l: Vector2 = _luces[i]
+		draw_texture_rect_region(LUCECITA, Rect2(l.round(), Vector2(5, 5)), Rect2((int(_t * 3.0) + i) % 3 * 5, 0, 5, 5))
 
 
 func bot() -> void:
