@@ -45,6 +45,12 @@ Fotos: `rena/`, `oco/`, `otros/` y `lugares/` en esta misma carpeta.
 - **Cara redonda**, sonrisa grande.
 - **Más alto que Rena** (media cabeza, más o menos).
 - **Silueta:** buzos/remeras holgadas y **jean ancho celeste** con zapatillas blancas.
+- **Ropa base (la de "Diario", pedida por Oco el 19/12, foto `oco/oco_ropa_base_buzo_crema.jpg`):** **buzo
+  crema/hueso con capucha**, holgado, con bolsillo canguro y **un estampado chiquito oscuro en el pecho**
+  (en el sprite: una manchita oscura de 2-3 px, sin texto ni logo); **jean cargo ancho celeste/azul medio con
+  bolsillos a los costados de la pierna**; **zapatillas blancas con detalles beige**. Pelo castaño oscuro
+  corto, peinado hacia arriba/costado. **No** buzo gris (no tiene uno así). Ojo: bolsillo y cordones no pueden
+  armar una "carita triste" en el pecho.
 
 **Para los retratos:**
 - Ojos marrones. A veces barba de pocos días.
