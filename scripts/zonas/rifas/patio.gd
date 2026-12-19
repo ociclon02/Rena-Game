@@ -246,7 +246,7 @@ func _nuevo_cliente(desde_el_borde: bool) -> void:
 		var auris := Bloque.new()
 		auris.tamano = Vector2(14, 4)
 		auris.color = Color(0.2, 0.2, 0.25)
-		auris.position = Vector2(0, -tam.y + 5)
+		auris.position = Vector2(0, -38 if c.aspecto != "" else -tam.y + 5)   # a la altura de las orejas del sprite
 		c.add_child(auris)
 	if desde_el_borde:
 		c.modulate.a = 0.0
