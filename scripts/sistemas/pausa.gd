@@ -18,7 +18,8 @@ func _ready() -> void:
 	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(raiz)
 
-	_boton = Ui.boton("II", 9)
+	_boton = Ui.boton("", 9)
+	_boton.icon = Ui.icono("pausa")
 	_boton.anchor_left = 1.0
 	_boton.anchor_right = 1.0
 	_boton.grow_horizontal = Control.GROW_DIRECTION_BEGIN

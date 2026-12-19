@@ -34,7 +34,7 @@ func _ready() -> void:
 	_panel_contador.visible = false   # sólo aparece en las zonas que llaman a set_contador
 	raiz.add_child(_panel_contador)
 
-	_panel_objetivo = Ui.panel(Ui.estilo_panel(Color(1, 0.97, 0.92, 0.92), Ui.MARRON, 8, 4))
+	_panel_objetivo = Ui.panel(Ui.estilo_cartel())
 	_panel_objetivo.anchor_left = 0.5
 	_panel_objetivo.anchor_right = 0.5
 	_panel_objetivo.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -49,6 +49,7 @@ func _ready() -> void:
 	raiz.add_child(_hover)
 
 	_boton_olfato = Ui.boton("Olfato de Duna", 8)
+	_boton_olfato.icon = Ui.icono("olfato")
 	_boton_olfato.anchor_left = 1.0
 	_boton_olfato.anchor_right = 1.0
 	_boton_olfato.anchor_top = 1.0

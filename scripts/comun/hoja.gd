@@ -41,7 +41,7 @@ func _ready() -> void:
 	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	raiz.add_child(fondo)
 
-	var papel := Ui.panel(Ui.estilo_panel(PAPEL, Color(0.7, 0.55, 0.4), 4, 12))
+	var papel := Ui.panel(Ui.estilo_papel(false, 12))
 	papel.mouse_filter = Control.MOUSE_FILTER_STOP
 	papel.position = Vector2((480 - ANCHO) / 2.0, (270 - ALTO) / 2.0)
 	papel.custom_minimum_size = Vector2(ANCHO, ALTO)

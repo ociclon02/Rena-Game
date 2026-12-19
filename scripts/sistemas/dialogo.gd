@@ -51,7 +51,7 @@ var _panel: PanelContainer
 var _nombre: Label
 var _texto: Label
 var _opciones: VBoxContainer
-var _seguir: Label
+var _seguir: TextureRect
 var _retrato: TextureRect
 var _retrato_de := ""                 ## "quien/expresion" que se está mostrando
 var _retratos := {}                   ## caché: "quien/expresion" -> Texture2D o null
@@ -282,7 +282,7 @@ func _construir() -> void:
 	_retrato.hide()
 	raiz.add_child(_retrato)
 
-	_panel = Ui.panel(Ui.estilo_panel(Ui.CREMA, Ui.MARRON, 6, 7))
+	_panel = Ui.panel(Ui.estilo_papel(true, 9))
 	_panel.anchor_left = 0.0
 	_panel.anchor_right = 1.0
 	_panel.anchor_top = 1.0
@@ -312,13 +312,20 @@ func _construir() -> void:
 	_texto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fila.add_child(_texto)
 
-	_seguir = Ui.etiqueta("»", 10, Ui.ROSA)
+	# La flechita de "seguir": dos cuadros (el segundo baja 2 px) que se alternan.
+	var flecha := AtlasTexture.new()
+	flecha.atlas = Ui.icono("flecha")
+	flecha.region = Rect2(0, 0, 16, 16)
+	_seguir = TextureRect.new()
+	_seguir.texture = flecha
+	_seguir.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_seguir.size_flags_vertical = Control.SIZE_SHRINK_END
 	fila.add_child(_seguir)
+	var rebote := _seguir.create_tween().set_loops()
+	rebote.tween_callback(func() -> void: flecha.region = Rect2(16.0 - flecha.region.position.x, 0, 16, 16))
+	rebote.tween_interval(0.35)
 
 	_opciones = VBoxContainer.new()
 	_opciones.add_theme_constant_override("separation", 3)
 	caja.add_child(_opciones)
-	var parpadeo := _seguir.create_tween().set_loops()
-	parpadeo.tween_property(_seguir, "modulate:a", 0.2, 0.4)
-	parpadeo.tween_property(_seguir, "modulate:a", 1.0, 0.4)
+

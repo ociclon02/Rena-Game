@@ -120,9 +120,11 @@ func _crear_barra_quimica() -> void:
 
 func _dibujar_quimica() -> void:
 	var r := Rect2(Vector2.ZERO, _barra_quimica.size)
-	_barra_quimica.draw_rect(r, Color(0.92, 0.84, 0.84))
-	_barra_quimica.draw_rect(Rect2(r.position, Vector2(r.size.x * quimica / 100.0, r.size.y)), Color(0.93, 0.42, 0.58))
-	_barra_quimica.draw_rect(r, Color(0.6, 0.25, 0.35), false, 1.0)
+	_barra_quimica.draw_style_box(Ui.textura("barra_fondo", [3, 3, 3, 3], [0, 0, 0, 0]), r)
+	var ancho := roundf((r.size.x - 2.0) * quimica / 100.0)
+	if ancho >= 3.0:
+		_barra_quimica.draw_style_box(Ui.textura("barra_relleno", [1, 2, 2, 2], [0, 0, 0, 0]),
+				Rect2(1, 1, ancho, r.size.y - 2.0))
 
 
 # --- Bot de prueba ------------------------------------------------------------

@@ -14,7 +14,7 @@ static func burbuja(sobre: Node2D, texto: String, segundos := 2.2, alto := 24.0)
 	var ancla := Node2D.new()
 	ancla.z_index = 50
 	ancla.position = Vector2(0, -alto - 4)
-	var panel := Ui.panel(Ui.estilo_panel(Color.WHITE, Color(0.3, 0.25, 0.25), 4, 3))
+	var panel := Ui.panel(Ui.estilo_burbuja())
 	var etiqueta := Ui.etiqueta(texto, 8)
 	etiqueta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if texto.length() > 26:
@@ -22,6 +22,11 @@ static func burbuja(sobre: Node2D, texto: String, segundos := 2.2, alto := 24.0)
 		etiqueta.custom_minimum_size.x = 120
 	panel.add_child(etiqueta)
 	ancla.add_child(panel)
+	var pico := Sprite2D.new()
+	pico.texture = load(Ui.DIR + "burbuja_pico.png")
+	pico.centered = false
+	pico.position = Vector2(-4, -1)
+	ancla.add_child(pico)
 	sobre.add_child(ancla)
 	var acomodar := func() -> void:
 		if not is_instance_valid(ancla) or not ancla.is_inside_tree():
