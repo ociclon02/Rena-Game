@@ -125,7 +125,7 @@ func _ready() -> void:
 	abajo.add_child(pista)
 	if con_ayuda:
 		var ayuda := Ui.boton(Guion.texto("comun/textos", "que_lo_haga_oco"), 9, "ayuda")
-		ayuda.add_theme_stylebox_override("normal", Ui.estilo_panel(Color(1, 0.92, 0.6), Color(0.75, 0.5, 0.15), 6, 4))
+		Ui.tono_boton(ayuda, "rosa")
 		ayuda.pressed.connect(_terminar.bind(true, false))
 		abajo.add_child(ayuda)
 	caja.add_child(abajo)
@@ -164,8 +164,7 @@ func _elegir(tipo: String, tarjeta: Dictionary, boton: Button) -> void:
 	_elegidas[tipo] = tarjeta
 	for b in _botones[tipo]:
 		var elegida: bool = b == boton
-		b.add_theme_stylebox_override("normal", Ui.estilo_panel(
-				Color(1, 0.8, 0.86) if elegida else Color(1, 0.93, 0.86), Ui.ROSA if elegida else Ui.MARRON, 4, 3))
+		Ui.tono_boton(b, "rosa" if elegida else "")
 	_actualizar_frase()
 	if _elegidas.size() == TIPOS.size():
 		_terminar(false, false)

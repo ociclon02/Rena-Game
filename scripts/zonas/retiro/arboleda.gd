@@ -106,6 +106,8 @@ func patadita() -> void:
 			continue
 		zona.flags["patadita_fuerte"] = r == "fuerte"
 		oco_pasado.tamano = Vector2(12, 18)    # se sienta
+		oco_pasado.pose = "sentado_derecha"
+		oco_pasado.mirando = -1.0              # mirándola a ella
 		oco_pasado.saltar()
 		if r == "fuerte":
 			Efectos.temblor(zona, 3.0, 0.25)

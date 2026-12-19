@@ -12,6 +12,7 @@ LA MESA (scripts/zonas/cena/mesa.gd). Ojo: la vista BAJA 130 px al mirar el plat
 fila 0 a la 269 mirando a Oco, y de la 130 a la 399 mirando el plato.
   cena/mesa_pared.png   480x200 en (0, 0)    pared, ventana, lámpara, respaldo de la silla.
                                              Va ATRÁS del mozo y del de enfrente.
+  cena/mesa_silla.png   480x200 en (0, 0)    sólo el respaldo de la silla: va ADELANTE del mozo.
   cena/mesa_mesa.png    480x214 en (0, 186)  mantel, platos vacíos, copas, cubiertos, vela,
                                              panera. Va ADELANTE del de enfrente.
   cena/mesa_fondo.png   480x400 en (0, 0)    las dos capas juntas (por si no se usan capas).
@@ -1825,6 +1826,18 @@ def mesa_pared():
     return img
 
 
+def mesa_silla(pared):
+    """El respaldo de la silla recortado de la pared, para dibujarlo ADELANTE del mozo (que pasa
+    por atrás de la silla) y atrás del de enfrente. Mismo tamaño y lugar que mesa_pared.png."""
+    guia = capa(ANCHO, 200)
+    _mesa_silla(guia)
+    mascara = guia.getchannel("A").point(lambda a: 255 if a else 0)
+    ImageDraw.Draw(mascara).rectangle((186, 118, 293, 148), fill=255)     # la esterilla
+    out = capa(ANCHO, 200)
+    out.paste(pared, (0, 0), mascara)
+    return out
+
+
 VICHY = tn("#fbf0da", "#f2c6a8", "#dd8c72")
 
 
@@ -2747,6 +2760,7 @@ def main():
     if que in ("todo", "mesa"):
         pared, mesa, comidas = mesa_pared(), mesa_mesa(), comida()
         pared.save(CENA / "mesa_pared.png")
+        mesa_silla(pared).save(CENA / "mesa_silla.png")
         mesa.save(CENA / "mesa_mesa.png")
         fondo = capa(ANCHO, MUNDO_ALTO)
         pegar(fondo, pared)

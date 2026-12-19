@@ -32,6 +32,7 @@ const PLATO_LEJOS := Vector2(240, 214)    ## el plato del de enfrente (ya está 
 const IMG_PARED := preload("res://arte/escenarios/cena/mesa_pared.png")        ## 480×200 en (0, 0)
 const IMG_MESA := preload("res://arte/escenarios/cena/mesa_mesa.png")          ## 480×214 en (0, 186)
 const IMG_MOZO := preload("res://arte/escenarios/cena/figuras/mesa_mozo.png")  ## 2 cuadros de 52×124
+const IMG_SILLA := preload("res://arte/escenarios/cena/mesa_silla.png")   ## el respaldo: tapa al mozo
 const IMG_MILANESA_LEJOS := preload("res://arte/escenarios/cena/comida_milanesa_lejos.png")
 const IMG_ENSALADA_LEJOS := preload("res://arte/escenarios/cena/comida_ensalada_lejos.png")
 const IMG_PAPA_LEJOS := preload("res://arte/escenarios/cena/comida_papa_lejos.png")
@@ -41,8 +42,8 @@ const IMG_LECHUGAS := [preload("res://arte/escenarios/cena/comida_lechuga_1.png"
 const IMG_TOMATE := preload("res://arte/escenarios/cena/comida_tomate.png")
 const IMG_BOCADO := preload("res://arte/escenarios/cena/comida_milanesa_bocado.png")
 const IMG_PAPA := preload("res://arte/escenarios/cena/comida_papa.png")
-const IMG_DUNA_QUIETA := preload("res://arte/personajes/duna/duna_quieta_abajo.png")    ## 2 cuadros de 24×24
-const IMG_DUNA_CORRE := preload("res://arte/personajes/duna/duna_corre_derecha.png")    ## 4 cuadros de 24×24
+const IMG_DUNA_QUIETA := preload("res://arte/personajes/duna_grande/duna_grande_quieta_abajo.png")  ## 2 cuadros de 48×48
+const IMG_DUNA_CORRE := preload("res://arte/personajes/duna_grande/duna_grande_corre_derecha.png")  ## 4 cuadros de 48×48
 const FIGURAS := "res://arte/escenarios/cena/figuras/"
 const ESQUINA_FIGURA := Vector2(140, 0)   ## = CABEZA + (-100, -74): ahí van todas las capas mesa_*.png
 ## La ensalada del plato propio: centro de cada hoja de lechuga (respecto de PLATO). Se come de la
@@ -450,8 +451,11 @@ func _dibujar() -> void:
 	v.draw_texture(IMG_PARED, Vector2.ZERO)
 	# El mozo, que pasa por atrás (camina hacia la derecha, dos cuadros).
 	var paso := int(Time.get_ticks_msec() / 300.0) % 2
-	v.draw_texture_rect_region(IMG_MOZO, Rect2(Vector2(roundf(_mozo_x) - 20.0, 78), Vector2(52, 124)),
+	# Pasa entre la pared y la silla: la cabeza a la altura de los ojos del de enfrente, los pies tapados
+	# por la mesa, y el respaldo de la silla por delante.
+	v.draw_texture_rect_region(IMG_MOZO, Rect2(Vector2(roundf(_mozo_x) - 20.0, 64), Vector2(52, 124)),
 		Rect2(paso * 52, 0, 52, 124))
+	v.draw_texture(IMG_SILLA, Vector2.ZERO)
 	_dibujar_el_otro(v)
 	# La mesa: el mantel, los platos, los vasos y los cubiertos.
 	v.draw_texture(IMG_MESA, Vector2(0, 186))
@@ -495,14 +499,14 @@ func _dibujar() -> void:
 		v.draw_polyline(borde, Color(1, 0.6, 0.7, 0.35 + 0.2 * sin(Time.get_ticks_msec() / 200.0)), 2.0)
 
 
-## El perro, al doble de su tamaño de siempre (está cerca). Corre cuando va y viene.
+## El perro, en su versión grande de 48 px (está cerca). Corre cuando va y viene.
 func _dibujar_duna(v: Node2D) -> void:
 	var corre := _duna_estado in ["roba", "chau"]
 	var tex: Texture2D = IMG_DUNA_CORRE if corre else IMG_DUNA_QUIETA
 	var cuadros := 4 if corre else 2
 	var cuadro := int(Time.get_ticks_msec() / (90.0 if corre else 500.0)) % cuadros
-	v.draw_set_transform(_duna_pos.round(), 0.0, Vector2(-2.0 if _duna_estado == "chau" else 2.0, 2.0))
-	v.draw_texture_rect_region(tex, Rect2(-12, -16, 24, 24), Rect2(cuadro * 24, 0, 24, 24))
+	v.draw_set_transform(_duna_pos.round(), 0.0, Vector2(-1.0 if _duna_estado == "chau" else 1.0, 1.0))
+	v.draw_texture_rect_region(tex, Rect2(-24, -32, 48, 48), Rect2(cuadro * 48, 0, 48, 48))
 	v.draw_set_transform(Vector2.ZERO)
 
 

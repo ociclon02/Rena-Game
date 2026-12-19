@@ -21,6 +21,12 @@ var de_espaldas := false:
 
 var aspecto := ""                    ## carpeta de sprites; vacío = caja gris
 var direccion := "abajo"             ## para el sprite: abajo, arriba o derecha (izquierda = espejo)
+## Una pose fija en vez de caminar/quieto: "sentado_espaldas", "sentado_derecha", "sentado_banco_derecha".
+## Para Rena se busca sola la hoja en femenino ("sentada_…").
+var pose := "":
+	set(valor):
+		pose = valor
+		queue_redraw()
 
 ## Hojas ya cargadas: "rena/camina_abajo" -> Texture2D (o null si no existe).
 static var _hojas := {}
@@ -31,6 +37,7 @@ var _con_teclas := 0.0               ## > 0 mientras se lo mueve con el teclado
 
 
 func ir_a(destino: Vector2) -> void:
+	pose = ""                                   # si estaba sentado, se levanta
 	objetivo = Vector2(
 		clampf(destino.x, limites.position.x, limites.end.x),
 		clampf(destino.y, limites.position.y, limites.end.y))
@@ -171,6 +178,17 @@ static func tiene_sprites(asp: String) -> bool:
 
 ## Elige la hoja y el cuadro de este momento. Devuelve [textura, cuadro, espejar] o [] si no hay sprite.
 func _cuadro_actual() -> Array:
+	if pose != "":
+		var corte := pose.find("_")
+		var accion_pose := pose.substr(0, corte)
+		var dir_pose := pose.substr(corte + 1)
+		var tp := hoja(aspecto, accion_pose, dir_pose)
+		if tp == null and accion_pose.ends_with("o"):
+			tp = hoja(aspecto, accion_pose.left(-1) + "a", dir_pose)
+		if tp != null:
+			var np := maxi(1, tp.get_width() / 24)
+			var cp := 1 if np > 1 and fmod(_t + absf(position.x) * 0.01, 3.2) > 3.05 else 0
+			return [tp, cp, dir_pose.ends_with("derecha") and mirando < 0.0]
 	var dir := direccion
 	if de_espaldas:
 		dir = "arriba"
@@ -194,6 +212,8 @@ func _cuadro_actual() -> Array:
 
 
 func _draw() -> void:
+	if aspecto != "" and pose == "" and not es_perro and tamano.x > tamano.y and _dibujar_sprite_acostado():
+		return
 	if aspecto != "" and _dibujar_sprite():
 		return
 	if not es_perro and tamano.x > tamano.y:
@@ -239,6 +259,24 @@ func _dibujar_sprite() -> bool:
 		destino = Rect2(Vector2(12, -alto), Vector2(-24, alto))
 	var mod := Color(1.18, 1.14, 1.08) if resaltado else Color.WHITE
 	draw_texture_rect_region(tex, destino, Rect2(c[1] * 24, 0, 24, alto), mod)
+	return true
+
+
+## Alguien con sprite propio durmiendo boca arriba en el pasto: su cuadro de parpadeo (ojos cerrados),
+## acostado con la cabeza hacia la izquierda. Respira despacito.
+func _dibujar_sprite_acostado() -> bool:
+	var tex := hoja(aspecto, "quieta", "abajo")
+	if tex == null:
+		return false
+	var alto := tex.get_height()
+	var cuadro := 1 if tex.get_width() >= 48 else 0
+	draw_set_transform(Vector2(0, 2), 0.0, Vector2(1.0, 0.35))
+	draw_circle(Vector2.ZERO, alto * 0.45, Color(0.3, 0.15, 0.1, 0.22))
+	var respira := 1.0 + 0.015 * sin(_t * 1.6)
+	draw_set_transform(Vector2(0, -4), -PI / 2.0, Vector2(respira, 1.0))
+	var mod := Color(1.18, 1.14, 1.08) if resaltado else Color.WHITE
+	draw_texture_rect_region(tex, Rect2(Vector2(-12, -alto / 2.0), Vector2(24, alto)), Rect2(cuadro * 24, 0, 24, alto), mod)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
 
 

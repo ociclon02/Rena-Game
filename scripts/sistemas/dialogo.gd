@@ -49,6 +49,7 @@ var _tween: Tween
 
 var _panel: PanelContainer
 var _nombre: Label
+var _placa: PanelContainer            ## la plaquita amarilla donde va el nombre
 var _texto: Label
 var _opciones: VBoxContainer
 var _seguir: TextureRect
@@ -112,7 +113,7 @@ func _mostrar(quien: String, texto: String, expresion := "") -> void:
 	_mostrando = true
 	activo = true
 	_panel.show()
-	_nombre.visible = quien != ""
+	_placa.visible = quien != ""
 	_nombre.text = quien
 	_quien = quien
 	_letras_sonadas = 0
@@ -164,11 +165,11 @@ func _poner_retrato(quien: String, expresion: String) -> void:
 	var tex := retrato(quien, expresion)
 	if tex == null:
 		_retrato.hide()
-		_nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_placa.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		_retrato_de = ""
 		return
 	var izquierda := quien in A_LA_IZQUIERDA
-	_nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if izquierda else HORIZONTAL_ALIGNMENT_RIGHT
+	_placa.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if izquierda else Control.SIZE_SHRINK_END
 	var clave := "%s/%s" % [quien, expresion]
 	if clave == _retrato_de and _retrato.visible:
 		return
@@ -299,8 +300,11 @@ func _construir() -> void:
 	caja.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.add_child(caja)
 
+	_placa = Ui.panel(Ui.estilo_placa())
+	_placa.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	caja.add_child(_placa)
 	_nombre = Ui.etiqueta("", 9)
-	caja.add_child(_nombre)
+	_placa.add_child(_nombre)
 
 	var fila := HBoxContainer.new()
 	fila.mouse_filter = Control.MOUSE_FILTER_IGNORE

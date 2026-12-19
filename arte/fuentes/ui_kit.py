@@ -276,21 +276,25 @@ def placa_nombre():
     return img
 
 
-def boton(estado):
-    """Botón con "labio" de 2 px abajo. El apretado baja 2 px y pierde el labio."""
+def boton(estado, tono="amarillo"):
+    """Botón con "labio" de 2 px abajo. El apretado baja 2 px y pierde el labio.
+    tono "rosa": el botón especial (la ayuda, "Que lo haga Oco", la opción elegida)."""
     w = h = 16
     img = nueva(w, h)
     if estado == "apretado":
+        fondo, sombra, luz = (ORO, MADERA, AMARILLO) if tono == "amarillo" else (ROSA, BORDO, ROSA_LUZ)
         redondeado(img, (0, 2, w - 1, h - 1), 2, TINTA)
-        redondeado(img, (1, 3, w - 2, h - 2), 1, ORO)
-        linea_h(img, 2, w - 3, 3, MADERA)          # sombra de adentro: está hundido
-        linea_h(img, 2, w - 3, h - 2, AMARILLO)
+        redondeado(img, (1, 3, w - 2, h - 2), 1, fondo)
+        linea_h(img, 2, w - 3, 3, sombra)          # sombra de adentro: está hundido
+        linea_h(img, 2, w - 3, h - 2, luz)
         return img
     borde, cara, luz, base, labio = {
-        "normal": (TINTA, AMARILLO, AMARILLO_LUZ, ORO, MADERA),
-        "hover": (TINTA, AMARILLO_LUZ, CREMA, AMARILLO, ROSA),
-        "deshabilitado": (MADERA_SOMBRA, CREMA_SOMBRA, CREMA_SOMBRA, CREMA_SOMBRA, MADERA_LUZ),
-    }[estado]
+        ("amarillo", "normal"): (TINTA, AMARILLO, AMARILLO_LUZ, ORO, MADERA),
+        ("amarillo", "hover"): (TINTA, AMARILLO_LUZ, CREMA, AMARILLO, ROSA),
+        ("amarillo", "deshabilitado"): (MADERA_SOMBRA, CREMA_SOMBRA, CREMA_SOMBRA, CREMA_SOMBRA, MADERA_LUZ),
+        ("rosa", "normal"): (TINTA, ROSA_LUZ, CREMA, ROSA, BORDO),
+        ("rosa", "hover"): (TINTA, CREMA, CREMA, ROSA_LUZ, BORDO),
+    }[(tono, estado)]
     redondeado(img, (0, 0, w - 1, h - 1), 2, borde)
     redondeado(img, (1, 1, w - 2, h - 2), 1, labio)
     redondeado(img, (1, 1, w - 2, h - 4), 1, cara)
@@ -380,6 +384,9 @@ MARGENES = {
     "boton_hover": (4, 4, 4, 6),
     "boton_apretado": (4, 6, 4, 4),
     "boton_deshabilitado": (4, 4, 4, 6),
+    "boton_rosa_normal": (4, 4, 4, 6),
+    "boton_rosa_hover": (4, 4, 4, 6),
+    "boton_rosa_apretado": (4, 6, 4, 4),
     "cartel_objetivo": (13, 7, 13, 7),
     "burbuja": (5, 5, 5, 5),
     "barra_fondo": (3, 3, 3, 3),
@@ -711,6 +718,9 @@ def main():
         "boton_hover": boton("hover"),
         "boton_apretado": boton("apretado"),
         "boton_deshabilitado": boton("deshabilitado"),
+        "boton_rosa_normal": boton("normal", "rosa"),
+        "boton_rosa_hover": boton("hover", "rosa"),
+        "boton_rosa_apretado": boton("apretado", "rosa"),
         "cartel_objetivo": cartel_objetivo(),
         "burbuja": burbuja(),
         "burbuja_pico": burbuja_pico(),

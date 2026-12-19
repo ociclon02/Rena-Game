@@ -84,13 +84,25 @@ static func boton(texto: String, tam := 9, sonido := "click") -> Button:
 	b.add_theme_color_override("font_hover_color", ROSA)
 	b.add_theme_color_override("font_pressed_color", ROSA)
 	b.add_theme_color_override("font_focus_color", TEXTO)
-	b.add_theme_stylebox_override("normal", textura("boton_normal", [4, 4, 4, 6], [6, 2, 6, 4]))
-	b.add_theme_stylebox_override("hover", textura("boton_hover", [4, 4, 4, 6], [6, 2, 6, 4]))
-	b.add_theme_stylebox_override("pressed", textura("boton_apretado", [4, 6, 4, 4], [6, 4, 6, 2]))
+	tono_boton(b, "")
 	b.add_theme_stylebox_override("disabled", textura("boton_deshabilitado", [4, 4, 4, 6], [6, 2, 6, 4]))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	return b
+
+
+## Pinta el botón con el amarillo de siempre (`tono` "") o con el rosa de los especiales ("rosa"):
+## la ayuda, "Que lo haga Oco", la tarjeta elegida.
+static func tono_boton(b: Button, tono: String) -> void:
+	var pre := "boton_" + (tono + "_" if tono != "" else "")
+	b.add_theme_stylebox_override("normal", textura(pre + "normal", [4, 4, 4, 6], [6, 2, 6, 4]))
+	b.add_theme_stylebox_override("hover", textura(pre + "hover", [4, 4, 4, 6], [6, 2, 6, 4]))
+	b.add_theme_stylebox_override("pressed", textura(pre + "apretado", [4, 6, 4, 4], [6, 4, 6, 2]))
+
+
+## La plaquita del nombre de quien habla.
+static func estilo_placa() -> StyleBoxTexture:
+	return textura("placa_nombre", [4, 4, 4, 4], [5, 1, 5, 2])
 
 
 ## Panel que no se come los clicks (para que pasen al juego).

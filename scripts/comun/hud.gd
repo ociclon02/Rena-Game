@@ -71,7 +71,7 @@ func _ready() -> void:
 	_boton_ayuda.offset_left = 6
 	_boton_ayuda.offset_bottom = -6
 	_boton_ayuda.offset_top = -6
-	_boton_ayuda.add_theme_stylebox_override("normal", Ui.estilo_panel(Color(1, 0.92, 0.6), Color(0.75, 0.5, 0.15), 6, 4))
+	Ui.tono_boton(_boton_ayuda, "rosa")
 	_boton_ayuda.pressed.connect(func() -> void: pedir_ayuda.emit())
 	_boton_ayuda.hide()
 	raiz.add_child(_boton_ayuda)

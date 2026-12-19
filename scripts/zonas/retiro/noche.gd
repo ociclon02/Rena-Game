@@ -73,6 +73,8 @@ func construir() -> void:
 	rena_pasado.mirando = 0.0
 	oco_pasado.de_espaldas = true
 	rena_pasado.de_espaldas = true
+	oco_pasado.pose = "sentado_espaldas"      # sprites sentados en el banco, mirando el cielo
+	rena_pasado.pose = "sentado_espaldas"
 	marcas = {"banco": Vector2(240, 246)}
 	var banco := Sprite2D.new()
 	banco.texture = load(ARTE + "capas/noche_banco.png")

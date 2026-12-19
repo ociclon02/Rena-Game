@@ -11,7 +11,7 @@ const CENTRO_ESPEJO := Vector2(136, 150)
 const PELO := Color(0.36, 0.22, 0.14)
 const PIEL := Color(0.98, 0.82, 0.7)
 const IMG_FONDO := preload("res://arte/escenarios/cena/vestidor_fondo.png")      ## 480×270, vidrio del espejo (62,20)-(209,253)
-const IMG_DUNA := preload("res://arte/personajes/duna/duna_sentada_abajo.png")  ## 24×24
+const IMG_DUNA := preload("res://arte/personajes/duna_grande/duna_grande_sentada_abajo.png")  ## 2 cuadros de 48×48
 const FIGURAS := "res://arte/escenarios/cena/figuras/"
 const ESQUINA_RENA := CENTRO_ESPEJO + Vector2(-60, -102)                         ## = (76, 48); capas de 120×204
 const POS_DUNA := Vector2(454, 236)                                              ## las patas, sobre la cama
@@ -204,10 +204,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _draw() -> void:
 	# El cuarto, con el espejo grande y la cama.
 	draw_texture(IMG_FONDO, Vector2.ZERO)
-	# Duna sentada en la cama (al doble: está cerca).
-	draw_set_transform(POS_DUNA, 0.0, Vector2(2, 2))
-	draw_texture(IMG_DUNA, Vector2(-12, -24))
-	draw_set_transform(Vector2.ZERO)
+	# Duna sentada en la cama (la versión grande: está cerca). Cada tanto se le dobla una oreja.
+	var oreja := 1 if fmod(Time.get_ticks_msec() / 1000.0, 5.0) > 4.2 else 0
+	draw_texture_rect_region(IMG_DUNA, Rect2(POS_DUNA + Vector2(-24, -48), Vector2(48, 48)), Rect2(oreja * 48, 0, 48, 48))
 	if _figura("vestidor_cuerpo") == null:
 		_dibujar_rena(CENTRO_ESPEJO)
 		return
@@ -339,3 +338,7 @@ func bot() -> void:
 	await zona.bot_foto("c02_vestida")
 	print("[bot] cena: vestida con %s" % [elegido])
 	lista()
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()      # la oreja de Duna
