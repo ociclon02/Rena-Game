@@ -17,6 +17,25 @@ termo: Un trago de agua (T)
 silla_escuchaste: Te acordás de:
 silla_confianza: Confianza
 silla_pista: Tocá las palabras de color para acordarte. Números o click: responder.
+objetivo_cocina: Bifes con papitas para todos: papas a Oco, a freír; bifes a la plancha; todo a los platos
+cocina_contador: PLATOS
+cocina_platos: Platos
+cocina_olla: Olla con aceite
+cocina_plancha: Plancha
+cocina_heladera: Heladera (bifes)
+cocina_bolsa: Bolsa de papas
+cocina_mesa: Oco y las papas
+cocina_no_manos: Tengo las manos ocupadas.
+cocina_no_papas_basta: Ya alcanzan las papas.
+cocina_no_oco_ocupado: Oco está cortando. Esperá un toque.
+cocina_no_bol_vacio: El bol está vacío. Traele papas a Oco.
+cocina_no_olla_llena: La olla está llena.
+cocina_no_todavia: Todavía no…
+cocina_no_olla: Eso no va en la olla.
+cocina_no_plancha_llena: Ahí ya hay un bife.
+cocina_no_bifes_basta: Ya están todos los bifes.
+cocina_no_platos: Traé algo para servir.
+cocina_no_crudo: ¡Eso está crudo!
 
 
 # Sala: calle_1. Lugares: porton, salida, centro.
@@ -43,7 +62,9 @@ Narrador: Al sol se gasta el aguante; a la sombra, no. Para tomar agua, tocá lo
 
 # Click en Oco.
 === oco
-si oco_triste:
+si cocina_intro y no cocina:
+    Oco: Una papa, dos papas, tres papas…
+sino si oco_triste:
     Oco: ¿Eh? No, nada. Todo bien.
     Oco: Es el sol, que pega fuerte.
 sino:
@@ -112,8 +133,53 @@ sino:
 Doña Ramona: ¿Se olvidaron algo? Siéntense un ratito a la sombra, si quieren.
 
 
-# Al volver al portón del colegio con la casa hecha. Por ahora termina acá: lo que sigue es la cocina.
+# Al volver al portón del colegio con la casa hecha. Después: la cocina.
 === vuelta
 Santi: ¡Llegamos! Y llegamos vivos.
 Oco: Vamos a cocinar, que hoy nos toca a nosotros.
-Narrador: (Continuará: la cocina, los bifes con papitas.)
+
+
+# La cocina del colegio. Lo real: cocinaron ellos tres, bifes con papitas (ese día no salieron a
+# misionar; en el juego se cocina después). Las palabras son borrador.
+# Sala: cocina. Lugares: puerta, mesa, oco, santi, platos, centro.
+=== cocina_intro
+Santi: Bueno. Bifes con papitas para todo el grupo. ¿Alguien sabe cocinar?
+Oco: Yo pelo y corto las papas. Rena, ¿te encargás de la olla y la plancha?
+Rena: Dale. Santi, vos llevá los platos al comedor.
+Santi: Soy el mozo. Me encanta.
+Narrador: Llevale papas a Oco; las que corta, a la olla. Bifes de la heladera a la plancha: dalos vuelta y sacalos cuando la barrita esté dorada. Todo a la mesada de los platos.
+
+
+# Lo que dice Oco cuando le llevás papas (una por vez, rotando).
+=== cocina_oco_corta (lista)
+¡Papas!
+Pelando…
+Esta papa tiene cara.
+Ya va, ya va.
+
+
+# Lo que dice Santi cuando algo sale pasado (rotando). No se pierde nunca.
+=== cocina_quemado (lista)
+¡Tostadito! Así me gustan.
+Bien cocido, por las dudas.
+Le da carácter.
+
+
+# A los dos platos: ella nota algo; él lo esconde (lo real: a Oco lo de dejar el grupo lo puso muy triste,
+# a escondidas).
+=== cocina_charla
+Rena: ¿Estás bien? Estás callado.
+[mirar Oco Rena]
+Oco: ¿Yo? Sí, sí. Concentrado en las papas.
+Oco: Es un trabajo de mucha responsabilidad.
+Rena: Ajá.
+
+
+# Datos: quemados (cuántas cosas salieron pasadas).
+=== cocina_fin
+Santi: ¡Seis platos! Bifes con papitas para todos.
+si quemados > 2:
+    Santi: Algunos un poquito tostados, pero nadie se va a quejar.
+Oco: Nos salió rico, eh.
+Rena: Nos salió riquísimo.
+Narrador: (Continuará: el almuerzo y la siesta.)

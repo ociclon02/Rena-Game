@@ -33,7 +33,6 @@ var numero := 1
 var plano := {}
 var fondo: Texture2D = null
 var vecina: Personaje
-var silla_rena: Node2D
 var _saliendo := false
 var _t := 0.0
 
@@ -220,8 +219,8 @@ func _porton() -> void:
 	if zona.flags.get("casa_1", false):
 		zona.bloqueado = true
 		await Guion.correr("chaco/vuelta", self)
-		zona.flags["fin_borrador"] = true
-		zona.guardar_progreso()
+		zona.bloqueado = false
+		await zona.cambiar_sala("cocina", "porton")
 	else:
 		await Guion.correr("chaco/porton_todavia", self)
 
@@ -231,7 +230,7 @@ func _visitar_casa_1() -> void:
 		await Guion.correr("chaco/casa_1_otra_vez", self)
 		return
 	zona.bloqueado = true
-	# Te sacan una silla: Rena se sienta al lado de la vecina; Oco y Santi, en el umbral.
+	# Rena se sienta en el piso al lado de la vecina; Oco y Santi se quedan parados.
 	zona.rena.ir_a(marcas["silla_rena"])
 	zona.oco.seguir_a = null
 	zona.santi.seguir_a = null
@@ -240,10 +239,9 @@ func _visitar_casa_1() -> void:
 	if zona.rena.position.distance_to(marcas["silla_rena"]) > 1.0:
 		await zona.rena.llego
 	zona.rena.position = marcas["silla_rena"]
-	silla_rena = _silla(zona.rena.position)
 	zona.rena.mirando = -1.0
 	zona.rena.direccion = "derecha"
-	zona.rena.pose = "sentado_banco_derecha"     # en la silla que le sacaron
+	zona.rena.pose = "sentado_derecha"           # en el piso, al lado de la vecina (así lo quiere Oco)
 	zona.oco.mirando = -1.0
 	zona.santi.mirando = -1.0
 	zona.duna.seguir_a = null
@@ -263,20 +261,6 @@ func _visitar_casa_1() -> void:
 	zona.guardar_progreso()
 	zona.bloqueado = false
 	zona.hud.set_objetivo(texto_objetivo())
-
-
-## La silla que le sacan a Rena: la del arte, o una cajita.
-func _silla(pos: Vector2) -> Node2D:
-	var s := Sprite2D.new()
-	var ruta := ARTE + "silla_plastico.png"
-	if ResourceLoader.exists(ruta):
-		s.texture = load(ruta)
-		s.centered = false
-		s.offset = Vector2(-s.texture.get_width() / 2.0, -s.texture.get_height() + 2)
-		s.flip_h = true          # mira hacia la vecina
-	s.position = pos - Vector2(0, 1)
-	mundo.add_child(s)
-	return s
 
 
 # --- Oco, después de lo del teatro ------------------------------------------------------------
@@ -349,7 +333,7 @@ func bot() -> void:
 			await z.bot_esperar(0.6)
 	elif numero == 1:
 		z.click_en(Vector2(58, 148))
-		while not z.flags.get("fin_borrador", false):
+		while z.sala_actual == self:
 			await get_tree().process_frame
 	elif numero == 2:
 		z.click_en(Vector2(10, 200))

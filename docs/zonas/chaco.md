@@ -109,10 +109,16 @@ En Chaco la jugadora **es** la Rena de esa época (sprite `rena_chaco`); el perr
    Van los tres: Rena, Oco y Santi. Saliendo, ella cuenta lo del teatro y que deja el grupo; Oco dice "mirá,
    no sabía" y por dentro queda muy triste. 💡 Se ve sólo de reojo: después de esa charla Oco camina un
    poquito más atrás, y si la jugadora lo toca dice "¿Eh? No, nada. Todo bien."
-3. **Las casas, "La silla"** (`silla.gd`): la vecina habla y algunas palabras se pueden "guardar" (click);
+3. **Las casas, "La silla"** (`silla.gd`): Rena se sienta en el piso al lado de la vecina; Oco y Santi
+   quedan parados (así lo quiere Oco). la vecina habla y algunas palabras se pueden "guardar" (click);
    después pregunta, y las respuestas que usan algo que escuchaste suben la confianza. No se pierde nunca.
    Con confianza alta, te llena el termo y te deja descansar bajo su galería. Las charlas son **borrador**.
-4. **La cocina,** después de misionar: Rena, Oco y Santi cocinan bifes con papitas.
+4. **La cocina** (`cocina.gd`), después de misionar: Rena, Oco y Santi cocinan bifes con papitas. Un
+   *Overcooked* sin perder: Rena lleva una cosa por vez (papas de la bolsa a Oco, que corta en la mesa del
+   medio; del bol a la olla, sacarlas doradas; bifes de la heladera a la plancha, darlos vuelta y sacarlos a
+   tiempo; todo a la mesada). Santi lleva los platos al comedor. Seis platos. Lo pasado se sirve igual
+   ("¡Tostadito! Así me gustan"). 💡 A los dos platos, ella le pregunta si está bien porque está callado, y él
+   lo esconde: "Concentrado en las papas". Las palabras son borrador.
 5. **Almuerzo y siesta:** cierre de Chaco 1 (❓ qué hacían en el rato de relax).
 
 - ❓ ¿Alguna persona o charla de las casas que se acuerden?

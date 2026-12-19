@@ -13,6 +13,7 @@ extends Zona
 ## mediodía. Las casas se juegan con "La silla" (`silla.gd`).
 
 const SalaCalle := preload("res://scripts/zonas/chaco/calle.gd")
+const SalaCocina := preload("res://scripts/zonas/chaco/cocina.gd")
 const SolHud := preload("res://scripts/zonas/chaco/sol_hud.gd")
 
 const HORA_INICIO := 8.5                 ## 8:30, saliendo del colegio
@@ -44,7 +45,7 @@ func _init() -> void:
 
 
 func crear_salas() -> Dictionary:
-	return {"calle_1": SalaCalle.new(1), "calle_2": SalaCalle.new(2)}
+	return {"calle_1": SalaCalle.new(1), "calle_2": SalaCalle.new(2), "cocina": SalaCocina.new()}
 
 
 func sala_inicial() -> String:
@@ -142,7 +143,14 @@ func llenar_termos() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if sala_actual == null or not sala_actual.has_method("en_sombra"):
+	if sala_actual == null:
+		return
+	var afuera := sala_actual.has_method("en_sombra")
+	sol_hud.visible = afuera
+	if not afuera:                       # adentro (la cocina): ni sol ni aguante
+		en_sombra = true
+		rena.velocidad = VELOCIDAD_SOMBRA
+		_calor.color.a = 0.0
 		return
 	en_sombra = sala_actual.en_sombra(rena.position)
 	var corre_el_tiempo := not bloqueado and not Dialogo.activo and not _mareandose
