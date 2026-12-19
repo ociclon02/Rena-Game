@@ -23,11 +23,19 @@
   9. cena
   10. rezar
   11. a dormir
-- ❓ Qué le pasaba a Oco en el mástil, y **qué hizo ella**: si se acercó, qué se dijeron.
-- ❓ Las casas: si iban juntos, qué hacían en cada casa, alguna persona que se acuerde.
+- **El mástil (contado por Oco, 19/12):** ella se le acercó. Él no supo qué responderle y casi no le
+  contestó, pero **ella se sentó al lado suyo y se quedaron como abrazados.** "Fue un momento muy lindo que
+  compartimos, fue simplemente eso."
+- **El pueblo: Lote 20, en Villa Ángela (Chaco).** Muy pobre: **todas las calles de tierra**, un **sol
+  impresionante**, **casas chiquititas de ladrillo**.
+- **Misionar:** se va casa por casa. **La gente charla afuera de la casa: te sacan sillas y te sentás a
+  charlar.** En el pueblo **casi todos son protestantes, no ateos**, y la misión buscaba acercarlos al
+  catolicismo (las doctrinas que los diferencian).
+- Idea de Oco para la mecánica (a él mismo no lo convence): ir casa por casa con una barrita que se llena a
+  medida que lo convencés de las doctrinas católicas.
+- ❓ Las casas: si iban juntos, alguna persona o charla que se acuerden.
 - ❓ La cocina: qué cocinaron, quién era el amigo.
 - ❓ La colonia: a qué jugaban, qué les enseñaban, cómo era ella con los chicos.
-- ❓ El nombre del pueblo. "Lote 20" figura en el diseño viejo y no sé si es real o lo inventé yo.
 - ❓ Dónde aparece Jesús (el de *The Chosen*, como base para dibujarlo).
 
 ## 💡 Propuesta (19/12, sin decidir): un día completo de misión
@@ -55,3 +63,20 @@ el chorizo y la gallina que se mete (todas mías). También estas dos:
 
 - Si la jugadora reza por Oco en el sueño, en Chaco él dice *"Esa noche, no sé por qué, me sentí acompañado."*
 - La Rena de esa época le guiña el ojo a la jugadora (ya se conocen del sueño).
+
+## 💡 Propuesta (19/12, sin decidir): palabras y silencio
+
+El día entero es un juego de **encontrar las palabras**, y el mástil es el único momento en que **no hay
+palabras**: el final de Chaco 2 da vuelta la mecánica que se jugó todo el día.
+
+- **Las casas (Chaco 1): "La silla".** Calle de tierra bajo el sol; cada casa te saca una silla. La charla
+  no es un debate: el vecino tira sus preguntas de verdad (María, los santos, la misa, la confesión) y
+  vos armás la respuesta con lo que escuchaste antes en la charla. La barrita es de **confianza**, no de
+  "convencido": sube cuando respondés a lo que él preguntó y baja si le tirás doctrina sin escuchar. No se
+  pierde nunca: la casa más difícil termina con un "volvé mañana" y un mate.
+- **El sol** como textura: la sombra de los árboles y los aleros es donde se camina cómodo; al sol todo
+  titila un poquito y Rena camina más lento. El perro desconocido siempre encuentra la sombra.
+- **El mástil (final de Chaco 2):** Oco re bajón. Rena se acerca y aparece la caja de diálogo, pero las
+  opciones se van borrando solas, una por una, hasta que no queda ninguna. Lo único que se puede hacer es
+  **sentarse al lado** y después mantener apretado para quedarse. Mientras lo mantenés, la noche se llena de
+  estrellas. Si soltás, no pasa nada malo: se puede volver a apretar. Es la foto de la pared.
