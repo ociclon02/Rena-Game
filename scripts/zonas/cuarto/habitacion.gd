@@ -18,6 +18,18 @@ const COLORES_FOTO := [
 	Color(0.75, 0.6, 0.8), Color(0.6, 0.8, 0.8), Color(0.95, 0.65, 0.6), Color(1.0, 0.95, 0.85),
 ]
 
+# El arte (Fable): el fondo sin muebles, y los muebles como imagen de su bloque (así se ordenan por Y con Rena).
+const FONDO := preload("res://arte/escenarios/cuarto/capas/cuarto_base.png")
+const CORCHO := preload("res://arte/escenarios/cuarto/corcho.png")
+const IMG_CAMA := preload("res://arte/escenarios/cuarto/capas/cama.png")
+const IMG_MESITA := preload("res://arte/escenarios/cuarto/capas/mesita.png")
+const IMG_ESCRITORIO := preload("res://arte/escenarios/cuarto/capas/escritorio.png")
+const IMG_BUZON := preload("res://arte/escenarios/cuarto/buzon_vacio.png")
+const IMG_BUZON_CARTA := preload("res://arte/escenarios/cuarto/buzon_con_carta.png")
+const IMG_MARCO := preload("res://arte/escenarios/cuarto/marco_vacio.png")
+const IMG_MARCO_BRILLA := preload("res://arte/escenarios/cuarto/marco_brilla.png")
+const IMG_VELA := preload("res://arte/escenarios/cuarto/vela_prendida.png")
+
 var foto_animando := false
 var marcos_bloque := {}     ## id de zona -> el bloque clickeable de su marco (o su foto)
 var buzon: Bloque
@@ -50,8 +62,20 @@ func construir() -> void:
 	mesita = bloque(Vector2(150, 172), Vector2(22, 18), Color(0.7, 0.52, 0.36), "", "Mesita de luz", _velas)
 	mesita.punto_llegada_relativo = Vector2(0, 14)
 	marcas = {"centro": Vector2(240, 190), "puerta": Vector2(432, 128), "pared": Vector2(240, 124)}
+	_vestir(cama, IMG_CAMA, Vector2(41, 147))
+	_vestir(mesita, IMG_MESITA, Vector2(139, 154))
+	_vestir(escritorio, IMG_ESCRITORIO, Vector2(338, 158))
+	_vestir(buzon, IMG_BUZON, Vector2(384, 76))
+	for b in [ventana, puerta]:
+		b.color = Color(0, 0, 0, 0)
 	if con_pared:
 		armar_pared()
+
+
+## Le pone a un bloque su dibujo, con la esquina de arriba a la izquierda en `esquina` (coordenadas de la sala).
+func _vestir(b: Bloque, img: Texture2D, esquina: Vector2) -> void:
+	b.imagen = img
+	b.imagen_esquina = esquina - b.position
 
 
 ## Los marcos de la pared: foto (terminada), marco que brilla (abierta) o cerrado.
@@ -150,7 +174,7 @@ func _tocar_marco(id: String) -> void:
 
 func _poner_foto(id: String, indice: int) -> Bloque:
 	var titulo := Guion.texto("cuarto/textos", "foto_" + id)
-	var foto := bloque(_marcos[id], MARCO - Vector2(4, 4), COLORES_FOTO[indice % COLORES_FOTO.size()], "",
+	var foto := bloque(_marcos[id] - Vector2(0, 2), MARCO - Vector2(4, 4), COLORES_FOTO[indice % COLORES_FOTO.size()], "",
 			titulo, _mirar_foto.bind(id))
 	foto.punto_llegada_relativo = Vector2(0, 124 - _marcos[id].y)
 	# Si en la zona se sacó una foto de verdad (la del GM en el cumple), va esa, recortada al marco.
@@ -311,39 +335,34 @@ func _puerta() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 480, 116), Color(0.98, 0.88, 0.72))        # pared (cálida, amarilla)
-	draw_rect(Rect2(0, 110, 480, 6), Color(0.85, 0.68, 0.5))          # zócalo
-	draw_rect(Rect2(0, 116, 480, 154), Color(0.8, 0.62, 0.45))        # piso de madera
-	for y in range(116, 271, 10):
-		draw_line(Vector2(0, y), Vector2(480, y), Color(0, 0, 0, 0.05))
-	draw_rect(Rect2(28, 26, 60, 50), Color(0.75, 0.88, 0.98))         # ventana
-	draw_rect(Rect2(28, 26, 60, 50), Color(0.85, 0.68, 0.5), false, 2.0)
-	draw_line(Vector2(58, 26), Vector2(58, 76), Color(0.85, 0.68, 0.5), 2.0)
-	# El picaporte de la puerta
-	draw_circle(Vector2(442, 84), 2.0, Color(0.95, 0.85, 0.45))
-	# Las velas en la mesita (una por cada vez que rezó; todas prendidas)
-	var velas: int = mini(Estado.datos.velas, 24)
+	draw_texture(FONDO, Vector2.ZERO)
+	# Las velas en la mesita (una por cada vez que rezó; todas prendidas, titilando). Entran dos filas.
+	var velas: int = mini(Estado.datos.velas, 12)
 	for k in velas:
-		var p := mesita.position + Vector2(-8 + (k % 6) * 3.2, -18 - (k / 6) * 0.0 - 2.0 * (k / 6))
-		draw_rect(Rect2(p, Vector2(2, 4)), Color(0.98, 0.96, 0.9))
-		draw_circle(p + Vector2(1, -1.5 + sin(_t * 8.0 + k) * 0.4), 1.2, Color(1.0, 0.75, 0.3))
+		var p := Vector2(141 + (k % 6) * 3.2 + (k / 6) * 1.6, 146 - (k / 6) * 4)
+		var cuadro := int(_t * 6.0 + k * 1.7) % 2
+		draw_texture_rect_region(IMG_VELA, Rect2(p.round(), Vector2(4, 9)), Rect2(cuadro * 4, 0, 4, 9))
 	# El buzón con postal nueva
-	if con_pared and _postal_nueva() >= 0:
+	var hay_postal := con_pared and _postal_nueva() >= 0
+	if buzon.imagen != (IMG_BUZON_CARTA if hay_postal else IMG_BUZON):
+		buzon.imagen = IMG_BUZON_CARTA if hay_postal else IMG_BUZON
+		buzon.queue_redraw()
+	if hay_postal:
 		draw_string(ThemeDB.fallback_font, buzon.position + Vector2(-3, -20 + sin(_t * 4.0) * 1.5), "!",
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.85, 0.25, 0.3))
 	if not con_pared:
 		return
-	# La pared de fotos: un corcho con los marcos
-	draw_rect(PARED_FOTOS, Color(0.82, 0.66, 0.46))
-	draw_rect(PARED_FOTOS, Color(0.6, 0.45, 0.3), false, 2.0)
+	# La pared de fotos: el corcho con los marcos
+	draw_texture(CORCHO, PARED_FOTOS.position)
 	for id in _marcos:
 		var p: Vector2 = _marcos[id]
 		var r := Rect2(p - Vector2(MARCO.x / 2.0, MARCO.y), MARCO)
 		var abierto := Calendario.zona_abierta(id) and not Estado.zona_completada(id)
-		draw_rect(r, Color(1, 1, 1, 0.25) if not abierto else Color(1, 0.95, 0.7, 0.55 + 0.25 * sin(_t * 3.0)))
-		draw_rect(r, Color(0.55, 0.4, 0.28, 0.6), false, 1.0)
 		if abierto and Juego.ESCENAS.has(id):
+			draw_texture(IMG_MARCO_BRILLA, r.position, Color(1, 1, 1, 0.75 + 0.25 * sin(_t * 3.0)))
 			draw_rect(r.grow(1.5 + sin(_t * 3.0)), Color(1, 0.85, 0.35, 0.8), false, 1.5)
-		elif not Calendario.zona_abierta(id):
+		else:
+			draw_texture(IMG_MARCO, r.position)
+		if not Calendario.zona_abierta(id):
 			draw_string(ThemeDB.fallback_font, r.position + Vector2(0, 14), "%dd" % Calendario.dias_para_abrir(id),
 					HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 8, Color(0.5, 0.4, 0.35, 0.8))

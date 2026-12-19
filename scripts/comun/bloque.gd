@@ -11,6 +11,8 @@ var nombre := ""                     ## aparece al pasar el mouse
 var clickeable := false
 var sin_caminar := false             ## si es true, el click actúa sin que Rena camine hasta ahí
 var al_click: Callable
+var imagen: Texture2D = null         ## si está, se dibuja esta imagen en vez del rectángulo
+var imagen_esquina := Vector2.ZERO   ## esquina de arriba a la izquierda de la imagen, relativa a los pies
 var punto_llegada_relativo := Vector2(0, 12)   ## adónde camina Rena para interactuar
 var resaltado := false:
 	set(valor):
@@ -57,6 +59,9 @@ func punto_llegada() -> Vector2:
 
 func _draw() -> void:
 	var r := rect_local()
+	if imagen != null:
+		draw_texture(imagen, imagen_esquina, Color(1.15, 1.12, 1.05) if resaltado else Color.WHITE)
+		return
 	draw_rect(r, color)
 	draw_rect(r, color.darkened(0.35), false, 1.0)
 	if resaltado:
