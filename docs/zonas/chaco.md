@@ -31,6 +31,7 @@
 - **Misionar:** se va casa por casa. **La gente charla afuera de la casa: te sacan sillas y te sentás a
   charlar.** En el pueblo **casi todos son protestantes, no ateos**, y la misión buscaba acercarlos al
   catolicismo (las doctrinas que los diferencian).
+- **Sombra había muy poquita**, y **agua tenían poca: uno o dos termitos nada más** (Oco, 19/12).
 - Idea de Oco para la mecánica (a él mismo no lo convence): ir casa por casa con una barrita que se llena a
   medida que lo convencés de las doctrinas católicas.
 - ❓ Las casas: si iban juntos, alguna persona o charla que se acuerden.
@@ -74,8 +75,19 @@ palabras**: el final de Chaco 2 da vuelta la mecánica que se jugó todo el día
   vos armás la respuesta con lo que escuchaste antes en la charla. La barrita es de **confianza**, no de
   "convencido": sube cuando respondés a lo que él preguntó y baja si le tirás doctrina sin escuchar. No se
   pierde nunca: la casa más difícil termina con un "volvé mañana" y un mate.
-- **El sol** como textura: la sombra de los árboles y los aleros es donde se camina cómodo; al sol todo
-  titila un poquito y Rena camina más lento. El perro desconocido siempre encuentra la sombra.
+- **El sol y el agua (aprobado por Oco, 19/12; los números son míos):** moverse por el pueblo es medir
+  cuánto caminar por la sombra (que hay muy poquita) contra cuánta agua tomar, con sólo dos termitos.
+  - Barrita de **aguante**: al sol baja; a la sombra no baja, pero ir de sombra en sombra es dar más vuelta.
+  - **Dos termos de 4 tragos.** Cada trago devuelve un cuarto de la barrita. Se llenan en el colegio.
+  - 💡 **Las sombras se mueven con el reloj de sol:** a la mañana son largas; cerca del mediodía casi no
+    hay (el sol está arriba). El pueblo se pone más difícil a medida que se acerca el almuerzo.
+  - 💡 **Lo une con las casas:** una casa donde ganaste confianza te llena el termo o te deja pasar por la
+    sombra de su alero. Escuchar a la gente es también lo que te deja seguir caminando.
+  - 💡 Si el aguante llega a cero no se pierde: Rena se marea, la pantalla se pone blanca y aparece sentada
+    en la sombra más cercana. Lo que se pierde es tiempo del reloj, o sea, alguna casa menos antes del
+    almuerzo.
+  - 💡 El perro desconocido siempre encuentra la sombra: con el olfato, señala la más cercana.
+  - 💡 Un momento chiquito: un termo compartido entre Rena y Oco, y darle el último trago.
 - **El mástil (final de Chaco 2):** Oco re bajón. Rena se acerca y aparece la caja de diálogo, pero las
   opciones se van borrando solas, una por una, hasta que no queda ninguna. Lo único que se puede hacer es
   **sentarse al lado** y después mantener apretado para quedarse. Mientras lo mantenés, la noche se llena de
