@@ -1,0 +1,230 @@
+{
+ "galeria": {
+  "galeria_pasto_alto_1": {
+   "esquina": [
+    331,
+    153
+   ],
+   "tam": [
+    76,
+    56
+   ],
+   "y_orden": 208
+  },
+  "galeria_arbusto_1": {
+   "esquina": [
+    383,
+    118
+   ],
+   "tam": [
+    33,
+    30
+   ],
+   "y_orden": 144
+  },
+  "galeria_arbol_1": {
+   "esquina": [
+    80,
+    187
+   ],
+   "tam": [
+    60,
+    64
+   ],
+   "y_orden": 246
+  }
+ },
+ "parque": {
+  "parque_pasto_alto_1": {
+   "esquina": [
+    35,
+    211
+   ],
+   "tam": [
+    94,
+    44
+   ],
+   "y_orden": 254
+  },
+  "parque_pasto_alto_2": {
+   "esquina": [
+    195,
+    90
+   ],
+   "tam": [
+    52,
+    37
+   ],
+   "y_orden": 124
+  },
+  "parque_pasto_alto_3": {
+   "esquina": [
+    227,
+    213
+   ],
+   "tam": [
+    52,
+    44
+   ],
+   "y_orden": 254
+  },
+  "parque_arbusto_1": {
+   "esquina": [
+    114,
+    159
+   ],
+   "tam": [
+    32,
+    30
+   ],
+   "y_orden": 184
+  },
+  "parque_arbusto_2": {
+   "esquina": [
+    265,
+    98
+   ],
+   "tam": [
+    31,
+    23
+   ],
+   "y_orden": 118
+  },
+  "parque_arbusto_3": {
+   "esquina": [
+    356,
+    160
+   ],
+   "tam": [
+    28,
+    39
+   ],
+   "y_orden": 196
+  },
+  "parque_arbusto_4": {
+   "esquina": [
+    425,
+    191
+   ],
+   "tam": [
+    31,
+    33
+   ],
+   "y_orden": 220
+  },
+  "parque_arbol_1": {
+   "esquina": [
+    208,
+    102
+   ],
+   "tam": [
+    84,
+    85
+   ],
+   "y_orden": 182
+  },
+  "parque_arbol_2": {
+   "esquina": [
+    40,
+    61
+   ],
+   "tam": [
+    60,
+    64
+   ],
+   "y_orden": 120
+  }
+ },
+ "arboleda": {
+  "arboleda_pasto_alto_1": {
+   "esquina": [
+    255,
+    182
+   ],
+   "tam": [
+    46,
+    49
+   ],
+   "y_orden": 226
+  },
+  "arboleda_arbusto_1": {
+   "esquina": [
+    416,
+    165
+   ],
+   "tam": [
+    27,
+    59
+   ],
+   "y_orden": 220
+  },
+  "arboleda_arbusto_2": {
+   "esquina": [
+    248,
+    144
+   ],
+   "tam": [
+    27,
+    24
+   ],
+   "y_orden": 164
+  },
+  "arboleda_arbol_1": {
+   "esquina": [
+    62,
+    67
+   ],
+   "tam": [
+    68,
+    70
+   ],
+   "y_orden": 132
+  },
+  "arboleda_arbol_2": {
+   "esquina": [
+    266,
+    57
+   ],
+   "tam": [
+    68,
+    70
+   ],
+   "y_orden": 122
+  },
+  "arboleda_arbol_3": {
+   "esquina": [
+    106,
+    177
+   ],
+   "tam": [
+    60,
+    64
+   ],
+   "y_orden": 236
+  },
+  "arboleda_arbol_4": {
+   "esquina": [
+    342,
+    155
+   ],
+   "tam": [
+    60,
+    64
+   ],
+   "y_orden": 214
+  }
+ },
+ "noche": {
+  "noche_banco": {
+   "esquina": [
+    205,
+    228
+   ],
+   "tam": [
+    61,
+    24
+   ],
+   "y_orden": 250
+  }
+ }
+}

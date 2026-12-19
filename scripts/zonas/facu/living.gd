@@ -41,7 +41,7 @@ const RADIO_GUITARRA := 34.0         ## la guitarra la toca el que esté así de
 const SEGUNDOS_CONQUISTA := 10.0
 const SEGUNDOS_FOTO := 10.0
 
-const ESCONDITE_OCO := Vector2(278, 120)
+const ESCONDITE_OCO := Vector2(284, 106)    ## detrás de la planta: asoman el pelo y una pierna
 const LUGAR_RENA := Vector2(212, 224)
 const LUGAR_JOACO := Vector2(236, 220)
 const FRENTE_TELE := Vector2(152, 126)
@@ -61,6 +61,14 @@ const FILA_PASO := 20.0
 const ENCUADRE_FOTO := Rect2(16, 106, 256, 144)   ## lo que sale en la foto (16:9)
 ## Los del GM que están en el cumple (además de Joaco). El 0 es el que se quiere poner en el medio
 ## de la foto; el 3 y el 4 empiezan sentados en el sillón.
+# El arte (Fable): fondo sin muebles; sillón, mesa y planta como capas ordenadas por Y; objetos sueltos.
+const A := "res://arte/escenarios/facu/"
+const FONDO := preload(A + "capas/living_base.png")
+const IMG_TELE := preload(A + "tele_prendida.png")
+const IMG_GLOBOS_3 := preload(A + "globos_3.png")
+const IMG_GLOBOS_2 := preload(A + "globos_2.png")
+const IMG_CELULAR := preload(A + "celular_foto.png")
+
 const NOMBRES_GM := ["Cata", "Valentín", "Mori", "Santi", "Nico", "Tete", "Tomi"]
 
 var oco_pasado: Personaje
@@ -142,6 +150,7 @@ func construir() -> void:
 	oco_pasado.mirando = -1.0
 	rena_pasado = personaje(LUGAR_RENA, Vector2(12, 22), Color(0.95, 0.55, 0.35), "Rena (la de esa época)",
 			_tocar_rena)
+	rena_pasado.aspecto = "rena_grupo"   # la de esa época, con otra ropa que la jugadora
 	rena_pasado.mirando = 1.0
 	joaco = personaje(LUGAR_JOACO, Vector2(13, 23), Color(0.55, 0.7, 0.45), "Joaco (del GM)", _tocar_joaco)
 	joaco.mirando = -1.0
@@ -179,6 +188,15 @@ func construir() -> void:
 	globos = bloque(LUGAR_GLOBOS, Vector2(24, 50), Color(0, 0, 0, 0), "", "Los globos", _agarrar_globo)
 	globo = bloque(Vector2.ZERO, Vector2(9, 11), Color(0.92, 0.3, 0.38))
 	globo.visible = false
+	_capa("capas/sillon.png", Vector2(35, 130), 148.0)
+	_capa("capas/mesa.png", Vector2(300, 120), 128.0)
+	_capa("capas/planta.png", Vector2(236, 43), 112.0)
+	_vestir(control, "control.png")
+	_vestir(anteojos, "anteojos.png")
+	_vestir(sanguche, "sanguche.png")
+	_vestir(picada, "picada.png")
+	_vestir(guitarra, "guitarra.png")
+	_vestir(globo, "globo.png")
 	marcas = {"escondite": ESCONDITE_OCO, "tele": FRENTE_TELE, "puerta": Vector2(440, 180),
 			"sillon": Vector2(84, 190), "mesa": Vector2(364, 186)}
 
@@ -1368,51 +1386,34 @@ func _persona_cerca(punto: Vector2, radio: float) -> Personaje:
 	return mejor
 
 
+## Un mueble del fondo como capa del mundo: se ordena por `orden_y` con los personajes.
+func _capa(archivo: String, esquina: Vector2, orden_y: float) -> void:
+	var sp := Sprite2D.new()
+	sp.texture = load(A + archivo)
+	sp.centered = false
+	sp.position = Vector2(esquina.x, orden_y)
+	sp.offset = Vector2(0, esquina.y - orden_y)
+	mundo.add_child(sp)
+
+
+## Un objeto con su dibujo, anclado abajo al centro como su bloque.
+func _vestir(b: Bloque, archivo: String) -> void:
+	var img: Texture2D = load(A + archivo)
+	b.imagen = img
+	b.imagen_esquina = Vector2(-img.get_width() / 2.0, -img.get_height())
+
+
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 480, 104), Color(0.96, 0.9, 0.78))         # pared
-	draw_rect(Rect2(0, 98, 480, 6), Color(0.82, 0.7, 0.55))          # zócalo
-	draw_rect(Rect2(0, 104, 480, 166), Color(0.78, 0.66, 0.52))      # piso
-	for x in range(0, 481, 24):
-		draw_line(Vector2(x, 104), Vector2(x, 270), Color(0, 0, 0, 0.04))
-	# Un cartel de cumpleaños
-	draw_string(ThemeDB.fallback_font, Vector2(318, 66), "¡FELIZ CUMPLE FACU!", HORIZONTAL_ALIGNMENT_LEFT, -1, 11,
-			Color(0.75, 0.3, 0.4))
-	# La tele sobre su mueble
-	draw_rect(Rect2(44, 92, 72, 16), Color(0.5, 0.36, 0.26))
-	draw_rect(Rect2(50, 56, 60, 36), Color(0.15, 0.15, 0.18))
-	draw_rect(Rect2(53, 59, 54, 30), Color(0.95, 0.75, 0.4) if tele_prendida else Color(0.22, 0.24, 0.3))
+	draw_texture(FONDO, Vector2.ZERO)
 	if tele_prendida:
-		for i in 3:
-			draw_string(ThemeDB.fallback_font, Vector2(58 + i * 16, 80 - (i % 2) * 6), "♪",
-					HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.5, 0.25, 0.2))
+		var cuadro := int(Time.get_ticks_msec() / 350) % 2
+		draw_texture_rect_region(IMG_TELE, Rect2(53, 59, 54, 30), Rect2(cuadro * 54, 0, 54, 30))
 	# Los globos atados a la pared (uno menos mientras inflan otro)
 	var cuantos := 3 if _t_globos <= 0.0 and en_la_boca != globo else 2
-	var colores_globo := [Color(0.92, 0.3, 0.38), Color(0.4, 0.6, 0.9), Color(0.95, 0.8, 0.3)]
-	for i in cuantos:
-		var c := LUGAR_GLOBOS + Vector2(-8 + i * 8, -38 + (i % 2) * 6)
-		draw_line(c + Vector2(0, 6), LUGAR_GLOBOS + Vector2(0, -4), Color(0.4, 0.35, 0.3), 1.0)
-		draw_circle(c, 6, colores_globo[i])
-	# El sillón
-	draw_rect(Rect2(36, 140, 96, 14), Color(0.55, 0.42, 0.6))
-	draw_rect(Rect2(36, 152, 96, 24), Color(0.62, 0.48, 0.68))
-	draw_rect(SILLON, Color(0.4, 0.3, 0.45), false, 1.0)
-	# La mesa (la picada es un objeto aparte)
-	draw_rect(MESA, Color(0.6, 0.42, 0.28))
-	draw_rect(MESA, Color(0.42, 0.28, 0.18), false, 1.5)
-	for i in 4:
-		draw_circle(Vector2(344 + i * 22, 150 + (i % 2) * 8), 4, Color(0.85, 0.85, 0.9))
-	# La planta (el escondite de Oco)
-	draw_rect(Rect2(254, 100, 16, 12), Color(0.7, 0.4, 0.3))
-	for hoja in [Vector2(256, 86), Vector2(268, 84), Vector2(262, 76), Vector2(250, 92), Vector2(274, 92)]:
-		draw_circle(hoja, 8, Color(0.35, 0.6, 0.35))
-	# La puerta (a la cocina)
-	draw_rect(Rect2(434, 40, 36, 64), Color(0.62, 0.45, 0.32))
-	draw_circle(Vector2(440, 74), 2, Color(0.9, 0.8, 0.4))
+	draw_texture(IMG_GLOBOS_3 if cuantos == 3 else IMG_GLOBOS_2, Vector2(172, 58))
 	# En la foto: el celular de Facu en una pila de libros, apuntando al sillón
 	if _en_foto:
-		draw_rect(Rect2(130, 244, 22, 10), Color(0.5, 0.35, 0.5))
-		draw_rect(Rect2(136, 232, 10, 13), Color(0.15, 0.15, 0.18))
-		draw_circle(Vector2(141, 236), 1.5, Color(0.6, 0.8, 1.0))
+		draw_texture(IMG_CELULAR, Vector2(129, 231))
 
 
 # --- Bot de prueba ------------------------------------------------------------

@@ -21,6 +21,15 @@ de Duna (24x24) parada al lado.
 Ropa: la de "Diario" de la ficha (remera marrón oversize, pollera blanca con
 volados, botas de lluvia verdes) con los anteojos de sol redondos SOBRE la
 cabeza, para que se le vean los ojos.
+
+Otras ropas (20/12/2026): las de "Ropa por época" de la ficha están en
+rena_ropas.py (chaco, madero, grupo, invierno). Este mismo archivo se vuelve
+a ejecutar una vez por ropa con la variable ROPA puesta (ver `hojas_de_ropa`):
+`_vestir` cambia las partes de ropa justo antes de armar los cuadros, y el
+cuerpo, la cabeza y las animaciones son los mismos. Salen en
+personajes/rena_<ropa>/rena_<ropa>_<animacion>_<direccion>.png.
+  python3 arte/fuentes/rena.py            todo (diario + ropas + preview)
+  python3 arte/fuentes/rena.py chaco      sólo esa ropa
 """
 import sys
 from pathlib import Path
@@ -29,6 +38,11 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from duna import cambiar, hoja, ampliar, CREMA, TINTA  # noqa: E402
 from duna import gif_animaciones  # noqa: E402
+from rena_ropas import ROPAS, PALETA_ROPAS, OSCURECER_ROPAS  # noqa: E402
+
+# Qué ropa se está armando. Importado o ejecutado normal es "diario";
+# `hojas_de_ropa` vuelve a ejecutar el archivo con ROPA ya definida.
+ROPA = globals().get("ROPA", "diario")
 
 RAIZ = Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "personajes" / "rena"
@@ -55,6 +69,8 @@ PALETA = {
     # botas de lluvia verde oliva: sombra, base, brillo
     "B": "#4a5a2c", "b": "#6f8440", "l": "#a3b062",
 }
+assert not set(PALETA) & set(PALETA_ROPAS), "letra repetida entre PALETA y PALETA_ROPAS"
+PALETA.update(PALETA_ROPAS)       # colores de las otras ropas (diario no los usa)
 RGBA = {c: (None if v is None else tuple(int(v[i:i + 2], 16) for i in (1, 3, 5)) + (255,))
         for c, v in PALETA.items()}
 
@@ -106,9 +122,30 @@ def cuadro(*capas):
     return contornear(img)
 
 
+_VESTIDAS = set()
+
+
+def _vestir(g):
+    """Cambia en `g` (los globals del módulo) las partes que la ropa actual
+    redefine. Se llama después de definir cada grupo de partes y antes de las
+    funciones que arman los cuadros. Con ROPA == "diario" no hace nada."""
+    for nombre, v in ROPAS[ROPA].items():
+        if nombre not in g or nombre in _VESTIDAS:
+            continue
+        if isinstance(v, dict):                      # la misma parte, recoloreada
+            t = str.maketrans(v)
+            nueva = [f.translate(t) for f in g[nombre]]
+        elif callable(v):
+            nueva = v(g[nombre])
+        else:
+            nueva = list(v)
+        g[nombre] = grilla("\n".join(nueva))          # valida letras y ancho
+        _VESTIDAS.add(nombre)
+
+
 def lejana(g):
     """La misma pierna, del lado de allá: más oscura."""
-    t = str.maketrans({"b": "B", "l": "b", "s": "S"})
+    t = str.maketrans({"b": "B", "l": "b", "s": "S", **OSCURECER_ROPAS})
     return [f.translate(t) for f in g]
 
 
@@ -229,6 +266,9 @@ bbBB
 """)
 
 
+_vestir(globals())
+
+
 def frente(dy=0, corta_izq=0, corta_der=0, brazos=0, cabeza=CABEZA_F, cuerpo=CUERPO_F):
     """corta_*: px que se acorta esa pierna (la que está atrás/en el aire).
     brazos: +1 adelanta el brazo izquierdo (de quien mira), -1 el derecho."""
@@ -300,6 +340,9 @@ DHhHHDHHD.
 .DH.HD.DD.
 """)
 N_PELO_FIJO = 5      # filas de arriba de la cortina que no se hamacan
+
+
+_vestir(globals())
 
 
 def espaldas(dy=0, corta_izq=0, corta_der=0, brazos=0, dx_pelo=0):
@@ -483,6 +526,9 @@ PIERNA_P_ALZADA = grilla("""
 """)
 
 
+_vestir(globals())
+
+
 def perfil(dy=0, cerca=PIERNA_P_RECTA, lejos=PIERNA_P_RECTA, brazo=BRAZO_P,
            dx_pelo=0, cabeza=CABEZA_P):
     return cuadro((lejana(lejos), 7, Y_PIERNAS), (cerca, 8, Y_PIERNAS),
@@ -640,6 +686,9 @@ usS.....
 """)
 
 
+_vestir(globals())
+
+
 def perfil_corre(dy=0, cerca=PIERNA_P_RECTA, x_cerca=8, lejos=PIERNA_P_RECTA, x_lejos=8,
                  brazo=BRAZO_P_CORRE_MEDIO, x_brazo=11, dx_pelo=-1):
     y_p = Y_PIERNAS + min(dy, 0)
@@ -697,6 +746,9 @@ BRAZO_SENTADA = grilla("""
 """)
 
 
+_vestir(globals())
+
+
 def sentada_piso(dy=0, cabeza=CABEZA_P):
     dx, y0 = -3, 15            # corrimiento de todo el cuerpo respecto de parada
     return cuadro((lejana(PIERNA_SENTADA), 13, 35), (POLLERA_SENTADA, 5, 40),
@@ -732,6 +784,9 @@ PIERNA_BANCO = grilla("""
 ..lbbb
 ..bBBB
 """)
+
+
+_vestir(globals())
 
 
 def sentada_banco(dy=0, cabeza=CABEZA_P):
@@ -771,6 +826,49 @@ HOJAS = {
     "rena_camina_derecha": CAMINA_DERECHA,
 }
 HOJAS.update(NUEVAS)
+
+# Con otra ropa los archivos llevan el prefijo de su carpeta: rena_chaco_...
+PREFIJO = "rena" if ROPA == "diario" else f"rena_{ROPA}"
+if ROPA != "diario":
+    assert _VESTIDAS == set(ROPAS[ROPA]), f"partes sin usar: {set(ROPAS[ROPA]) - _VESTIDAS}"
+    HOJAS = {PREFIJO + n[len("rena"):]: c for n, c in HOJAS.items()}
+
+
+def hojas_de_ropa(ropa):
+    """{nombre de archivo sin .png: [cuadros]} de Rena con esa ropa."""
+    if ropa == ROPA:
+        return HOJAS
+    import runpy
+    return runpy.run_path(str(Path(__file__).resolve()), init_globals={"ROPA": ropa},
+                          run_name="rena_ropa")["HOJAS"]
+
+
+def guardar_ropa(ropa):
+    """Escribe el set completo de hojas en personajes/rena_<ropa>/."""
+    carpeta = RAIZ / "personajes" / f"rena_{ropa}"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    cuadros = hojas_de_ropa(ropa)
+    for n, c in cuadros.items():
+        hoja(c).save(carpeta / f"{n}.png")
+    return cuadros
+
+
+def preview_ropas(por_ropa):
+    """Las ropas lado a lado: arriba quietas de frente, abajo de perfil."""
+    fuente = ImageFont.load_default()
+    margen, alto_rotulo = 12, 14
+    w, h = ANCHO * ESCALA, ALTO * ESCALA
+    img = Image.new("RGBA", (len(por_ropa) * (w + margen) + margen,
+                             2 * (h + margen) + alto_rotulo + margen), CREMA)
+    d = ImageDraw.Draw(img)
+    for i, (ropa, cuadros) in enumerate(por_ropa.items()):
+        x = margen + i * (w + margen)
+        pre = "rena" if ropa == "diario" else f"rena_{ropa}"
+        d.text((x, margen), ropa, fill=TINTA, font=fuente)
+        for j, anim in enumerate(("quieta_abajo", "quieta_derecha")):
+            b = ampliar(cuadros[f"{pre}_{anim}"][0], ESCALA)
+            img.paste(b, (x, margen + alto_rotulo + j * (h + margen)), b)
+    return img
 
 
 def preview(hojas, retratos):
@@ -816,6 +914,13 @@ def gif_caminatas(ruta):
 
 
 def main():
+    pedidas = sys.argv[1:]
+    if pedidas:                                   # sólo las ropas nombradas
+        for ropa in pedidas:
+            assert ropa in ROPAS and ropa != "diario", f"ropa desconocida: {ropa}"
+            guardar_ropa(ropa)
+            print("Listo:", f"personajes/rena_{ropa}/")
+        return
     SALIDA.mkdir(parents=True, exist_ok=True)
     hojas = {n: hoja(c) for n, c in HOJAS.items()}
     for n, h in hojas.items():
@@ -829,6 +934,12 @@ def main():
                     [CORRE_ABAJO, CORRE_DERECHA, CORRE_ARRIBA, SENTADA_DERECHA, SENTADA_BANCO_DERECHA],
                     tam=(ANCHO, ALTO), escala=ESCALA)
     print("Listo:", ", ".join(sorted(p.name for p in SALIDA.iterdir())))
+    por_ropa = {"diario": HOJAS}
+    for ropa in ROPAS:
+        if ropa != "diario":
+            por_ropa[ropa] = guardar_ropa(ropa)
+            print("Listo:", f"personajes/rena_{ropa}/")
+    preview_ropas(por_ropa).save(RAIZ / "personajes" / "rena_ropas_preview.png")
 
 
 if __name__ == "__main__":

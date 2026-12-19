@@ -74,8 +74,9 @@ func personaje(pos: Vector2, tam: Vector2, col: Color, nom: String, al_click := 
 	p.nombre = nom
 	p.limites = limites
 	p.mirando = 0.0
-	if Personaje.tiene_sprites(nom.to_lower()):
-		p.aspecto = nom.to_lower()
+	var asp := nom.get_slice(" ", 0).to_lower()   # "Rena de antes" y "Rena (la de esa época)" son Rena
+	if Personaje.tiene_sprites(asp):
+		p.aspecto = asp
 	_hacer_clickeable(p, al_click)
 	mundo.add_child(p)
 	return p

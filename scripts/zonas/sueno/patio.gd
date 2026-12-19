@@ -18,6 +18,7 @@ func construir() -> void:
 	susana.mirando = 1.0
 	rena_pasado = personaje(Vector2(40, 200), Vector2(12, 22), preload("res://scripts/zonas/sueno/sueno.gd").COLOR_RENA_PASADO,
 		"Rena de antes")
+	rena_pasado.aspecto = "rena_grupo"   # la de esa época, con otra ropa, para no confundirla con la jugadora
 	rena_pasado.distancia_seguir = 24.0
 	jazmin_roto = Jazmin.new()
 	jazmin_roto.con_florero = false

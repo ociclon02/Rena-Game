@@ -11,6 +11,12 @@ const PUNTOS := {1: [110.0, 250.0, 380.0], 2: [120.0, 300.0]}
 const CHARLAS := {1: ["encuentro", "charla_1", "charla_2"], 2: ["charla_3", "charla_4"]}
 const SIGUIENTE := {1: "calle_2", 2: "patio"}
 const SUELO := Color(0.93, 0.82, 0.68)
+# El arte (Fable): las calles llenas de flores y los arbustos de jazmín en tres estados.
+const FONDOS := {1: preload("res://arte/escenarios/sueno/calle_1.png"), 2: preload("res://arte/escenarios/sueno/calle_2.png")}
+const FRENTE_2 := preload("res://arte/escenarios/sueno/calle_2_frente.png")
+const JAZMIN := [preload("res://arte/escenarios/sueno/jazmin_arbusto_cerrado.png"),
+	preload("res://arte/escenarios/sueno/jazmin_arbusto_medio.png"),
+	preload("res://arte/escenarios/sueno/jazmin_arbusto_abierto.png")]
 
 var numero := 1
 var rena_pasado: Personaje
@@ -28,16 +34,25 @@ func _init(n := 1) -> void:
 
 
 func construir() -> void:
-	limites = Rect2(16, 132, 448, 118)
-	var xs := [40, 96, 150, 205, 262, 318, 372, 430] if numero == 1 else [50, 110, 170, 230, 292, 350, 410]
+	limites = Rect2(16, 175, 448, 40)
+	var xs := [40, 96, 150, 205, 262, 318, 372, 430] if numero == 1 else [50, 110, 170, 230, 292, 350, 398]
 	for x in xs:
-		_arbustos.append({"pos": Vector2(x, 124 + (x % 3) * 2), "abierto": 0.0, "objetivo": 0.0})
-	for x in [70, 190, 330, 450]:
-		_arbustos.append({"pos": Vector2(x - 30, 258), "abierto": 0.0, "objetivo": 0.0})
+		_arbustos.append({"pos": Vector2(x, 169 - x % 3), "abierto": 0.0, "objetivo": 0.0})
+	for x in ([40, 160, 300, 420] if numero == 1 else [40, 160, 290, 392]):
+		_arbustos.append({"pos": Vector2(x, 268), "abierto": 0.0, "objetivo": 0.0})
+	if numero == 2:
+		# El pilar y la hoja del portón de Susana, adelante: los personajes pasan por detrás.
+		var frente := Sprite2D.new()
+		frente.texture = FRENTE_2
+		frente.centered = false
+		frente.position = Vector2(0, 232)
+		frente.offset = Vector2(0, -232)
+		mundo.add_child(frente)
 	for i in 14:
 		_luces.append(Vector2(randf_range(0, 480), randf_range(0, 270)))
-	rena_pasado = personaje(Vector2(150, 190), Vector2(12, 22), preload("res://scripts/zonas/sueno/sueno.gd").COLOR_RENA_PASADO,
+	rena_pasado = personaje(Vector2(150, 188), Vector2(12, 22), preload("res://scripts/zonas/sueno/sueno.gd").COLOR_RENA_PASADO,
 		"Rena de antes")
+	rena_pasado.aspecto = "rena_grupo"   # la de esa época, con otra ropa, para no confundirla con la jugadora
 	rena_pasado.distancia_seguir = 24.0
 	rena_pasado.velocidad = 130.0
 	jazmin_roto = Jazmin.new()
@@ -61,11 +76,11 @@ func al_entrar(_desde: String) -> void:
 	_charla = 0
 	_saliendo = false
 	if numero == 1:
-		rena_pasado.position = Vector2(150, 176)
+		rena_pasado.position = Vector2(150, 188)
 		rena_pasado.seguir_a = null
 		rena_pasado.mirando = -1.0
 	else:
-		rena_pasado.position = Vector2(14, 172)
+		rena_pasado.position = Vector2(14, 188)
 		rena_pasado.seguir_a = zona.rena
 
 
@@ -130,46 +145,17 @@ func acompanar() -> void:
 
 
 func _draw() -> void:
-	# Un sueño: colores suaves, luz de la hora dorada.
-	draw_rect(Rect2(0, 0, 480, 270), Color(1.0, 0.9, 0.78))
-	# Las casas bajas y viejas, una al lado de la otra.
-	var fachadas := [Color(0.97, 0.86, 0.8), Color(0.9, 0.9, 0.82), Color(0.95, 0.8, 0.72), Color(0.88, 0.85, 0.92)]
-	for i in 6:
-		var x := i * 82 - (10 if numero == 1 else 40)
-		draw_rect(Rect2(x, 34, 78, 86), fachadas[(i + numero) % fachadas.size()])
-		draw_rect(Rect2(x, 28, 78, 8), Color(0.75, 0.6, 0.5))
-		draw_rect(Rect2(x + 12, 60, 18, 26), Color(0.6, 0.72, 0.78))
-		draw_rect(Rect2(x + 46, 64, 18, 56), Color(0.55, 0.42, 0.32))
-	if numero == 2:
-		# Al final, la casa de Susana: un portón abierto al patio.
-		draw_rect(Rect2(430, 34, 50, 86), Color(0.98, 0.93, 0.86))
-		draw_rect(Rect2(444, 80, 30, 40), Color(0.45, 0.55, 0.4))
-	# La vereda y la calle de tierra.
-	draw_rect(Rect2(0, 120, 480, 14), Color(0.85, 0.8, 0.74))
-	draw_rect(Rect2(0, 134, 480, 136), SUELO)
-	for i in 10:
-		draw_line(Vector2(i * 53, 160 + (i % 3) * 30), Vector2(i * 53 + 18, 162 + (i % 3) * 30), SUELO.darkened(0.08), 2.0)
-	# Los jazmines.
+	draw_texture(FONDOS[numero], Vector2.ZERO)
+	# Los jazmines: de pimpollo a flor abierta, fundiendo un estado en el otro.
 	for a in _arbustos:
-		_arbusto(a.pos, a.abierto)
+		var p: Vector2 = a.pos - Vector2(20, 31)
+		var e: float = clampf(a.abierto, 0.0, 1.0) * 2.0
+		var base := mini(int(e), 1)
+		draw_texture(JAZMIN[base], p)
+		draw_texture(JAZMIN[base + 1], p, Color(1, 1, 1, e - base))
 	# Lucecitas que flotan (es un sueño).
 	for l in _luces:
 		draw_circle(l, 1.2, Color(1, 1, 0.9, 0.5 + 0.3 * sin(_t * 2.0 + l.x)))
-
-
-func _arbusto(p: Vector2, abierto: float) -> void:
-	draw_circle(p + Vector2(-8, 0), 10, Color(0.34, 0.56, 0.34))
-	draw_circle(p + Vector2(8, -2), 11, Color(0.3, 0.52, 0.32))
-	draw_circle(p + Vector2(0, -8), 10, Color(0.38, 0.6, 0.36))
-	for k in 4:
-		var c := p + Vector2(-9 + k * 6, -10 + (k % 2) * 7)
-		if abierto < 0.2:
-			draw_circle(c, 1.6, Color(0.95, 0.95, 0.85))
-			continue
-		for j in 5:
-			var d := Vector2.from_angle(-PI / 2.0 + j * TAU / 5.0) * 2.6 * abierto
-			draw_circle(c + d, 1.5 * abierto + 0.4, Color(1, 1, 0.97))
-		draw_circle(c, 0.9, Color(1, 0.9, 0.55))
 
 
 func bot() -> void:
