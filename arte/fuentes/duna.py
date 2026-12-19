@@ -232,6 +232,9 @@ TRONCO_P = grilla("""
 ..offffWWWWWffffo.......
 ..offoooooooooffo.......
 """)
+# Sin la manchita fuego arriba del ojo: con la raya oscura de abajo parecía una ceja fruncida
+# (Oco, 19/12: "parece que está enojada"). Queda negro alrededor del ojo, como es ella.
+TRONCO_P = cambiar(TRONCO_P, {(17, 7): "k", (18, 7): "k", (20, 8): "k", (18, 9): "f"})
 TRONCO_P_PARPADEO = cambiar(TRONCO_P, {(17, 9): "O"})
 COLA_P_ALTA = grilla("""
 .o...
@@ -353,6 +356,8 @@ CABEZA_OLF = grilla("""
 ..................owwnno
 ...................oooo.
 """)
+CABEZA_OLF = cambiar(CABEZA_OLF, {(19, 6): "k", (20, 6): "k"})   # lo mismo: sin ceja
+
 
 
 def olfatea(dy=0, cola=COLA_P_ALTA):

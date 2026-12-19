@@ -1,0 +1,119 @@
+# Chaco 1: la mañana de la misión en Lote 20. Ficha: docs/zonas/chaco.md.
+# En Chaco la jugadora ES la Rena de esa época. Van los tres: Rena, Oco y Santi.
+#
+# OJO: lo que pasó es real (el teatro, dejar el grupo, que a Oco lo puso muy triste a escondidas),
+# pero LAS PALABRAS SON BORRADOR. Doña Ramona y sus charlas son inventadas: cambiá todo lo que quieras.
+
+=== textos
+porton: Portón del colegio
+nombre_vecina_1: Doña Ramona
+objetivo_casa_1: Ir a la casa de la galería (y cuidar el agua)
+objetivo_volver: Volver al colegio para el almuerzo
+sin_agua: No queda agua. Buscá la sombra.
+ultimo_trago: Ese fue el último trago.
+termos_llenos: Termos llenos
+aguante: Aguante: al sol se gasta, a la sombra no.
+termo: Un trago de agua (T)
+silla_escuchaste: Te acordás de:
+silla_confianza: Confianza
+silla_pista: Tocá las palabras de color para acordarte. Números o click: responder.
+
+
+# Sala: calle_1. Lugares: porton, salida, centro.
+# Lo de dejar el grupo y el teatro es real (Oco, 19/12). Las palabras exactas son borrador.
+# [oco_atras]: desde acá Oco camina un poquito más atrás.
+=== salida
+[caminar Rena 130 200]
+Santi: Bueno, equipo. ¿Para qué lado arrancamos?
+Oco: Para allá. Dicen que hay una señora con galería que siempre saca sillas.
+Rena: Che, les quería contar algo.
+Rena: Cuando termine la misión, dejo el grupo misionero.
+[mirar Oco Rena]
+Oco: Ah… mirá. No sabía.
+Rena: Sí. Arranco a trabajar en el teatro y no llego a ir a los encuentros.
+Oco: Claro. Qué bueno lo del teatro.
+[mirar Rena derecha]
+[esperar 0.4]
+[burbuja Oco …]
+[esperar 1.2]
+[oco_atras]
+Santi: Bueno, vamos, que el sol no espera.
+Narrador: Al sol se gasta el aguante; a la sombra, no. Para tomar agua, tocá los termos (o la T).
+
+
+# Click en Oco.
+=== oco
+si oco_triste:
+    Oco: ¿Eh? No, nada. Todo bien.
+    Oco: Es el sol, que pega fuerte.
+sino:
+    Oco: Vamos, que se hace tarde.
+
+
+=== santi
+Santi: Yo llevo la cuenta de las casas, eh.
+
+
+# Cuando se termina el aguante: Rena se marea y aparece sentada en la sombra más cercana.
+=== mareo
+Rena: Uf… me mareé.
+Oco: Quedate un ratito acá a la sombra. Y tomá agua, eh.
+
+
+=== porton_todavia
+Santi: ¿Ya volvemos? Si todavía no fuimos a ninguna casa.
+
+
+# Sala: calle_2. Lugares: entrada, silla_vecina, silla_rena, galeria, centro.
+=== llegada_casa_1
+Santi: Ahí está: la de la galería.
+
+
+=== casa_1_antes
+Doña Ramona: ¡Hola, chicos! Siéntense acá afuera, que adentro es un horno.
+Narrador: Algunas palabras se pueden guardar: tocalas y Rena se acuerda. Después pueden servir para responder.
+
+
+# "La silla" de la casa de la galería (silla.gd). Una línea por renglón, separada con |:
+#   vecina | nombre
+#   dice | lo que cuenta. Las palabras entre *asteriscos* se pueden guardar con un click.
+#   pregunta | lo que pregunta
+#   opcion | palabra que hay que haber guardado (o -) | lo que dice Rena | confianza que suma | lo que contesta | repite
+#            ("repite": después de contestar, vuelve a preguntar lo mismo, sin esa opción)
+#   fin | confianza mínima | lo que dice al final (va el primero que alcance, de mayor a menor)
+# La confianza arranca en 20; con 60 o más, te llena el termo y te presta la galería para descansar.
+=== casa_1 (lista)
+vecina | Doña Ramona
+dice | ¡Qué calor, por Dios! Esta silla era de mi *marido*, que en paz descanse. La sacábamos todas las tardes.
+dice | Yo voy al templo de acá a la vuelta desde chiquita. Mi *mamá* me llevaba de la mano, con las *trenzas* bien hechas.
+pregunta | Ustedes los católicos le rezan mucho a la Virgen, ¿no? Nosotros le rezamos a Dios nomás.
+opcion | mamá | Vos le pedías a tu mamá que rezara por vos, ¿no? Con María es parecido: le pedimos que rece con nosotros, como una mamá. | 30 | …Y sí. Mi mamá rezaba por todos nosotros, todas las noches.
+opcion | - | ¿Y tu mamá cómo rezaba? | 8 | Arrodillada al lado de la cama, con la *Biblia* abierta. Todavía la tengo, mirá. | repite
+opcion | - | Porque María es la Madre de Dios, y la Iglesia enseña que intercede por nosotros. | 6 | Mmm. Eso dicen, sí.
+dice | Mi marido decía que lo importante es la *Biblia* y nada más. Que lo demás lo inventaron los hombres.
+dice | Él la leía en voz alta acá mismo, en la *galería*, con el mate.
+pregunta | ¿Ustedes leen la Biblia, o eso es cosa de los evangélicos?
+opcion | biblia | ¡Sí! En cada misa se lee, y la Biblia la cuidó la Iglesia durante siglos. ¿Nos leés tu parte preferida? | 30 | ¿En serio? A ver… el Salmo 23. "El Señor es mi pastor, nada me falta…"
+opcion | galería | Me lo imagino a tu marido leyendo acá. Nosotros también la leemos, y rezamos con ella. | 25 | Qué lindo. Él se hubiera puesto contento de escucharlos.
+opcion | - | La Biblia es importante, pero también la Tradición y el Magisterio. | 5 | Uy, nena, esas palabras no las conozco.
+fin | 60 | Vengan cuando quieran, eh. Esperá, que te lleno el termo: con este sol no se puede andar así.
+fin | 0 | Bueno, chicos, gracias por venir. Si quieren, vuelvan mañana, que siempre estoy acá.
+
+
+# Después de La silla. Datos: confianza (0 a 100), amiga (si llegó a 60).
+=== casa_1_despues
+si amiga:
+    Narrador: Doña Ramona te llenó los termos. Y bajo su galería, ahora, se puede descansar.
+sino:
+    Santi: Bueno… mañana volvemos. Le quedó gustando la charla, se notaba.
+
+
+=== casa_1_otra_vez
+Doña Ramona: ¿Se olvidaron algo? Siéntense un ratito a la sombra, si quieren.
+
+
+# Al volver al portón del colegio con la casa hecha. Por ahora termina acá: lo que sigue es la cocina.
+=== vuelta
+Santi: ¡Llegamos! Y llegamos vivos.
+Oco: Vamos a cocinar, que hoy nos toca a nosotros.
+Narrador: (Continuará: la cocina, los bifes con papitas.)

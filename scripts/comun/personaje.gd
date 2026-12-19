@@ -147,7 +147,7 @@ static func hoja(asp: String, accion: String, dir: String) -> Texture2D:
 ## Quién de la gente genérica (arte/personajes/gente/) hace de cada personaje secundario. Los que no
 ## están en la lista reciben uno fijo según su nombre. PROVISORIO: Susana, hasta saber cómo era.
 const ELENCO := {
-	"facu": "persona_05", "joaco": "persona_03", "tincho": "persona_11", "susana": "persona_08",
+	"facu": "persona_05", "santi": "persona_13", "joaco": "persona_03", "tincho": "persona_11", "susana": "persona_08",
 	"bibliotecaria": "persona_12", "profe": "persona_09", "el del buffet": "persona_07",
 	"mati": "persona_01", "flor": "persona_10", "juanchi": "persona_11",
 }
@@ -256,7 +256,7 @@ func _dibujar_sprite() -> bool:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var destino := Rect2(Vector2(-12, -alto), Vector2(24, alto))
 	if c[2]:
-		destino = Rect2(Vector2(12, -alto), Vector2(-24, alto))
+		destino = Rect2(Vector2(-12, -alto), Vector2(-24, alto))   # Godot espeja sin mover la esquina
 	var mod := Color(1.18, 1.14, 1.08) if resaltado else Color.WHITE
 	draw_texture_rect_region(tex, destino, Rect2(c[1] * 24, 0, 24, alto), mod)
 	return true

@@ -895,8 +895,8 @@ ELENCO = [
     Persona("persona_02", "mujer joven, pelo castaño largo, remera amarilla y jean celeste",
             alt=43, piel="clara", pelo=("largo", "castano", 7),
             arriba=("remera", "amarillo"), abajo=("pantalon", "celeste"), calzado="blanco"),
-    Persona("persona_03", "varón joven morocho de rulos, buzo verde y pantalón beige",
-            alt=45, piel="morena", pelo=("rulos", "negro"),
+    Persona("persona_03", "varón joven de rulos negros, buzo verde y pantalón beige",
+            alt=45, piel="clara", pelo=("rulos", "negro"),
             arriba=("buzo", "verde", "verde_claro"), abajo=("pantalon", "beige"), calzado="marron"),
     Persona("persona_04", "mujer joven de rodete, vestido bordó sin mangas",
             alt=42, piel="triguena", pelo=("recogido", "castano_oscuro"), extra_pelo="rodete",
@@ -904,8 +904,8 @@ ELENCO = [
     Persona("persona_05", "varón de barba y pelo castaño claro, camisa verde clara y pantalón marrón",
             alt=46, piel="clara", pelo=("medio", "castano_claro"), barba="barba",
             arriba=("camisa", "verde_claro", "blanco"), abajo=("pantalon", "marron"), calzado="marron"),
-    Persona("persona_06", "mujer joven morena de rulos largos, remera naranja y pollera de jean",
-            alt=44, piel="morena", pelo=("rulos_largos", "negro", 3),
+    Persona("persona_06", "mujer joven de rulos largos, remera naranja y pollera de jean",
+            alt=44, piel="triguena", pelo=("rulos_largos", "negro", 3),
             arriba=("remera", "naranja"), abajo=("pollera", "jean_oscuro"), calzado="blanco"),
     Persona("persona_07", "MOZO: camisa blanca de manga larga, moño, delantal bordó, pantalón negro",
             alt=45, piel="triguena", pelo=("corto", "castano_oscuro"),
@@ -921,13 +921,16 @@ ELENCO = [
     Persona("persona_10", "mujer joven rubia, melena con flequillo, vestido verde claro",
             alt=43, piel="clara", pelo=("flequillo", "rubio", 1),
             arriba=("remera", "verde_claro"), abajo=("vestido", "verde_claro"), calzado="blanco"),
-    Persona("persona_11", "varón joven de piel oscura, rapado, remera blanca rayada mostaza y short azul",
-            alt=44, piel="oscura", pelo=("rapado", "negro"),
+    Persona("persona_11", "varón joven rapado, remera blanca rayada mostaza y short azul",
+            alt=44, piel="clara", pelo=("rapado", "castano_oscuro"),
             arriba=("remera", "blanco", "mostaza"), detalle="rayas",
             abajo=("short", "azul"), calzado="blanco", medias=True),
     Persona("persona_12", "mujer alta de colita castaño claro, buzo rosa y jean oscuro",
             alt=45, piel="triguena", pelo=("recogido", "castano_claro"), extra_pelo="colita",
             arriba=("buzo", "rosa", "blanco"), abajo=("pantalon", "jean_oscuro"), calzado="blanco"),
+    Persona("persona_13", "SANTI (provisorio, ❓ cómo era): varón joven, pelo castaño, remera celeste y bermuda beige",
+            alt=46, piel="clara", pelo=("medio", "castano"),
+            arriba=("remera", "celeste"), abajo=("short", "beige"), calzado="blanco"),
     # ------------------------------------------------------------ chicos
     Persona("chico_01", "nene castaño, remera roja rayada y short azul",
             alt=29, chico=True, piel="clara", pelo=("corto", "castano"),
@@ -939,11 +942,11 @@ ELENCO = [
     Persona("chico_03", "nene chiquito de rulos rubios, remera verde y short beige",
             alt=27, chico=True, piel="clara", pelo=("rulos", "rubio"),
             arriba=("remera", "verde"), abajo=("short", "beige"), calzado="marron"),
-    Persona("chico_04", "nena morena de pelo largo, remera rosa y pollera violeta",
-            alt=30, chico=True, piel="morena", pelo=("largo", "castano_oscuro", 4),
+    Persona("chico_04", "nena de pelo largo, remera rosa y pollera violeta",
+            alt=30, chico=True, piel="triguena", pelo=("largo", "castano_oscuro", 4),
             arriba=("remera", "rosa"), abajo=("pollera", "violeta"), calzado="blanco", medias=True),
-    Persona("chico_05", "nene grande de piel oscura, rapado, buzo naranja y jean",
-            alt=31, chico=True, piel="oscura", pelo=("rapado", "negro"),
+    Persona("chico_05", "nene grande rapado, buzo naranja y jean",
+            alt=31, chico=True, piel="clara", pelo=("rapado", "negro"),
             arriba=("buzo", "naranja", "amarillo"), abajo=("pantalon", "celeste"), calzado="blanco"),
     Persona("chico_06", "nena de melena castaña clara con flequillo, remera blanca con estampa y short rojo",
             alt=29, chico=True, piel="triguena", pelo=("flequillo", "castano_claro", 1),
@@ -955,11 +958,13 @@ ELENCO = [
 # ======================================================================
 #  RELLENO AL AZAR (semilla fija -> siempre la misma persona)
 # ======================================================================
-def al_azar(semilla, id=None, chico=False, mujer=None):
+def al_azar(semilla, id=None, chico=False, mujer=None, chaco=False):
     r = random.Random(semilla)
     if mujer is None:
         mujer = r.random() < 0.5
-    piel = r.choice(["clara", "clara", "triguena", "triguena", "morena", "oscura"])
+    # El grupo de Buenos Aires (cumple, rifas, retiro, cena…) es todo de piel clara (Oco, 19/12).
+    # Sólo algunos chaqueños (no todos) tienen la piel más morena: para ellos, `chaco=True`.
+    piel = r.choice(["clara", "clara", "triguena", "triguena", "morena", "oscura"] if chaco else ["clara", "clara", "triguena"])
     color = r.choice(["negro", "negro", "castano_oscuro", "castano_oscuro", "castano",
                       "castano", "castano_claro", "rubio"])
     extra = None
