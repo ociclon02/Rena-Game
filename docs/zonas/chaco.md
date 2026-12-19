@@ -34,7 +34,13 @@
 - **Sombra había muy poquita**, y **agua tenían poca: uno o dos termitos nada más** (Oco, 19/12).
 - Idea de Oco para la mecánica (a él mismo no lo convence): ir casa por casa con una barrita que se llena a
   medida que lo convencés de las doctrinas católicas.
-- ❓ Las casas: si iban juntos, alguna persona o charla que se acuerden.
+- **A las casas iban juntos, con un amigo más: Santi.** Los grupos misioneros eran de a tres.
+- **La cocina: cocinaron bifes con papitas.** Ese día cocinaron en vez de salir a misionar; en el juego un
+  día de Chaco representa toda la misión, así que se cocina **después** de misionar (lo decidió Oco).
+- **Entre ellos:** cuando salían a misionar **ya estaban muy bien, charlando normal.**
+- **Saliendo a misionar, ella avisa que va a dejar el grupo misionero** apenas termine la misión. Oco:
+  "Mirá, no sabía." Ella le explica que **arranca a trabajar en el teatro y no llega a ir a los
+  encuentros.** **A Oco eso lo puso muy triste, pero a escondidas:** no se lo mostró.
 - ❓ La cocina: qué cocinaron, quién era el amigo.
 - ❓ La colonia: a qué jugaban, qué les enseñaban, cómo era ella con los chicos.
 - ❓ Dónde aparece Jesús (el de *The Chosen*, como base para dibujarlo).
@@ -98,14 +104,17 @@ palabras**: el final de Chaco 2 da vuelta la mecánica que se jugó todo el día
 En Chaco la jugadora **es** la Rena de esa época (sprite `rena_chaco`); el perro desconocido la sigue.
 
 1. **Despertar en el colegio:** el aula de las mujeres, colchonetas; desayuno y rezar como transiciones.
-   💡 Primer cruce con Oco desde el parque, incómodo, en el patio al lado del mástil (queda plantado para Chaco 2).
+   Ya están bien entre ellos: se saludan normal en el patio, al lado del mástil (queda plantado para Chaco 2).
 2. **El pueblo** (`calle_1`, `calle_2`, …): sol, sombras que se achican hacia el mediodía, aguante y dos termos.
+   Van los tres: Rena, Oco y Santi. Saliendo, ella cuenta lo del teatro y que deja el grupo; Oco dice "mirá,
+   no sabía" y por dentro queda muy triste. 💡 Se ve sólo de reojo: después de esa charla Oco camina un
+   poquito más atrás, y si la jugadora lo toca dice "¿Eh? No, nada. Todo bien."
 3. **Las casas, "La silla"** (`silla.gd`): la vecina habla y algunas palabras se pueden "guardar" (click);
    después pregunta, y las respuestas que usan algo que escuchaste suben la confianza. No se pierde nunca.
    Con confianza alta, te llena el termo y te deja descansar bajo su galería. Las charlas son **borrador**.
-4. **La cocina** (❓ qué cocinaron, quién era el amigo, si ese día no salieron a misionar).
+4. **La cocina,** después de misionar: Rena, Oco y Santi cocinan bifes con papitas.
 5. **Almuerzo y siesta:** cierre de Chaco 1 (❓ qué hacían en el rato de relax).
 
-- ❓ ¿Iban juntos a las casas? ¿Alguna persona o charla que se acuerden?
-- ❓ Esos primeros días, ¿cómo estaban entre ellos?
+- ❓ ¿Alguna persona o charla de las casas que se acuerden?
+- ❓ Cómo era Santi (para dibujarlo y para cómo habla).
 - ❓ ¿Qué momento de Chaco 1 va como foto de la pared?
