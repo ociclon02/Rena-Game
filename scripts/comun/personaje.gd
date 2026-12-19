@@ -1,6 +1,8 @@
 class_name Personaje
 extends Bloque
-## Personaje de caja gris: camina, sigue a otro, salta y mira para un lado.
+## Personaje: camina, sigue a otro, salta y mira para un lado.
+## Si tiene `aspecto` ("rena", "oco", "duna") y existen sus hojas en `arte/personajes/<aspecto>/`, se dibuja
+## con el sprite (cuadros de 24 px de ancho, pies abajo al centro); si no, como caja gris.
 
 signal llego
 
@@ -16,6 +18,12 @@ var de_espaldas := false:
 	set(valor):
 		de_espaldas = valor
 		queue_redraw()
+
+var aspecto := ""                    ## carpeta de sprites; vacío = caja gris
+var direccion := "abajo"             ## para el sprite: abajo, arriba o derecha (izquierda = espejo)
+
+## Hojas ya cargadas: "rena/camina_abajo" -> Texture2D (o null si no existe).
+static var _hojas := {}
 
 var _t := 0.0
 var _rebote := 0.0
@@ -73,6 +81,8 @@ func saltar() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if aspecto != "":
+		queue_redraw()
 	if _con_teclas > 0.0:
 		_con_teclas -= delta
 		_rebote = absf(sin(_t * 16.0)) * 2.0
@@ -99,12 +109,65 @@ func _process(delta: float) -> void:
 
 
 func _mirar_hacia(destino: Vector2) -> void:
-	if absf(destino.x - position.x) > 1.0:
-		mirando = signf(destino.x - position.x)
+	var d := destino - position
+	if absf(d.x) > 1.0:
+		mirando = signf(d.x)
 		queue_redraw()
+	if d.length() > 1.0:
+		if absf(d.y) > absf(d.x) * 1.2:
+			direccion = "abajo" if d.y > 0.0 else "arriba"
+		else:
+			direccion = "derecha"
+
+
+## La hoja de sprites de `aspecto` para una acción ("camina", "quieta"…) y la dirección; null si no hay.
+static func hoja(asp: String, accion: String, dir: String) -> Texture2D:
+	var clave := "%s/%s_%s" % [asp, accion, dir]
+	if not _hojas.has(clave):
+		var tex: Texture2D = null
+		var nombres := [accion]
+		if accion == "quieta":
+			nombres.append("quieto")
+		for n in nombres:
+			var ruta := "res://arte/personajes/%s/%s_%s_%s.png" % [asp, asp, n, dir]
+			if ResourceLoader.exists(ruta):
+				tex = load(ruta)
+				break
+		_hojas[clave] = tex
+	return _hojas[clave]
+
+
+static func tiene_sprites(asp: String) -> bool:
+	return asp != "" and hoja(asp, "camina", "abajo") != null
+
+
+## Elige la hoja y el cuadro de este momento. Devuelve [textura, cuadro, espejar] o [] si no hay sprite.
+func _cuadro_actual() -> Array:
+	var dir := direccion
+	if de_espaldas:
+		dir = "arriba"
+	var accion := "camina" if moviendose else "quieta"
+	var tex := hoja(aspecto, accion, dir)
+	if tex == null and accion == "quieta":
+		tex = hoja(aspecto, "camina", dir)      # sin hoja quieta para esa dirección: el primer paso
+		accion = "camina"
+	if tex == null:
+		tex = hoja(aspecto, accion, "abajo")
+		dir = "abajo"
+	if tex == null:
+		return []
+	var n := maxi(1, tex.get_width() / 24)
+	var cuadro := 0
+	if accion == "camina" and moviendose:
+		cuadro = int(_t * 8.0) % n
+	elif accion == "quieta" and n > 1:
+		cuadro = 1 if fmod(_t + absf(position.x) * 0.01, 3.2) > 3.05 else 0   # parpadeo
+	return [tex, cuadro, dir == "derecha" and mirando < 0.0]
 
 
 func _draw() -> void:
+	if aspecto != "" and _dibujar_sprite():
+		return
 	# Sombra
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.35))
 	draw_circle(Vector2.ZERO, tamano.x * 0.6, Color(0, 0, 0, 0.18))
@@ -129,3 +192,20 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2(-3.5 + dx, ojo_y), Vector2(2, 2)), ojo)
 		draw_rect(Rect2(Vector2(1.5 + dx, ojo_y), Vector2(2, 2)), ojo)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _dibujar_sprite() -> bool:
+	var c := _cuadro_actual()
+	if c.is_empty():
+		return false
+	var tex: Texture2D = c[0]
+	var alto := tex.get_height()
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.35))
+	draw_circle(Vector2.ZERO, 8.0 if alto > 24 else 9.0, Color(0.3, 0.15, 0.1, 0.22))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var destino := Rect2(Vector2(-12, -alto), Vector2(24, alto))
+	if c[2]:
+		destino = Rect2(Vector2(12, -alto), Vector2(-24, alto))
+	var mod := Color(1.18, 1.14, 1.08) if resaltado else Color.WHITE
+	draw_texture_rect_region(tex, destino, Rect2(c[1] * 24, 0, 24, alto), mod)
+	return true

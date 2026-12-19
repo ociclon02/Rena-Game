@@ -511,6 +511,8 @@ func nuevo_personaje(tam: Vector2, col: Color, nom: String, vel: float) -> Perso
 	p.color = col
 	p.nombre = nom
 	p.velocidad = vel
+	if Personaje.tiene_sprites(nom.to_lower()):
+		p.aspecto = nom.to_lower()
 	return p
 
 
