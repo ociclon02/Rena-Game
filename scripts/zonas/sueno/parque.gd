@@ -5,9 +5,20 @@ extends Sala
 ## Arriba a la derecha está el jazmín (cerrado desde la cena): ahí se le caen los pétalos.
 ## Acciones de los diálogos: [responder], [deshojar]. Textos: `sueno/parque`.
 
+const IMG_FONDO := preload("res://arte/escenarios/sueno/parque_fondo.png")     ## 480×270
+const IMG_FRENTE := preload("res://arte/escenarios/sueno/parque_frente.png")   ## 480×57 en (0, 213), tapa a los dos
+const IMG_HOJA := preload("res://arte/escenarios/sueno/hoja_cae.png")          ## 4 cuadros de 7×7 por fila (amarilla, ocre, verde)
+const IMG_RENA := {"mira": preload("res://arte/escenarios/sueno/figuras/parque_rena_mira.png"),
+	"baja": preload("res://arte/escenarios/sueno/figuras/parque_rena_baja.png")}
+const IMG_OCO := {"mira": preload("res://arte/escenarios/sueno/figuras/parque_oco_mira.png"),
+	"baja": preload("res://arte/escenarios/sueno/figuras/parque_oco_baja.png")}
+const POS_RENA := Vector2(206, 214)
+const POS_OCO := Vector2(270, 214)
+
 var _jazmin: Jazmin
 var _t := 0.0
 var _hojas: Array = []
+var _bajan := false               ## desde lo de "amigos", los dos miran el pasto
 
 
 func construir() -> void:
@@ -43,6 +54,7 @@ func _process(delta: float) -> void:
 
 ## `[responder]`: lo que ella querría contestar se escapa.
 func responder() -> void:
+	_bajan = true
 	var ops: Array = Guion.lista("sueno/respuestas_parque")
 	await RespuestaQueSeEscapa.jugar(self, Guion.texto("sueno/textos", "pregunta_amigos"), ops, ops.size() - 1)
 
@@ -54,31 +66,17 @@ func deshojar() -> void:
 
 
 func _draw() -> void:
-	# El cielo de la tarde, los árboles viejos del parque y el pasto.
-	draw_rect(Rect2(0, 0, 480, 270), Color(0.74, 0.84, 0.92))
-	draw_rect(Rect2(0, 120, 480, 40), Color(0.8, 0.86, 0.85))
-	for x in [30, 150, 400]:
-		draw_rect(Rect2(x + 14, 60, 16, 110), Color(0.45, 0.33, 0.24))
-		draw_circle(Vector2(x + 22, 56), 46, Color(0.36, 0.56, 0.34))
-		draw_circle(Vector2(x + 2, 76), 30, Color(0.4, 0.6, 0.36))
-		draw_circle(Vector2(x + 44, 74), 32, Color(0.33, 0.52, 0.32))
-	draw_rect(Rect2(0, 160, 480, 110), Color(0.55, 0.74, 0.42))
-	for h in _hojas:
-		draw_rect(Rect2(h, Vector2(3, 2)), Color(0.5, 0.65, 0.3, 0.8))
+	# La tarde en Parque Saavedra: los árboles viejos y el pasto.
+	draw_texture(IMG_FONDO, Vector2.ZERO)
+	for i in _hojas.size():
+		var cuadro := (int(_t * 6.0) + i) % 4
+		draw_texture_rect_region(IMG_HOJA, Rect2(_hojas[i].round(), Vector2(7, 7)), Rect2(cuadro * 7, (i % 3) * 7, 7, 7))
 	# Los dos sentados en el pasto, de costado, uno al lado del otro.
-	_sentado(Vector2(206, 214), Zona.COLOR_RENA, Color(0.36, 0.22, 0.14), 1.0, true)
-	_sentado(Vector2(270, 214), Zona.COLOR_OCO, Color(0.2, 0.14, 0.1), -1.0, false)
-
-
-func _sentado(p: Vector2, col: Color, pelo: Color, mira: float, pelo_largo: bool) -> void:
-	var piel := Color(0.98, 0.82, 0.7)
-	draw_rect(Rect2(p + Vector2(-14, -46), Vector2(28, 40)), col)            # torso
-	draw_rect(Rect2(p + Vector2(-14 if mira > 0 else -30, -10), Vector2(44, 12)), col.darkened(0.3))  # piernas
-	draw_circle(p + Vector2(0, -58), 13, piel)
-	draw_rect(Rect2(p + Vector2(-13, -72), Vector2(26, 8)), pelo)
-	if pelo_largo:
-		draw_rect(Rect2(p + Vector2(-13 * mira - (6 if mira > 0 else 0), -68), Vector2(8, 30)), pelo)
-	draw_circle(p + Vector2(6 * mira, -60), 1.6, Color(0.15, 0.1, 0.1))
+	var pose := "baja" if _bajan else "mira"
+	draw_texture(IMG_RENA[pose], POS_RENA + Vector2(-44, -84))
+	draw_texture(IMG_OCO[pose], POS_OCO + Vector2(-35, -84))
+	# El pasto de adelante, que les tapa las piernas.
+	draw_texture(IMG_FRENTE, Vector2(0, 213))
 
 
 func bot() -> void:

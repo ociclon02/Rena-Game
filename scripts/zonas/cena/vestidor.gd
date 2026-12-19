@@ -10,6 +10,11 @@ const CATEGORIAS := ["ropa", "pelo", "detalle", "abrigo"]
 const CENTRO_ESPEJO := Vector2(136, 150)
 const PELO := Color(0.36, 0.22, 0.14)
 const PIEL := Color(0.98, 0.82, 0.7)
+const IMG_FONDO := preload("res://arte/escenarios/cena/vestidor_fondo.png")      ## 480×270, vidrio del espejo (62,20)-(209,253)
+const IMG_DUNA := preload("res://arte/personajes/duna/duna_sentada_abajo.png")  ## 24×24
+const FIGURAS := "res://arte/escenarios/cena/figuras/"
+const ESQUINA_RENA := CENTRO_ESPEJO + Vector2(-60, -102)                         ## = (76, 48); capas de 120×204
+const POS_DUNA := Vector2(454, 236)                                              ## las patas, sobre la cama
 
 var prendas := {}                 ## categoria -> Array de {id, nombre, color, duna, cumplido}
 var elegido := {}                 ## categoria -> índice
@@ -21,6 +26,7 @@ var _filas: Array = []            ## PanelContainer por fila (para resaltar la d
 var _boton_lista: Button
 var _duna: Node2D
 var _listo := false
+var _texturas := {}               ## caché: nombre de capa -> Texture2D (o null si no hay PNG)
 
 
 func construir() -> void:
@@ -74,7 +80,7 @@ func construir() -> void:
 	caja.add_child(ayuda)
 
 	_duna = Node2D.new()
-	_duna.position = Vector2(420, 214)
+	_duna.position = POS_DUNA + Vector2(0, -32)     # el globito, arriba de la cabeza
 	add_child(_duna)
 	_actualizar()
 
@@ -193,26 +199,46 @@ func _unhandled_input(event: InputEvent) -> void:
 	_actualizar()
 
 
-# --- Dibujo (cajas grises hasta que esté el arte) --------------------------------------
+# --- Dibujo ----------------------------------------------------------------------------
 
 func _draw() -> void:
-	# El cuarto: pared, piso, la cama donde está Duna.
-	draw_rect(Rect2(0, 0, 480, 270), Color(0.95, 0.88, 0.84))
-	draw_rect(Rect2(0, 200, 480, 70), Color(0.78, 0.62, 0.5))
-	draw_rect(Rect2(380, 196, 100, 40), Color(0.85, 0.75, 0.9))
-	draw_rect(Rect2(380, 188, 100, 10), Color(1, 1, 1))
-	# Duna sentada en la cama.
-	draw_rect(Rect2(410, 196, 18, 18), Zona.COLOR_DUNA)
-	draw_rect(Rect2(406, 186, 12, 12), Zona.COLOR_DUNA.darkened(0.1))
-	draw_rect(Rect2(408, 189, 2, 2), Color.BLACK)
-	# El espejo.
-	draw_rect(Rect2(56, 14, 160, 246), Color(0.55, 0.38, 0.25))
-	draw_rect(Rect2(62, 20, 148, 234), Color(0.82, 0.9, 0.95))
-	draw_line(Vector2(76, 40), Vector2(96, 22), Color(1, 1, 1, 0.6), 2.0)
-	_dibujar_rena(CENTRO_ESPEJO)
+	# El cuarto, con el espejo grande y la cama.
+	draw_texture(IMG_FONDO, Vector2.ZERO)
+	# Duna sentada en la cama (al doble: está cerca).
+	draw_set_transform(POS_DUNA, 0.0, Vector2(2, 2))
+	draw_texture(IMG_DUNA, Vector2(-12, -24))
+	draw_set_transform(Vector2.ZERO)
+	if _figura("vestidor_cuerpo") == null:
+		_dibujar_rena(CENTRO_ESPEJO)
+		return
+	# Rena en el espejo, con lo que eligió (capas de abajo hacia arriba; "nada" no tiene PNG).
+	var pelo: String = prenda("pelo").get("id", "")
+	var detalle: String = prenda("detalle").get("id", "")
+	_capa("vestidor_pelo_%s_atras" % pelo)
+	_capa("vestidor_cuerpo")
+	_capa("vestidor_ropa_%s" % prenda("ropa").get("id", ""))
+	_capa("vestidor_abrigo_%s" % prenda("abrigo").get("id", ""))
+	if detalle == "collar":
+		_capa("vestidor_detalle_collar")
+	_capa("vestidor_pelo_%s_frente" % pelo)
+	if detalle in ["aros", "vincha", "lentes"]:
+		_capa("vestidor_detalle_" + detalle)
 
 
-## Rena en el espejo, con lo que eligió (formas simples: el arte llega en la fase C).
+func _figura(nombre: String) -> Texture2D:
+	if not _texturas.has(nombre):
+		var ruta := FIGURAS + nombre + ".png"
+		_texturas[nombre] = load(ruta) if ResourceLoader.exists(ruta) else null
+	return _texturas[nombre]
+
+
+func _capa(nombre: String) -> void:
+	var t := _figura(nombre)
+	if t:
+		draw_texture(t, ESQUINA_RENA)
+
+
+## El dibujo viejo, en formas simples: sólo si falta vestidor_cuerpo.png.
 func _dibujar_rena(c: Vector2) -> void:
 	var ropa := prenda("ropa")
 	var pelo := prenda("pelo")

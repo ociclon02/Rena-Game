@@ -26,6 +26,32 @@ const MASTICAR := 1.8                 ## segundos con la boca llena
 const AVISO_MIRADA := 0.55            ## las pupilas van al centro antes de mirarte
 const AVISO_PREGUNTA := 1.8           ## levanta las cejas antes de preguntar
 const MIRA := {"plato": Vector2(0, 4), "ventana": Vector2(-5, 0), "mozo": Vector2(5, -1), "vos": Vector2.ZERO}
+const PLATO_LEJOS := Vector2(240, 214)    ## el plato del de enfrente (ya está dibujado en mesa_mesa.png)
+
+# --- El arte (fondos en arte/escenarios/cena, figuras en arte/escenarios/cena/figuras) ---------
+const IMG_PARED := preload("res://arte/escenarios/cena/mesa_pared.png")        ## 480×200 en (0, 0)
+const IMG_MESA := preload("res://arte/escenarios/cena/mesa_mesa.png")          ## 480×214 en (0, 186)
+const IMG_MOZO := preload("res://arte/escenarios/cena/figuras/mesa_mozo.png")  ## 2 cuadros de 52×124
+const IMG_MILANESA_LEJOS := preload("res://arte/escenarios/cena/comida_milanesa_lejos.png")
+const IMG_ENSALADA_LEJOS := preload("res://arte/escenarios/cena/comida_ensalada_lejos.png")
+const IMG_PAPA_LEJOS := preload("res://arte/escenarios/cena/comida_papa_lejos.png")
+const IMG_LECHUGAS := [preload("res://arte/escenarios/cena/comida_lechuga_1.png"),
+	preload("res://arte/escenarios/cena/comida_lechuga_2.png"),
+	preload("res://arte/escenarios/cena/comida_lechuga_3.png")]
+const IMG_TOMATE := preload("res://arte/escenarios/cena/comida_tomate.png")
+const IMG_BOCADO := preload("res://arte/escenarios/cena/comida_milanesa_bocado.png")
+const IMG_PAPA := preload("res://arte/escenarios/cena/comida_papa.png")
+const IMG_DUNA_QUIETA := preload("res://arte/personajes/duna/duna_quieta_abajo.png")    ## 2 cuadros de 24×24
+const IMG_DUNA_CORRE := preload("res://arte/personajes/duna/duna_corre_derecha.png")    ## 4 cuadros de 24×24
+const FIGURAS := "res://arte/escenarios/cena/figuras/"
+const ESQUINA_FIGURA := Vector2(140, 0)   ## = CABEZA + (-100, -74): ahí van todas las capas mesa_*.png
+## La ensalada del plato propio: centro de cada hoja de lechuga (respecto de PLATO). Se come de la
+## última para atrás, así lo que queda al final es lo del medio.
+const LECHUGAS := [Vector2(0, -2), Vector2(-24, -10), Vector2(24, -8), Vector2(-14, 10), Vector2(16, 10),
+	Vector2(-46, 2), Vector2(46, 4), Vector2(-2, -18), Vector2(-36, -16), Vector2(38, -16)]
+const TOMATES := [Vector2(-10, -4), Vector2(12, 2), Vector2(-30, 4)]
+## La milanesa del plato propio (desde la silla), en pedacitos: centro de cada uno.
+const BOCADOS_MILANESA := [Vector2(-10, 8), Vector2(-34, 10), Vector2(0, -8), Vector2(-24, -8), Vector2(-48, -4)]
 
 var desde_oco := false
 
@@ -61,6 +87,14 @@ var _duna_estado := ""                ## "", "asoma", "roba", "listo"
 var _t_duna := 0.0
 var _duna_pos := Vector2(70, 404)
 var _papas := 6
+
+# Sólo para el dibujo (no tocan la lógica): gestos del de enfrente.
+var _texturas := {}                   ## caché: nombre de capa -> Texture2D (o null si no hay PNG)
+var _t_sorpresa := 0.0                ## ojos de sorpresa justo cuando se cruzan las miradas
+var _risa := 0.0
+var _parpadeo := 0.0
+var _t_parpadeo := 3.0
+var _azar_gestos := RandomNumberGenerator.new()   ## aparte, para no cambiar el azar del juego
 
 
 func _init(de_oco := false) -> void:
@@ -145,6 +179,13 @@ func _process(delta: float) -> void:
 	_mozo_x += delta * 34.0
 	if _mozo_x > 560.0:
 		_mozo_x = -randf_range(80.0, 300.0)
+	_t_sorpresa -= delta
+	_risa -= delta
+	_parpadeo -= delta
+	_t_parpadeo -= delta
+	if _t_parpadeo <= 0.0:
+		_parpadeo = 0.13
+		_t_parpadeo = _azar_gestos.randf_range(2.5, 5.0)
 	vista.queue_redraw()
 	if not jugando or Dialogo.activo or zona.escenas_activas > 0:
 		return
@@ -165,7 +206,10 @@ func _process(delta: float) -> void:
 	_t_charla -= delta
 	if _t_charla <= 0.0 and _cejas == 0.0:
 		_t_charla = randf_range(5.0, 8.0)
-		Efectos.burbuja(_boca, Guion.siguiente("cena/charla_rena" if desde_oco else "cena/charla"), 2.4, 0.0)
+		var frase := Guion.siguiente("cena/charla_rena" if desde_oco else "cena/charla")
+		Efectos.burbuja(_boca, frase, 2.4, 0.0)
+		if "jaja" in frase.to_lower():
+			_risa = 2.4
 	_duna(delta)
 
 
@@ -197,6 +241,7 @@ func _cruce() -> void:
 	_rubor = 1.8
 	_mira = ["ventana", "plato"].pick_random()
 	_t_mira = 1.6
+	_t_sorpresa = 0.45
 	Sonido.efecto("pop", 0.0, 1.3)
 	Efectos.burbuja(_boca, "!", 0.8, 0.0)
 	Efectos.burbuja(_mente, Guion.siguiente("cena/pensar_oco" if desde_oco else "cena/pensar_rena"), 2.2, 0.0)
@@ -252,6 +297,7 @@ func _preguntar() -> void:
 		respuestas.append(p[i].strip_edges())
 	await Dialogo.elegir(respuestas, "Oco", p[0].strip_edges())
 	Efectos.burbuja(_boca, p[p.size() - 1].strip_edges(), 2.2, 0.0)
+	_risa = 1.2
 	zona.mover_jazmin(0.05)
 
 
@@ -345,6 +391,7 @@ func mirarse() -> void:
 	_por_mirar = 0.0
 	await get_tree().create_timer(0.6).timeout
 	_rubor = 1.8
+	_t_sorpresa = 0.45
 	_mira = "ventana"
 	Sonido.efecto("pop", 0.0, 1.3)
 	await get_tree().create_timer(0.6).timeout
@@ -395,78 +442,159 @@ func _sacar_foto() -> void:
 	img.save_png(Estado.ruta_foto("cena"))
 
 
-# --- Dibujo (cajas grises hasta que esté el arte) ------------------------------------------------
+# --- Dibujo ------------------------------------------------------------------------------------------
 
 func _dibujar() -> void:
 	var v := vista
-	# El restaurante: pared, ventana de noche, un cuadro, una lámpara.
-	v.draw_rect(Rect2(0, -20, 480, 220), Color(0.86, 0.72, 0.6))
-	v.draw_rect(Rect2(18, 22, 110, 96), Color(0.4, 0.3, 0.25))
-	v.draw_rect(Rect2(24, 28, 98, 84), Color(0.13, 0.16, 0.32))
-	for i in 7:
-		v.draw_circle(Vector2(34 + i * 13, 96 - (i * 7) % 20), 1.6, Color(1, 0.9, 0.55))
-	v.draw_rect(Rect2(380, 30, 60, 44), Color(0.55, 0.4, 0.3))
-	v.draw_rect(Rect2(385, 35, 50, 34), Color(0.7, 0.8, 0.7))
-	v.draw_line(Vector2(240, -20), Vector2(240, 6), Color(0.3, 0.25, 0.2), 1.0)
-	v.draw_colored_polygon(PackedVector2Array([Vector2(226, 6), Vector2(254, 6), Vector2(260, 16), Vector2(220, 16)]), Color(0.95, 0.8, 0.45))
-	# El mozo, que pasa por atrás.
-	v.draw_rect(Rect2(_mozo_x - 12, 100, 24, 96), Color(0.15, 0.15, 0.18))
-	v.draw_circle(Vector2(_mozo_x, 92), 10, Color(0.9, 0.75, 0.62))
-	v.draw_rect(Rect2(_mozo_x + 8, 120, 22, 4), Color(0.95, 0.95, 0.95))
+	# El restaurante (la pared con la ventana, el pizarrón y la silla del de enfrente).
+	v.draw_texture(IMG_PARED, Vector2.ZERO)
+	# El mozo, que pasa por atrás (camina hacia la derecha, dos cuadros).
+	var paso := int(Time.get_ticks_msec() / 300.0) % 2
+	v.draw_texture_rect_region(IMG_MOZO, Rect2(Vector2(roundf(_mozo_x) - 20.0, 78), Vector2(52, 124)),
+		Rect2(paso * 52, 0, 52, 124))
 	_dibujar_el_otro(v)
-	# La mesa.
-	v.draw_rect(Rect2(0, 196, 480, 260), Color(0.97, 0.95, 0.9))
-	v.draw_line(Vector2(0, 196), Vector2(480, 196), Color(0.75, 0.7, 0.62), 2.0)
-	for i in 9:
-		v.draw_line(Vector2(i * 60, 196), Vector2(i * 60 - 40, 460), Color(0.9, 0.86, 0.8), 1.0)
-	# El plato de enfrente (chico, lejos) y los vasos.
-	v.draw_set_transform(Vector2(240, 214), 0.0, Vector2(1, 0.3))
-	v.draw_circle(Vector2.ZERO, 34, Color.WHITE)
-	v.draw_set_transform(Vector2.ZERO)
+	# La mesa: el mantel, los platos, los vasos y los cubiertos.
+	v.draw_texture(IMG_MESA, Vector2(0, 186))
+	# Lo que hay en el plato de enfrente: él, milanesa con papas fritas; ella, ensalada.
+	var lejos := PLATO_LEJOS - Vector2(22, 11)
 	if desde_oco:
-		for i in 4:
-			v.draw_circle(Vector2(228 + i * 8, 212 + (i % 2) * 3), 4, Color(0.4, 0.7, 0.35))
+		v.draw_texture(IMG_ENSALADA_LEJOS, lejos)
 	else:
-		v.draw_rect(Rect2(218, 206, 26, 10), Color(0.72, 0.5, 0.25))
+		v.draw_texture(IMG_MILANESA_LEJOS, lejos)
 		for i in maxi(_papas, 0):
-			v.draw_rect(Rect2(248 + i * 3, 206 + (i % 2) * 3, 2, 9), Color(1, 0.85, 0.35))
-	v.draw_rect(Rect2(170, 190, 10, 20), Color(0.8, 0.9, 1, 0.7))
-	v.draw_rect(Rect2(300, 262, 12, 26), Color(0.8, 0.9, 1, 0.7))
-	# El plato propio (grande, cerca).
-	v.draw_set_transform(PLATO, 0.0, Vector2(1, 0.42))
-	v.draw_circle(Vector2.ZERO, 84, Color.WHITE)
-	v.draw_arc(Vector2.ZERO, 70, 0, TAU, 40, Color(0.88, 0.88, 0.88), 2.0)
-	v.draw_set_transform(Vector2.ZERO)
+			v.draw_texture(IMG_PAPA_LEJOS, PLATO_LEJOS + Vector2(10 + i * 3, -11 + (i % 2) * 2))
+	# El plato propio, que se va vaciando con los bocados.
 	var quedan := total_bocados() - bocados
 	if desde_oco:
-		for i in quedan:
-			v.draw_rect(Rect2(PLATO + Vector2(-58 + i * 24, -14 + (i % 2) * 6), Vector2(20, 16)), Color(0.72, 0.5, 0.25))
+		var pedazos := []
+		for i in mini(quedan, BOCADOS_MILANESA.size()):
+			pedazos.append(BOCADOS_MILANESA[i])
+		pedazos.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y < b.y)
+		for p in pedazos:
+			v.draw_texture(IMG_BOCADO, PLATO + p - Vector2(12, 9))
 		for i in 6:
-			v.draw_rect(Rect2(PLATO + Vector2(36 + i * 4, 4 + (i % 2) * 4), Vector2(3, 14)), Color(1, 0.85, 0.35))
+			v.draw_texture(IMG_PAPA, PLATO + Vector2(22 + i * 6, -10 + (i % 2) * 4))
 	else:
-		for i in quedan:
-			var a := i * 2.39
-			var r := 14.0 + (i % 4) * 11.0
-			v.draw_circle(PLATO + Vector2(cos(a) * r * 1.4, sin(a) * r * 0.5), 11, Color(0.42, 0.72, 0.36).lightened((i % 3) * 0.08))
-		for i in mini(quedan, 3):
-			v.draw_circle(PLATO + Vector2(-30 + i * 28, -6 + i * 4), 4, Color(0.9, 0.25, 0.2))
-	# El tenedor.
-	v.draw_rect(Rect2(PLATO + Vector2(98, -30), Vector2(4, 56)), Color(0.75, 0.75, 0.8))
-	# El perro desconocido, abajo de la mesa.
-	if _duna_estado != "":
-		if _duna_pos.y < 440:
-			v.draw_rect(Rect2(_duna_pos + Vector2(-9, -8), Vector2(18, 14)), Zona.COLOR_DUNA)
-			v.draw_rect(Rect2(_duna_pos + Vector2(-12, -12), Vector2(6, 8)), Zona.COLOR_DUNA.darkened(0.2))
-			v.draw_rect(Rect2(_duna_pos + Vector2(6, -12), Vector2(6, 8)), Zona.COLOR_DUNA.darkened(0.2))
-			v.draw_circle(_duna_pos + Vector2(-4, -3), 1.5, Color.BLACK)
-			v.draw_circle(_duna_pos + Vector2(4, -3), 1.5, Color.BLACK)
-	# La pista para comer.
+		var hojas := []
+		for i in mini(quedan, LECHUGAS.size()):
+			hojas.append([LECHUGAS[i], i])
+		hojas.sort_custom(func(a: Array, b: Array) -> bool: return a[0].y < b[0].y)
+		for h in hojas:
+			v.draw_texture(IMG_LECHUGAS[h[1] % IMG_LECHUGAS.size()], PLATO + h[0] - Vector2(14, 10))
+		for i in mini(quedan, TOMATES.size()):
+			v.draw_texture(IMG_TOMATE, PLATO + TOMATES[i] - Vector2(6, 5))
+	# El perro desconocido, abajo de la mesa (y después arriba, robando papas).
+	if _duna_estado != "" and _duna_pos.y < 440:
+		_dibujar_duna(v)
+	# La pista para comer: un borde rosado alrededor del plato.
 	if jugando and not mirando_la_cara() and _masticando <= 0.0:
-		v.draw_arc(PLATO, 92, 0, TAU, 40, Color(1, 0.6, 0.7, 0.35 + 0.2 * sin(Time.get_ticks_msec() / 200.0)), 2.0)
+		var borde := PackedVector2Array()
+		for i in 41:
+			var a := TAU * i / 40.0
+			borde.append(PLATO + Vector2(cos(a) * 94.0, sin(a) * 42.0))
+		v.draw_polyline(borde, Color(1, 0.6, 0.7, 0.35 + 0.2 * sin(Time.get_ticks_msec() / 200.0)), 2.0)
+
+
+## El perro, al doble de su tamaño de siempre (está cerca). Corre cuando va y viene.
+func _dibujar_duna(v: Node2D) -> void:
+	var corre := _duna_estado in ["roba", "chau"]
+	var tex: Texture2D = IMG_DUNA_CORRE if corre else IMG_DUNA_QUIETA
+	var cuadros := 4 if corre else 2
+	var cuadro := int(Time.get_ticks_msec() / (90.0 if corre else 500.0)) % cuadros
+	v.draw_set_transform(_duna_pos.round(), 0.0, Vector2(-2.0 if _duna_estado == "chau" else 2.0, 2.0))
+	v.draw_texture_rect_region(tex, Rect2(-12, -16, 24, 24), Rect2(cuadro * 24, 0, 24, 24))
+	v.draw_set_transform(Vector2.ZERO)
+
+
+## Una capa del arte de las figuras (null si no hay PNG, por ejemplo "abrigo nada").
+func _figura(nombre: String) -> Texture2D:
+	if not _texturas.has(nombre):
+		var ruta := FIGURAS + nombre + ".png"
+		_texturas[nombre] = load(ruta) if ResourceLoader.exists(ruta) else null
+	return _texturas[nombre]
+
+
+func _capa(v: Node2D, nombre: String, esquina: Vector2, mod := Color.WHITE) -> void:
+	var t := _figura(nombre)
+	if t:
+		v.draw_texture(t, esquina, mod)
 
 
 ## El de enfrente: Oco (en la silla de Rena) o Rena (en la silla de Oco, con la ropa que eligió).
+## Capas de abajo hacia arriba; las de la cabeza se corren `giro` px según adónde mira.
 func _dibujar_el_otro(v: Node2D) -> void:
+	var quien := "rena" if desde_oco else "oco"
+	if _figura("mesa_%s_cuerpo" % quien) == null or _figura("mesa_%s_cabeza" % quien) == null:
+		_dibujar_el_otro_en_cajas(v)
+		return
+	var fijo := ESQUINA_FIGURA
+	var cab := ESQUINA_FIGURA + Vector2(roundf(_pupila.x * 1.2), 0)
+	if desde_oco:
+		var vest = zona.salas["vestidor"]
+		var pelo: String = vest.prenda("pelo").get("id", "")
+		var detalle: String = vest.prenda("detalle").get("id", "")
+		_capa(v, "mesa_rena_pelo_%s_atras" % pelo, cab)
+		_capa(v, "mesa_rena_cuerpo", fijo)
+		_capa(v, "mesa_rena_ropa_%s" % vest.prenda("ropa").get("id", ""), fijo)
+		_capa(v, "mesa_rena_abrigo_%s" % vest.prenda("abrigo").get("id", ""), fijo)
+		if detalle == "collar":
+			_capa(v, "mesa_rena_detalle_collar", fijo)
+		_capa(v, "mesa_rena_cabeza", cab)
+		_capa(v, "mesa_rena_pelo_%s_frente" % pelo, cab)
+		if detalle in ["aros", "vincha", "lentes"]:
+			_capa(v, "mesa_rena_detalle_" + detalle, cab)
+	else:
+		_capa(v, "mesa_oco_cuerpo", fijo)
+		_capa(v, "mesa_oco_cabeza", cab)
+	var pre := "mesa_%s_" % quien
+	_capa(v, pre + "ojos_" + _gesto_ojos(), cab)
+	# Las cejas: suben cuando está por preguntar algo.
+	_capa(v, pre + ("cejas_pregunta" if _cejas > 0.0 else "cejas"), cab)
+	_capa(v, pre + "boca_" + _gesto_boca(), cab)
+	# El rubor, cuando se cruzan las miradas.
+	if _rubor > 0.0:
+		_capa(v, pre + "rubor", cab, Color(1, 1, 1, clampf(_rubor, 0.0, 1.0)))
+
+
+## Qué ojos poner. El aviso (las pupilas que se van al centro antes de mirarte) manda siempre:
+## mientras dura no hay parpadeo ni risa que lo tape.
+func _gesto_ojos() -> String:
+	if _por_mirar <= 0.0:
+		if _t_sorpresa > 0.0:
+			return "sorpresa"
+		if _risa > 0.0 or _parpadeo > 0.0:
+			return "cerrados"
+	var mejor := "vos"
+	for k in MIRA:
+		if _pupila.distance_to(MIRA[k]) < _pupila.distance_to(MIRA[mejor]):
+			mejor = k
+	return mejor
+
+
+func _gesto_boca() -> String:
+	if _cejas > 0.0:
+		return "aire"                       # toma aire para preguntar
+	if _hablando():
+		return "habla" if int(Time.get_ticks_msec() / 130.0) % 2 == 0 else "sonrisa"
+	if _risa > 0.0:
+		return "risa"
+	if _rubor > 0.0:
+		return "timida"
+	if jugando and _mira == "plato" and _por_mirar <= 0.0:
+		return "mastica_1" if int(Time.get_ticks_msec() / 280.0) % 2 == 0 else "mastica_2"
+	return "sonrisa"
+
+
+## Si el de enfrente está diciendo algo (un globito, o una línea suya en el cuadro de diálogo).
+func _hablando() -> bool:
+	if _boca.get_child_count() > 0:
+		return true
+	return Dialogo.activo and Dialogo._escribiendo and Dialogo._quien == ("Rena" if desde_oco else "Oco") \
+		and not Dialogo._texto.text.begins_with("(")
+
+
+## El dibujo viejo, en cajas: sólo si falta el PNG del cuerpo o de la cabeza.
+func _dibujar_el_otro_en_cajas(v: Node2D) -> void:
 	var giro := _pupila.x * 1.2
 	var c := CABEZA + Vector2(giro, 0)
 	var cuerpo: Color = Zona.COLOR_OCO
