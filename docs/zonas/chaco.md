@@ -7,7 +7,8 @@
 
 - **Después del parque casi no hablaron, hasta la misión.**
 - **Duna todavía no existía:** llega a la vida de Oco después de la misión. Para todos es un perro desconocido.
-- **Dormían en un colegio** que les prestaron para quedarse.
+- **Dormían en un colegio** que les prestaron para quedarse. **Hombres y mujeres en aulas separadas.**
+- Oco quiere que sean **dos niveles**: Chaco 1 y Chaco 2, cortando en la siesta después del almuerzo / de cocinar.
 - **El mástil estaba porque era un colegio.** Oco estaba sentado ahí **re bajón**, más o menos al terminar la misa.
 - **Una vez cocinaron ellos dos con un amigo más.** El resto de los días cocinaba otro.
 - **La rutina de cada día** (contada por Oco, 19/12):
