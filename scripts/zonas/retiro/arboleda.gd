@@ -5,6 +5,8 @@ extends SalaSigilo
 ## Cuando Duna llega hasta Oco: llega la Rena de esa época, la patadita, la charla de la tarde
 ## (y "Rezar"), y se hace de noche.
 
+const IMG_PATO := preload(ARTE + "pato.png")   ## 2 cuadros de 12×10: nadando / ¡CUAC!
+
 var oco_pasado: Personaje
 var rena_pasado: Personaje
 var lector: Personaje
@@ -44,6 +46,15 @@ func construir() -> void:
 	rena_pasado = personaje(Vector2(360, 112), Vector2(12, 22), Color(0.95, 0.55, 0.35), "Rena (la de esa época)")
 	rena_pasado.velocidad = 20.0
 	marcas = {"al_lado_de_oco": Vector2(440, 226), "al_lado_de_duna": Vector2(424, 230)}
+	# El arte: el fondo de árboles y el estanque vienen en el fondo; los patos se dibujan aparte.
+	fondo = preload(ARTE + "arboleda_fondo.png")
+	capa("arboleda_pasto_alto_1", Vector2(255, 182), 226.0)
+	capa("arboleda_arbusto_1", Vector2(416, 165), 220.0)
+	capa("arboleda_arbusto_2", Vector2(248, 144), 164.0)
+	capa("arboleda_arbol_1", Vector2(62, 67), 132.0)
+	capa("arboleda_arbol_2", Vector2(266, 57), 122.0)
+	capa("arboleda_arbol_3", Vector2(106, 177), 236.0)
+	capa("arboleda_arbol_4", Vector2(342, 155), 214.0)
 
 
 func objetivo_olfato() -> Variant:
@@ -109,17 +120,13 @@ func atardecer() -> void:
 	await zona.bot_foto("r06c_tarde")
 
 
+## Los patos en el estanque: nadan meciéndose, y justo después de un ¡CUAC! abren el pico.
 func dibujar_fondo() -> void:
-	draw_rect(Rect2(0, 0, 480, 104), Color(0.42, 0.62, 0.38))          # el fondo de árboles
-	for x in range(0, 480, 26):
-		draw_circle(Vector2(x + 10, 96), 18, Color(0.36, 0.56, 0.33))
-	# El estanque
-	var puntos := PackedVector2Array()
-	for k in 24:
-		var a := TAU * k / 24.0
-		puntos.append(patos + Vector2(cos(a) * 42.0, sin(a) * 16.0 + 4.0))
-	draw_colored_polygon(puntos, Color(0.45, 0.65, 0.85))
+	var t := Time.get_ticks_msec() / 1000.0
+	var cuac := _t_patos > 3.2
 	for k in 3:
 		var p := patos + Vector2(-14 + k * 12, 2 + (k % 2) * 3)
-		draw_circle(p, 3.0, Color(0.95, 0.95, 0.9))
-		draw_circle(p + Vector2(3, -2), 1.5, Color(0.95, 0.75, 0.2))
+		p.x += round(sin(t * 0.7 + k * 2.0) * 1.5)
+		var cuadro := 1 if cuac else 0
+		draw_texture_rect_region(IMG_PATO, Rect2((p - Vector2(6, 8)).round(), Vector2(12, 10)),
+				Rect2(cuadro * 12, 0, 12, 10))

@@ -7,6 +7,17 @@ extends Sala
 
 const DISTANCIA_CLICK := 16.0
 const PISTA := 12.0                       ## segundos sin unir nada: se ve punteada una línea que falta
+const TITILAN := 16                       ## estrellitas que titilan (las otras ~110 ya vienen en el fondo)
+
+# El arte (Fable): el cielo (con la luna y las estrellitas fijas), los árboles, el pasto y la casa
+# vienen en el fondo; el banco es una capa que va siempre por delante de Oco y Rena sentados.
+const ARTE := "res://arte/escenarios/retiro/"
+const FONDO := preload(ARTE + "noche_fondo.png")
+const IMG_NORMAL := preload(ARTE + "estrella_normal.png")       ## 11×11, centro en (5, 5)
+const IMG_CHICA := preload(ARTE + "estrella_chica.png")
+const IMG_ELEGIDA := preload(ARTE + "estrella_elegida.png")
+const IMG_COMPLETA := preload(ARTE + "estrella_completa.png")
+const CENTRO_ESTRELLA := Vector2(5, 5)
 
 ## Cada constelación: id, estrellas (puntos) y líneas (pares de índices). Los nombres y la charla
 ## de cada una están en `dialogos/retiro.txt`.
@@ -37,7 +48,7 @@ var _t := 0.0
 var _t_quieta := 0.0
 var _falladas: Array = []          ## líneas que no iban: se borran solas
 var _pista := []                   ## [a, b] de la línea punteada de ayuda
-var _fondo: Array = []             ## estrellitas de adorno
+var _fondo: Array = []             ## estrellitas de adorno que titilan
 
 
 func construir() -> void:
@@ -47,8 +58,15 @@ func construir() -> void:
 			estrellas.append({"p": p, "c": k})
 	var semilla := RandomNumberGenerator.new()
 	semilla.seed = 2026
-	for k in 90:
-		_fondo.append(Vector2(semilla.randf_range(0, 480), semilla.randf_range(0, 215)))
+	# Unas pocas, en el cielo y lejos de las de las constelaciones (para que no se confundan).
+	while _fondo.size() < TITILAN:
+		var p := Vector2(semilla.randf_range(8, 472), semilla.randf_range(8, 150)).round()
+		var lejos := true
+		for e in estrellas:
+			if e.p.distance_to(p) < 18.0:
+				lejos = false
+		if lejos:
+			_fondo.append(p)
 	oco_pasado = personaje(Vector2(228, 246), Vector2(12, 18), Color(0.25, 0.32, 0.5), "Oco")
 	rena_pasado = personaje(Vector2(250, 246), Vector2(12, 17), Color(0.45, 0.3, 0.32), "Rena (la de esa época)")
 	oco_pasado.mirando = 0.0
@@ -56,6 +74,12 @@ func construir() -> void:
 	oco_pasado.de_espaldas = true
 	rena_pasado.de_espaldas = true
 	marcas = {"banco": Vector2(240, 246)}
+	var banco := Sprite2D.new()
+	banco.texture = load(ARTE + "capas/noche_banco.png")
+	banco.centered = false
+	banco.position = Vector2(205, 250)
+	banco.offset = Vector2(0, 228 - 250)
+	mundo.add_child(banco)
 
 
 func punto_entrada(_desde: String) -> Vector2:
@@ -64,7 +88,7 @@ func punto_entrada(_desde: String) -> Vector2:
 
 func al_entrar(_desde: String) -> void:
 	zona.mover_a_sala(zona.duna, self)
-	zona.duna.position = Vector2(274, 252)
+	zona.duna.position = Vector2(278, 252)
 	zona.duna.frenar()
 	zona.duna.modulate.a = 1.0
 	zona.rena.visible = false
@@ -225,16 +249,10 @@ func _una_que_falta() -> Array:
 # --- Dibujo ---------------------------------------------------------------------------
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 480, 270), Color(0.06, 0.08, 0.2))
-	draw_rect(Rect2(0, 150, 480, 80), Color(0.08, 0.1, 0.24))
+	draw_texture(FONDO, Vector2.ZERO)
 	for k in _fondo.size():
-		var brillo := 0.35 + 0.25 * sin(_t * 1.5 + k)
-		draw_circle(_fondo[k], 0.8, Color(1, 1, 1, brillo))
-	# El suelo, el banco y la casa a lo lejos
-	draw_rect(Rect2(0, 228, 480, 42), Color(0.05, 0.1, 0.08))
-	draw_rect(Rect2(212, 238, 60, 6), Color(0.15, 0.12, 0.1))
-	draw_rect(Rect2(380, 196, 90, 34), Color(0.1, 0.1, 0.14))
-	draw_rect(Rect2(400, 206, 10, 10), Color(0.95, 0.8, 0.45))
+		var brillo := 0.45 + 0.45 * sin(_t * 1.5 + k * 1.7)
+		draw_texture(IMG_CHICA, _fondo[k] - CENTRO_ESTRELLA, Color(1, 1, 1, maxf(brillo, 0.0)))
 	# Las líneas
 	for clave in hechas:
 		var ab: PackedStringArray = clave.split("-")
@@ -255,12 +273,13 @@ func _draw() -> void:
 			continue
 		var e: Dictionary = estrellas[i]
 		var completa: bool = CONSTELACIONES[e.c].id in completas
-		var r := 2.4 + 0.5 * sin(_t * 3.0 + i)
-		if completa:
-			draw_circle(e.p, 5.0, Color(1, 0.9, 0.5, 0.25))
-		draw_circle(e.p, r, Color(1, 0.97, 0.85))
+		var esquina: Vector2 = e.p - CENTRO_ESTRELLA
 		if i == _elegida:
-			draw_arc(e.p, 6.0, 0, TAU, 16, Color(1, 0.8, 0.4), 1.5)
+			draw_texture(IMG_ELEGIDA, esquina)
+		elif completa:
+			draw_texture(IMG_COMPLETA, esquina)
+		else:
+			draw_texture(IMG_NORMAL, esquina, Color(1, 1, 1, 0.8 + 0.2 * sin(_t * 3.0 + i)))
 	# El brillito que se mueve con las flechitas
 	if _jugando:
 		draw_arc(_cursor, 5.0, 0, TAU, 16, Color(1, 1, 1, 0.5), 1.0)

@@ -44,6 +44,13 @@ const PAUSA_EN_PUNTAS := 1.4           ## los que caminan se paran en cada punta
 const PEGADA := 22.0                   ## si Duna pasa así de pegada a alguien que duerme, lo despierta un poco
 const SE_DESPIERTA_PEGADA := 70.0      ## por segundo
 
+# El arte (Fable): cada sala tiene su fondo (con el pasto, las hojas secas, el caminito y las sombras ya
+# dibujados) y, aparte, las capas que tapan a los personajes (árboles, arbustos, pasto alto), que se
+# ordenan por Y con ellos. Las ramitas se dibujan acá (enteras o rotas).
+const ARTE := "res://arte/escenarios/retiro/"
+const IMG_RAMITA := preload(ARTE + "ramita_entera.png")
+const IMG_RAMITA_ROTA := preload(ARTE + "ramita_rota.png")
+
 var entrada := Vector2(40, 200)
 var salida := Rect2(458, 104, 30, 160)
 var siguiente := ""                    ## la sala que sigue ("" = la última)
@@ -58,6 +65,7 @@ var vigias: Array = []
 var roncador: Personaje = null
 var patos := Vector2(-999, -999)
 var terminada := false                 ## ya se pasó por acá (o se encontró a Oco)
+var fondo: Texture2D = null            ## el dibujo de la sala (lo pone cada sala en `construir()`)
 
 var _t_paso := 0.0
 var _t_patos := 0.0
@@ -66,6 +74,16 @@ var _descubriendo := false
 var _ayuda := 0.0
 var _anillos: Array = []               ## los círculos de ruido que se dibujan
 var _avisos := {}                      ## durmiente -> ya dijo "¿mm?"
+var _encima: Node2D                    ## lo que va por delante de todo (barritas, ruido, la flechita)
+
+
+func _ready() -> void:
+	super()
+	# Va después del mundo, así las barritas y los anillos no quedan tapados por los árboles.
+	_encima = Node2D.new()
+	_encima.name = "Encima"
+	_encima.draw.connect(_dibujar_encima)
+	add_child(_encima)
 
 
 # --- Para armar la sala -------------------------------------------------------------
@@ -124,6 +142,18 @@ func ramita(p: Vector2) -> void:
 	ramitas.append({"p": p, "rota": false})
 
 
+## Una capa del dibujo que tapa a los personajes (árbol, arbusto, pasto alto): `archivo` en
+## `capas/`, con la esquina de arriba a la izquierda en `esquina`, y que se ordena por Y como si
+## estuviera parada en `orden_y` (lo que esté más arriba queda detrás).
+func capa(archivo: String, esquina: Vector2, orden_y: float) -> void:
+	var sp := Sprite2D.new()
+	sp.texture = load(ARTE + "capas/" + archivo + ".png")
+	sp.centered = false
+	sp.position = Vector2(esquina.x, orden_y)
+	sp.offset = Vector2(0, esquina.y - orden_y)
+	mundo.add_child(sp)
+
+
 # --- Entrar y salir -----------------------------------------------------------------
 
 func punto_entrada(_desde: String) -> Vector2:
@@ -179,6 +209,7 @@ func _reiniciar() -> void:
 
 func _process(delta: float) -> void:
 	_actualizar_anillos(delta)
+	_encima.queue_redraw()
 	if zona.sala_actual != self or terminada:
 		return
 	if zona.bloqueado or Dialogo.activo or _descubriendo:
@@ -474,65 +505,51 @@ func _actualizar_anillos(delta: float) -> void:
 
 # --- Dibujo ---------------------------------------------------------------------------
 
-## Lo que cada sala dibuja abajo de todo (el cielo, la casa, el estanque…).
+## Lo que cada sala dibuja arriba del fondo y abajo de los personajes (los patos…).
 func dibujar_fondo() -> void:
 	pass
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 480, 270), Color(0.55, 0.74, 0.45))       # el pasto
+	if fondo != null:
+		draw_texture(fondo, Vector2.ZERO)
+	else:
+		draw_rect(Rect2(0, 0, 480, 270), Color(0.55, 0.74, 0.45))   # el pasto
 	dibujar_fondo()
-	for r in piedritas:
-		draw_rect(r, Color(0.78, 0.74, 0.66))
-		for k in int(r.size.x * r.size.y / 60.0):
-			var p := r.position + Vector2(fmod(k * 37.3, r.size.x), fmod(k * 19.7, r.size.y))
-			draw_circle(p, 1.2, Color(0.62, 0.58, 0.52))
-	var azar := RandomNumberGenerator.new()
-	for r in hojas:
-		azar.seed = int(r.position.x * 1000 + r.position.y)
-		draw_rect(r, Color(0.62, 0.55, 0.32, 0.55))
-		for k in int(r.size.x * r.size.y / 40.0):
-			var p := r.position + Vector2(azar.randf() * (r.size.x - 3), azar.randf() * (r.size.y - 2))
-			draw_rect(Rect2(p, Vector2(3, 2)), [Color(0.8, 0.5, 0.2), Color(0.7, 0.4, 0.15), Color(0.85, 0.65, 0.25)][k % 3])
-	for r in escondites:
-		if r in arbustos:
-			continue
-		draw_rect(r, Color(0.35, 0.58, 0.3))                        # pasto alto
-		for x in range(int(r.position.x) + 2, int(r.end.x), 4):
-			draw_line(Vector2(x, r.end.y), Vector2(x + 2, r.position.y - 4), Color(0.28, 0.5, 0.25), 1.0)
 	for r in ramitas:
-		var c: Color = Color(0.45, 0.3, 0.2) if not r.rota else Color(0.45, 0.3, 0.2, 0.4)
-		draw_line(r.p + Vector2(-5, 1), r.p + Vector2(5, -1), c, 1.5)
-		draw_line(r.p + Vector2(0, 0), r.p + Vector2(3, -4), c, 1.0)
-	# Los conos de los que miran
+		draw_texture(IMG_RAMITA_ROTA if r.rota else IMG_RAMITA, (r.p - Vector2(6, 3)).round())
+	# Los conos de los que miran (los árboles y arbustos, que van en el mundo, los tapan)
 	for v in vigias:
 		_dibujar_cono(v)
-	for t in arboles:
-		draw_rect(Rect2(t[0] + Vector2(-3, -2), Vector2(6, 12)), Color(0.45, 0.32, 0.22))
-		draw_circle(t[0] + Vector2(0, -10), t[1] + 4.0, Color(0.3, 0.5, 0.28))
-		draw_circle(t[0] + Vector2(-4, -14), t[1] * 0.6, Color(0.36, 0.58, 0.32))
-	for r in arbustos:
-		draw_rect(r, Color(0.3, 0.52, 0.28))
-		for k in 4:
-			draw_circle(r.position + Vector2(r.size.x * (k + 0.5) / 4.0, 2), r.size.x / 6.0 + 2.0, Color(0.33, 0.56, 0.3))
 	if roncador != null:
 		draw_arc(roncador.position, RADIO_RONCADOR, 0, TAU, 32, Color(0.8, 0.8, 1.0, 0.25), 1.0)
+
+
+## Lo que va por delante de los personajes y de las capas.
+func _dibujar_encima() -> void:
 	# Las barritas de los que duermen
 	for d in durmientes:
 		var s: float = d.get_meta("sueño")
 		if s > 3.0:
 			var r := Rect2(d.position + Vector2(-10, -18), Vector2(20, 3))
-			draw_rect(r, Color(0, 0, 0, 0.25))
-			draw_rect(Rect2(r.position, Vector2(r.size.x * minf(s, 100.0) / 100.0, r.size.y)),
+			_encima.draw_rect(r, Color(0, 0, 0, 0.25))
+			_encima.draw_rect(Rect2(r.position, Vector2(r.size.x * minf(s, 100.0) / 100.0, r.size.y)),
 					Color(0.95, 0.75, 0.3).lerp(Color(0.9, 0.25, 0.25), s / 100.0))
+	# La sospecha de los que miran
+	for v in vigias:
+		var s: float = v.get_meta("sospecha")
+		if s > 0.02:
+			var r := Rect2(v.position + Vector2(-8, -32), Vector2(16, 3))
+			_encima.draw_rect(r, Color(0, 0, 0, 0.3))
+			_encima.draw_rect(Rect2(r.position, Vector2(r.size.x * s, r.size.y)), Color(0.95, 0.3, 0.3))
 	# El ruido
 	for a in _anillos:
 		var alfa: float = 0.5 * (1.0 - a.r / a.max)
-		draw_arc(a.p, a.r, 0, TAU, 40, Color(1, 1, 1, alfa) if not a.tapado else Color(0.7, 0.75, 1.0, alfa), 1.5)
+		_encima.draw_arc(a.p, a.r, 0, TAU, 40, Color(1, 1, 1, alfa) if not a.tapado else Color(0.7, 0.75, 1.0, alfa), 1.5)
 	# La salida
 	if siguiente != "":
-		draw_string(ThemeDB.fallback_font, Vector2(462, salida.get_center().y), "→", HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
-				Color(1, 1, 1, 0.7))
+		_encima.draw_string(ThemeDB.fallback_font, Vector2(462, salida.get_center().y), "→", HORIZONTAL_ALIGNMENT_LEFT,
+				-1, 14, Color(1, 1, 1, 0.7))
 
 
 func _dibujar_cono(v: Personaje) -> void:
@@ -556,7 +573,3 @@ func _dibujar_cono(v: Personaje) -> void:
 	var color := Color(1.0, 0.95, 0.6, 0.22).lerp(Color(1.0, 0.35, 0.3, 0.4), s)
 	if not Geometry2D.triangulate_polygon(puntos).is_empty():
 		draw_colored_polygon(puntos, color)
-	if s > 0.02:
-		var r := Rect2(v.position + Vector2(-8, -32), Vector2(16, 3))
-		draw_rect(r, Color(0, 0, 0, 0.3))
-		draw_rect(Rect2(r.position, Vector2(r.size.x * s, r.size.y)), Color(0.95, 0.3, 0.3))

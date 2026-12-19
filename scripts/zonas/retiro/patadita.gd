@@ -7,10 +7,13 @@ extends CanvasLayer
 
 signal terminado(resultado: String)
 
-const ANCHO := 200.0
+const ANCHO := 202.0                 ## lo que mide el dibujo de la barrita (200 de adentro + el borde)
 const SUAVE := 0.36
 const FUERTE := 0.74
 const VELOCIDAD := 0.8               ## idas y vueltas por segundo
+# El arte (Fable): la barrita con sus tres colores (el borde entre colores cae en SUAVE y FUERTE) y la aguja.
+const IMG_BARRA := preload("res://arte/escenarios/retiro/patadita_barra.png")    ## 202×16
+const IMG_AGUJA := preload("res://arte/escenarios/retiro/patadita_aguja.png")    ## 7×22
 
 var _t := 0.0
 var _aguja := 0.0
@@ -42,7 +45,7 @@ func _ready() -> void:
 	_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caja.add_child(_texto)
 	_barra = Control.new()
-	_barra.custom_minimum_size = Vector2(ANCHO, 14)
+	_barra.custom_minimum_size = IMG_BARRA.get_size()
 	_barra.draw.connect(_dibujar)
 	caja.add_child(_barra)
 	var etiquetas := HBoxContainer.new()
@@ -85,10 +88,7 @@ func _frenar() -> void:
 
 
 func _dibujar() -> void:
-	var r := Rect2(Vector2.ZERO, _barra.size)
-	_barra.draw_rect(Rect2(0, 0, r.size.x * SUAVE, r.size.y), Color(0.7, 0.8, 0.9))
-	_barra.draw_rect(Rect2(r.size.x * SUAVE, 0, r.size.x * (FUERTE - SUAVE), r.size.y), Color(0.55, 0.82, 0.5))
-	_barra.draw_rect(Rect2(r.size.x * FUERTE, 0, r.size.x * (1.0 - FUERTE), r.size.y), Color(0.95, 0.5, 0.45))
-	_barra.draw_rect(r, Ui.MARRON, false, 1.0)
-	var x := _aguja * r.size.x
-	_barra.draw_rect(Rect2(x - 1.5, -3, 3, r.size.y + 6), Color(0.25, 0.15, 0.15))
+	_barra.draw_texture(IMG_BARRA, Vector2.ZERO)
+	# La aguja, centrada en su punto (adentro del borde de 1 píxel), y sobresale un poco arriba y abajo.
+	var x := 1.0 + _aguja * (IMG_BARRA.get_width() - 2.0)
+	_barra.draw_texture(IMG_AGUJA, Vector2(round(x) - 3.0, (IMG_BARRA.get_height() - IMG_AGUJA.get_height()) / 2.0))

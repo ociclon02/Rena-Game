@@ -43,13 +43,15 @@ func construir() -> void:
 	var rosario := vigia(Vector2(176, 186), "Alguien rezando el rosario", Color(0.75, 0.6, 0.8), "va_y_viene",
 			[Vector2(176, 186), Vector2(176, 250)], 20.0, 82.0)
 	rosario.set_meta("frases", "visto_rosario")
-
-
-func dibujar_fondo() -> void:
-	# El cerco de ligustro, con la tranquera abajo.
-	draw_rect(Rect2(462, 100, 18, 100), Color(0.28, 0.46, 0.26))
-	draw_rect(Rect2(462, 200, 4, 56), Color(0.6, 0.45, 0.3))
-	# Un caminito de tierra y unas flores, para que no sea todo igual.
-	for k in 30:
-		var p := Vector2(fmod(k * 97.0, 440.0) + 20, fmod(k * 53.0, 150.0) + 106)
-		draw_circle(p, 1.5, [Color(1, 0.95, 0.6), Color(1, 0.8, 0.85), Color(1, 1, 1)][k % 3])
+	# El arte: el cerco de ligustro, la tranquera, el caminito y las hojas vienen en el fondo; los
+	# árboles, arbustos y el pasto alto van en capas (tapan a los personajes que pasan por detrás).
+	fondo = preload(ARTE + "parque_fondo.png")
+	capa("parque_pasto_alto_1", Vector2(35, 211), 254.0)
+	capa("parque_pasto_alto_2", Vector2(195, 90), 124.0)
+	capa("parque_pasto_alto_3", Vector2(227, 213), 254.0)
+	capa("parque_arbusto_1", Vector2(114, 159), 184.0)
+	capa("parque_arbusto_2", Vector2(265, 98), 118.0)
+	capa("parque_arbusto_3", Vector2(356, 160), 196.0)
+	capa("parque_arbusto_4", Vector2(425, 191), 220.0)
+	capa("parque_arbol_1", Vector2(208, 102), 182.0)
+	capa("parque_arbol_2", Vector2(40, 61), 120.0)

@@ -28,6 +28,12 @@ func construir() -> void:
 			personaje(Vector2(330, 112), Vector2(12, 23), Color(0.36, 0.56, 0.9), "Oco"),
 			personaje(Vector2(200, 112), Vector2(12, 22), Color(0.95, 0.55, 0.35), "Rena (la de esa época)")]
 	marcas = {"casa": Vector2(250, 104), "parque": Vector2(470, 160), "galeria": Vector2(60, 112)}
+	# El arte: la casa con la galería (columnas en x = 5, 75… 425 y la puerta en x = 250), el caminito
+	# y las hojas secas vienen en el fondo; lo que tapa a los personajes va en capas.
+	fondo = preload(ARTE + "galeria_fondo.png")
+	capa("galeria_pasto_alto_1", Vector2(331, 153), 208.0)
+	capa("galeria_arbusto_1", Vector2(383, 118), 144.0)
+	capa("galeria_arbol_1", Vector2(80, 187), 246.0)
 
 
 func al_entrar(desde: String) -> void:
@@ -47,13 +53,3 @@ func despues_de_entrar(_desde: String) -> void:
 
 func objetivo_olfato() -> Variant:
 	return salida.get_center()
-
-
-func dibujar_fondo() -> void:
-	draw_rect(Rect2(0, 0, 480, 100), Color(0.93, 0.88, 0.78))         # la casa
-	draw_rect(Rect2(0, 0, 480, 18), Color(0.7, 0.4, 0.3))              # el techo de la galería
-	for x in range(30, 480, 70):
-		draw_rect(Rect2(x, 18, 8, 82), Color(0.85, 0.8, 0.7))           # columnas
-	for x in [90, 230, 370]:
-		draw_rect(Rect2(x, 40, 30, 36), Color(0.55, 0.7, 0.8))          # ventanas
-	draw_rect(Rect2(0, 96, 480, 8), Color(0.75, 0.65, 0.55))           # el borde de la galería
