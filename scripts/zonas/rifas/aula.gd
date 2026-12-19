@@ -7,7 +7,9 @@ enum { ESCRIBIENDO, AVISO, MIRANDO }
 
 const LINEA_SEGURA := 236.0          ## de esta línea para abajo (cerca de la puerta) el profe no ve
 const CENTRO_PROFE := 240.0
-const PIZARRON := Rect2(150, 30, 180, 46)
+const PIZARRON := Rect2(150, 30, 180, 46)   ## pintado tal cual en el fondo; las tizas van encima
+const Capas := preload("res://scripts/zonas/rifas/capas.gd")
+const FONDO := preload(Capas.A + "aula_fondo.png")
 
 var profe: Personaje
 var alumnos: Array = []
@@ -46,8 +48,10 @@ func construir() -> void:
 			alumno.punto_llegada_relativo = Vector2(0, 19)
 			alumnos.append(alumno)
 			k += 1
-		bloque(m + Vector2(0, 6), Vector2(36, 14), Color(0.62, 0.46, 0.3))
-	var salir := bloque(Vector2(240, 270), Vector2(70, 10), Color(0.5, 0.38, 0.3), "SALIR", "Volver al patio", _salir)
+		bloque(m + Vector2(0, 6), Vector2(36, 14), Color(0, 0, 0, 0))   # el banco se ve en la capa
+		Capas.poner(mundo, "aula_banco.png", Vector2(m.x - 18, m.y - 13), m.y + 6)
+	# La puerta (con su felpudo) está pintada en el fondo.
+	var salir := bloque(Vector2(240, 270), Vector2(70, 10), Color(0, 0, 0, 0), "", "Volver al patio", _salir)
 	salir.punto_llegada_relativo = Vector2(0, -16)
 	marcas = {
 		"puerta": Vector2(240, 250),
@@ -257,14 +261,8 @@ func _salir() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 480, 96), Color(0.85, 0.82, 0.74))          # pared
-	draw_rect(Rect2(0, 90, 480, 6), Color(0.65, 0.6, 0.5))            # zócalo
-	draw_rect(Rect2(0, 96, 480, 174), Color(0.8, 0.72, 0.6))          # piso de madera
-	for y in range(96, 271, 12):
-		draw_line(Vector2(0, y), Vector2(480, y), Color(0, 0, 0, 0.05))
-	# Pizarrón con lo que va escribiendo el profe
-	draw_rect(PIZARRON.grow(3), Color(0.55, 0.4, 0.28))
-	draw_rect(PIZARRON, Color(0.18, 0.32, 0.25))
+	draw_texture(FONDO, Vector2.ZERO)
+	# Lo que va escribiendo el profe en el pizarrón
 	for tiza in _tizas:
 		draw_line(tiza[0], tiza[1], Color(0.95, 0.95, 0.9, 0.85), 1.0)
 	# Lo que ve el profe cuando mira

@@ -5,6 +5,10 @@ extends Sala
 ## La medialuna se la podés dar al que tiene hambre en el patio (compra dos) o a Oco (+30 segundos).
 ## En la fila hay dos más a los que se les vende al paso (están quietos: es fácil).
 
+const Capas := preload("res://scripts/zonas/rifas/capas.gd")
+const FONDO := preload(Capas.A + "buffet_fondo.png")
+const NADA := Color(0, 0, 0, 0)      ## bloques pintados en el fondo o en una capa: no se ven
+
 var buffetero: Personaje
 var fila: Array = []
 var salida: Bloque
@@ -12,10 +16,11 @@ var salida: Bloque
 
 func construir() -> void:
 	limites = Rect2(30, 120, 420, 132)
-	bloque(Vector2(240, 128), Vector2(300, 26), Color(0.62, 0.45, 0.32), "", "")       # el mostrador
+	bloque(Vector2(240, 128), Vector2(300, 26), NADA, "", "")       # el mostrador (con la vitrina, en capa)
+	Capas.poner(mundo, "buffet_mostrador.png", Vector2(89, 87), 128.0)
 	buffetero = personaje(Vector2(240, 104), Vector2(14, 24), Color(0.95, 0.95, 0.95), "El del buffet", _buffetero)
 	buffetero.punto_llegada_relativo = Vector2(0, 40)
-	var vitrina := bloque(Vector2(330, 126), Vector2(50, 14), Color(0.85, 0.92, 0.95), "", "Las medialunas", _vitrina)
+	var vitrina := bloque(Vector2(330, 126), Vector2(50, 14), NADA, "", "Las medialunas", _vitrina)
 	vitrina.punto_llegada_relativo = Vector2(0, 18)
 	var lugares := [Vector2(200, 170), Vector2(176, 186)]
 	var colores := [Color(0.75, 0.55, 0.45), Color(0.5, 0.6, 0.8)]
@@ -29,8 +34,10 @@ func construir() -> void:
 		fila.append(c)
 	# Mesas
 	for m in [Vector2(100, 210), Vector2(380, 214)]:
-		bloque(m, Vector2(40, 14), Color(0.7, 0.55, 0.4), "", "")
-	salida = bloque(Vector2(240, 270), Vector2(70, 10), Color(0.5, 0.38, 0.3), "SALIR", "Volver al patio", _salir)
+		bloque(m, Vector2(40, 14), NADA, "", "")
+		Capas.poner(mundo, "buffet_mesa.png", Vector2(m.x - 21, m.y - 26), m.y)
+	# La puerta (con su felpudo) está pintada en el fondo.
+	salida = bloque(Vector2(240, 270), Vector2(70, 10), NADA, "", "Volver al patio", _salir)
 	salida.punto_llegada_relativo = Vector2(0, -16)
 	marcas = {"puerta": Vector2(240, 250), "mostrador": Vector2(240, 150)}
 
@@ -111,17 +118,4 @@ func _salir() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 480, 120), Color(0.95, 0.88, 0.75))          # pared
-	draw_rect(Rect2(0, 114, 480, 6), Color(0.75, 0.6, 0.45))
-	draw_rect(Rect2(0, 120, 480, 150), Color(0.8, 0.7, 0.58))          # piso
-	for x in range(0, 481, 24):
-		draw_line(Vector2(x, 120), Vector2(x, 270), Color(0, 0, 0, 0.05))
-	# La pizarra de precios
-	draw_rect(Rect2(150, 40, 90, 56), Color(0.22, 0.3, 0.25))
-	for i in 4:
-		draw_line(Vector2(158, 52 + i * 12), Vector2(230 - (i % 2) * 20, 52 + i * 12), Color(0.9, 0.9, 0.85, 0.7), 1.0)
-	# La heladera con las cuarenta Cocas cerradas
-	draw_rect(Rect2(370, 30, 50, 84), Color(0.85, 0.2, 0.2))
-	for y in range(40, 108, 12):
-		for x in range(376, 416, 8):
-			draw_rect(Rect2(x, y, 5, 9), Color(0.25, 0.12, 0.1))
+	draw_texture(FONDO, Vector2.ZERO)    # con la pizarra de precios y la heladera de las Cocas

@@ -18,6 +18,9 @@ const MAX_CLIENTES := 6
 const ZONA_PASEO := Rect2(40, 116, 400, 120)
 const TIPOS := ["normal", "normal", "normal", "apurado", "apurado", "auriculares", "pareja"]
 const PASTO := Rect2(26, 182, 150, 72)
+const Capas := preload("res://scripts/zonas/rifas/capas.gd")
+const FONDO := preload(Capas.A + "patio_fondo.png")
+const NADA := Color(0, 0, 0, 0)      ## bloques pintados en el fondo: no se ven, pero se pueden tocar
 const COLORES := [Color(0.85, 0.6, 0.35), Color(0.5, 0.7, 0.75), Color(0.7, 0.55, 0.8), Color(0.6, 0.75, 0.45),
 		Color(0.9, 0.7, 0.5), Color(0.75, 0.45, 0.45), Color(0.45, 0.55, 0.8), Color(0.8, 0.8, 0.45)]
 
@@ -40,29 +43,35 @@ var _pista_auriculares := false
 
 func construir() -> void:
 	limites = Rect2(20, 104, 440, 150)
-	puerta_aula = bloque(Vector2(70, 96), Vector2(46, 62), Color(0.55, 0.4, 0.3), "AULA 12", "Aula 12", _entrar_aula)
-	puerta_biblio = bloque(Vector2(172, 96), Vector2(46, 62), Color(0.42, 0.52, 0.38), "BIBLIO", "Biblioteca", _entrar_biblio)
-	puerta_buffet = bloque(Vector2(300, 96), Vector2(46, 62), Color(0.75, 0.5, 0.3), "BUFFET", "Buffet", _entrar_buffet)
-	var kiosco := bloque(Vector2(414, 100), Vector2(54, 44), Color(0.6, 0.65, 0.75), "FOTOCOPIAS", "Fotocopiadora",
-			_fotocopias)
+	# Las puertas (con sus carteles), el kiosco, la cartelera, el bebedero y los apuntes del grupo
+	# están pintados en el fondo.
+	puerta_aula = bloque(Vector2(70, 96), Vector2(46, 62), NADA, "", "Aula 12", _entrar_aula)
+	puerta_biblio = bloque(Vector2(172, 96), Vector2(46, 62), NADA, "", "Biblioteca", _entrar_biblio)
+	puerta_buffet = bloque(Vector2(300, 96), Vector2(46, 62), NADA, "", "Buffet", _entrar_buffet)
+	var kiosco := bloque(Vector2(414, 100), Vector2(54, 44), NADA, "", "Fotocopiadora", _fotocopias)
 	kiosco.punto_llegada_relativo = Vector2(-10, 14)
 	fotocopiador = personaje(Vector2(414, 116), Vector2(12, 21), Color(0.95, 0.8, 0.45), "El de la fotocopiadora",
 			_fotocopias)
 	fotocopiador.punto_llegada_relativo = Vector2(-16, 4)
 	fotocopiador.mirando = -1.0
-	var cartelera := bloque(Vector2(236, 60), Vector2(36, 24), Color(0.86, 0.74, 0.5), "", "Cartelera", _cartelera)
+	var cartelera := bloque(Vector2(236, 60), Vector2(36, 24), NADA, "", "Cartelera", _cartelera)
 	cartelera.punto_llegada_relativo = Vector2(0, 50)
-	var bebedero := bloque(Vector2(356, 100), Vector2(12, 16), Color(0.7, 0.8, 0.86), "", "Bebedero", _bebedero)
+	var bebedero := bloque(Vector2(356, 100), Vector2(12, 16), NADA, "", "Bebedero", _bebedero)
 	bebedero.punto_llegada_relativo = Vector2(-14, 8)
 	# El grupo de estudio, sentado en el pasto alrededor de los apuntes.
-	bloque(Vector2(100, 214), Vector2(26, 10), Color(0.97, 0.97, 0.92), "", "Los apuntes del grupo", _grupo)
+	bloque(Vector2(100, 214), Vector2(26, 10), NADA, "", "Los apuntes del grupo", _grupo)
 	var lugares := [Vector2(78, 208), Vector2(100, 200), Vector2(124, 208), Vector2(100, 228)]
 	for i in lugares.size():
 		var g := personaje(lugares[i], Vector2(12, 17), COLORES[(i + 3) % COLORES.size()], "Grupo de estudio", _grupo)
 		g.mirando = 1.0 if i == 0 else (-1.0 if i == 2 else 0.0)
 		g.punto_llegada_relativo = Vector2(0, 14)
 		grupo.append(g)
-	bloque(Vector2(330, 244), Vector2(60, 8), Color(0.55, 0.4, 0.3), "", "")   # el banco
+	bloque(Vector2(330, 244), Vector2(60, 8), NADA, "", "")   # el banco (respaldo en el fondo, asiento en capa)
+	Capas.poner(mundo, "patio_banco_asiento.png", Vector2(299, 232), 244.0)
+	Capas.poner(mundo, "patio_arbol.png", Vector2(188, 192), 250.0)
+	Capas.poner(mundo, "patio_arbol.png", Vector2(432, 142), 200.0)
+	Capas.poner(mundo, "patio_paloma.png", Vector2(384, 150), 158.0)
+	Capas.poner(mundo, "patio_paloma.png", Vector2(398, 156), 164.0)
 	hambriento = personaje(Vector2(330, 238), Vector2(12, 18), Color(0.6, 0.6, 0.85), "Alguien con hambre", _hambriento)
 	hambriento.punto_llegada_relativo = Vector2(-18, 4)
 	for i in MAX_CLIENTES:
@@ -485,22 +494,4 @@ func _bebedero() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 480, 96), Color(0.86, 0.8, 0.72))           # el edificio
-	for y in range(8, 92, 10):
-		for x in range(0 if (y / 10) % 2 == 0 else -12, 480, 24):
-			draw_rect(Rect2(x, y, 23, 9), Color(0.82, 0.74, 0.65), false, 1.0)
-	draw_rect(Rect2(0, 90, 480, 6), Color(0.6, 0.55, 0.5))            # zócalo
-	draw_rect(Rect2(0, 96, 480, 174), Color(0.84, 0.8, 0.72))         # las baldosas del patio
-	for x in range(0, 481, 30):
-		draw_line(Vector2(x, 96), Vector2(x, 270), Color(0, 0, 0, 0.05))
-	for y in range(96, 271, 30):
-		draw_line(Vector2(0, y), Vector2(480, y), Color(0, 0, 0, 0.05))
-	draw_rect(PASTO, Color(0.55, 0.75, 0.45))                         # el pasto del grupo
-	draw_rect(PASTO, Color(0.4, 0.6, 0.35), false, 1.0)
-	for arbol in [Vector2(212, 250), Vector2(456, 200)]:              # unos árboles
-		draw_rect(Rect2(arbol.x - 3, arbol.y - 14, 6, 14), Color(0.5, 0.35, 0.25))
-		draw_circle(arbol + Vector2(0, -22), 13, Color(0.4, 0.62, 0.38))
-	for x in [120, 236, 360]:                                          # ventanas
-		if x != 236:
-			draw_rect(Rect2(x - 14, 30, 28, 24), Color(0.7, 0.86, 0.96))
-			draw_rect(Rect2(x - 14, 30, 28, 24), Color(0.5, 0.55, 0.65), false, 1.0)
+	draw_texture(FONDO, Vector2.ZERO)

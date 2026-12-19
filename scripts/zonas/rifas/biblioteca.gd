@@ -10,6 +10,9 @@ const RUIDO_LADRIDO := 35.0
 
 ## Los gestos de la mímica y las reacciones están en `dialogos/rifas.txt` (mimica_paso_1, 2, 3…).
 const NOMBRES := ["Mati", "Flor", "Juanchi"]
+const Capas := preload("res://scripts/zonas/rifas/capas.gd")
+const FONDO := preload(Capas.A + "biblioteca_fondo.png")
+const NADA := Color(0, 0, 0, 0)      ## muebles que se ven en su capa
 
 var bibliotecaria: Personaje
 var estudiantes: Array = []
@@ -33,9 +36,12 @@ func construir() -> void:
 	limites = Rect2(30, 100, 420, 155)
 	bibliotecaria = personaje(Vector2(410, 112), Vector2(13, 22), Color(0.6, 0.42, 0.7), "Bibliotecaria")
 	bibliotecaria.mirando = -1.0
-	bloque(Vector2(410, 124), Vector2(46, 14), Color(0.5, 0.35, 0.25))
-	bloque(Vector2(155, 164), Vector2(120, 14), Color(0.55, 0.4, 0.28))
-	bloque(Vector2(300, 210), Vector2(120, 14), Color(0.55, 0.4, 0.28))
+	bloque(Vector2(410, 124), Vector2(46, 14), NADA)
+	bloque(Vector2(155, 164), Vector2(120, 14), NADA)
+	bloque(Vector2(300, 210), Vector2(120, 14), NADA)
+	Capas.poner(mundo, "biblio_escritorio.png", Vector2(386, 94), 124.0)
+	Capas.poner(mundo, "biblio_mesa_1.png", Vector2(94, 134), 164.0)
+	Capas.poner(mundo, "biblio_mesa_2.png", Vector2(239, 180), 210.0)
 	var posiciones := [Vector2(120, 156), Vector2(190, 156), Vector2(270, 202)]
 	var colores := [Color(0.85, 0.55, 0.4), Color(0.95, 0.75, 0.4), Color(0.45, 0.65, 0.85)]
 	for i in posiciones.size():
@@ -45,7 +51,8 @@ func construir() -> void:
 	var dormido := personaje(Vector2(335, 202), Vector2(12, 20), Color(0.6, 0.6, 0.65), "Alguien durmiendo", _dormido)
 	dormido.de_espaldas = true
 	dormido.punto_llegada_relativo = Vector2(0, 22)
-	var salir := bloque(Vector2(240, 270), Vector2(70, 10), Color(0.5, 0.38, 0.3), "SALIR", "Volver al patio", _salir)
+	# La puerta (con su felpudo) está pintada en el fondo.
+	var salir := bloque(Vector2(240, 270), Vector2(70, 10), NADA, "", "Volver al patio", _salir)
 	salir.punto_llegada_relativo = Vector2(0, -16)
 	marcas = {"puerta": Vector2(240, 250)}
 
@@ -316,21 +323,7 @@ func _salir() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 480, 100), Color(0.78, 0.74, 0.68))         # pared
-	draw_rect(Rect2(0, 100, 480, 170), Color(0.55, 0.62, 0.55))       # alfombra
-	# Estantes con libros (siempre iguales gracias a la semilla)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	for x in range(16, 460, 64):
-		draw_rect(Rect2(x, 40, 56, 56), Color(0.45, 0.3, 0.2))
-		for fila in 3:
-			var bx := x + 3.0
-			while bx < x + 52:
-				var ancho := rng.randf_range(3, 6)
-				var alto := rng.randf_range(11, 15)
-				var c := Color.from_hsv(rng.randf(), 0.45, 0.75)
-				draw_rect(Rect2(bx, 40 + fila * 18 + (17 - alto), ancho, alto), c)
-				bx += ancho + 1
+	draw_texture(FONDO, Vector2.ZERO)    # los estantes ya están; la franja del medidor quedó libre
 	# Barra de ruido
 	var barra := Rect2(196, 30, 110, 8)
 	draw_string(ThemeDB.fallback_font, Vector2(160, 37), "RUIDO", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.35, 0.2, 0.2))
