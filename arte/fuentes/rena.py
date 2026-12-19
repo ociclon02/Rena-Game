@@ -28,6 +28,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from duna import cambiar, hoja, ampliar, CREMA, TINTA  # noqa: E402
+from duna import gif_animaciones  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "personajes" / "rena"
@@ -504,6 +505,256 @@ CAMINA_DERECHA = [
 ]
 
 # ======================================================================
+#  ANIMACIONES NUEVAS (19/12/2026): correr y sentada de costado.
+#  Todo lo de arriba queda como estaba.
+# ======================================================================
+def pierna_corta(g, n):
+    """La pierna de frente acortada n px (levantada): primero se va la piel
+    (hasta 3 filas) y después caña de la bota."""
+    return sin_filas(g, *range(1, 1 + min(n, 3)), *range(5, 5 + max(0, n - 3)))
+
+
+def brazo_doblado(g, piel):
+    """Brazo de frente con el codo doblado: la manga y `piel` filas de antebrazo."""
+    return g[:5] + g[5:4 + piel] + g[-1:]
+
+
+# ---------- correr de frente y de espaldas ----------
+# Cuatro cuadros: en el aire (todo sube 1 px, una pierna adelante y la otra
+# bien recogida), apoyo (baja 1 px), y lo mismo con la otra pierna. Los
+# brazos van doblados y se alternan al revés que las piernas.
+def _partes_corre(dy, corta_izq, corta_der, brazos):
+    y_p = Y_PIERNAS + min(dy, 0)          # en el aire las piernas suben con el cuerpo
+    b_izq = brazo_doblado(BRAZO_F_IZQ, 3 if brazos > 0 else 2 if brazos == 0 else 1)
+    b_der = brazo_doblado(BRAZO_F_DER, 3 if brazos < 0 else 2 if brazos == 0 else 1)
+    return [(pierna_corta(PIERNA_F_IZQ, corta_izq), 7, y_p),
+            (pierna_corta(PIERNA_F_DER, corta_der), 13, y_p),
+            (POLLERA_F, 5, Y_POLLERA + dy)], [(b_izq, 5, Y_BRAZOS + dy), (b_der, 17, Y_BRAZOS + dy)]
+
+
+def frente_corre(dy=0, corta_izq=0, corta_der=0, brazos=0, cuerpo=CUERPO_F):
+    abajo, brazos_ = _partes_corre(dy, corta_izq, corta_der, brazos)
+    return cuadro(*abajo, (cuerpo, 5, Y_CUERPO + dy), *brazos_, (CABEZA_F, 6, Y_CABEZA + dy))
+
+
+def espaldas_corre(dy=0, corta_izq=0, corta_der=0, brazos=0, dx_pelo=0):
+    abajo, brazos_ = _partes_corre(dy, corta_izq, corta_der, brazos)
+    return cuadro(*abajo, (TORSO_E, 5, Y_CUERPO + dy), *brazos_,
+                  (PELO_E[N_PELO_FIJO:], 7 + dx_pelo, Y_CUERPO + N_PELO_FIJO + dy),
+                  (PELO_E[:N_PELO_FIJO], 7, Y_CUERPO + dy),
+                  (CABEZA_E, 6, Y_CABEZA + dy))
+
+
+CORRE_ABAJO = [
+    frente_corre(-1, 0, 4, -1, CUERPO_F_PASO_IZQ),
+    frente_corre(1, 0, 2, 0),
+    frente_corre(-1, 4, 0, 1, CUERPO_F_PASO_DER),
+    frente_corre(1, 2, 0, 0),
+]
+CORRE_ARRIBA = [
+    espaldas_corre(-1, 0, 4, -1, 1),
+    espaldas_corre(1, 0, 2, 0, 0),
+    espaldas_corre(-1, 4, 0, 1, -1),
+    espaldas_corre(1, 2, 0, 0, 0),
+]
+
+# ---------- correr de perfil ----------
+# El tronco y la cabeza van 1 px adelantados (inclinada), el pelo queda atrás.
+# zancada adelante (rodilla arriba): cadera en las columnas 6..8; va en x=6
+PIERNA_P_ZANCADA = grilla("""
+......SSs.......
+......ssss......
+.......ssss.....
+........sslbB...
+..........lbB...
+..........lbB...
+..........lbB...
+...........lbB..
+...........lbB..
+...........lbbb.
+...........bBBB.
+................
+................
+""")
+# la de atrás, con el talón arriba después de empujar: cadera en las columnas 10..12; x=2
+PIERNA_P_EMPUJE = grilla("""
+..........SSs...
+..........sss...
+.........sss....
+.........sss....
+........lbB.....
+......llbbB.....
+...llbbbbB......
+..lbbbBB........
+..lbB...........
+...B............
+................
+................
+................
+""")
+# la que pasa por abajo del cuerpo, con la rodilla adelante; x=8 como las de caminar
+PIERNA_P_PASANDO = grilla("""
+....SSs.....
+....ssss....
+.....sss....
+.....sss....
+.....lbB....
+....lbbB....
+....lbB.....
+...lbbB.....
+...lbB......
+..lbbB......
+..bBB.......
+............
+............
+""")
+# brazos doblados; x=11 (+1 de inclinación), como BRAZO_P
+BRAZO_P_CORRE_ADELANTE = grilla("""
+.uu.....
+.uuT....
+.uuT....
+..uuT...
+...uTss.
+....sSs.
+........
+""")
+BRAZO_P_CORRE_MEDIO = grilla("""
+.uu.....
+.uuT....
+.uuT....
+.uuT....
+.uTT....
+..ss....
+..sSs...
+...ss...
+""")
+# codo atrás: esta grilla va 2 px más a la izquierda (x=9 +1)
+BRAZO_P_CORRE_ATRAS = grilla("""
+...uu...
+...uuT..
+..uuT...
+.uuT....
+uuT.....
+usS.....
+.ssS....
+""")
+
+
+def perfil_corre(dy=0, cerca=PIERNA_P_RECTA, x_cerca=8, lejos=PIERNA_P_RECTA, x_lejos=8,
+                 brazo=BRAZO_P_CORRE_MEDIO, x_brazo=11, dx_pelo=-1):
+    y_p = Y_PIERNAS + min(dy, 0)
+    return cuadro((lejana(lejos), x_lejos - 1, y_p), (cerca, x_cerca, y_p),
+                  (POLLERA_P, 8, Y_POLLERA + dy),
+                  (TORSO_P, 11, Y_CUERPO + dy),
+                  (PELO_P[N_PELO_FIJO:], 7 + dx_pelo, Y_CUERPO + N_PELO_FIJO + dy),
+                  (PELO_P[:N_PELO_FIJO], 8, Y_CUERPO + dy),
+                  (brazo, x_brazo + 1, Y_BRAZOS + dy), (CABEZA_P, 7, Y_CABEZA + dy))
+
+
+CORRE_DERECHA = [
+    perfil_corre(-1, PIERNA_P_ZANCADA, 6, PIERNA_P_EMPUJE, 2, BRAZO_P_CORRE_ATRAS, 9, -1),
+    perfil_corre(1, PIERNA_P_RECTA, 8, PIERNA_P_PASANDO, 8, BRAZO_P_CORRE_MEDIO, 11, 0),
+    perfil_corre(-1, PIERNA_P_EMPUJE, 2, PIERNA_P_ZANCADA, 6, BRAZO_P_CORRE_ADELANTE, 11, -1),
+    perfil_corre(1, PIERNA_P_PASANDO, 8, PIERNA_P_RECTA, 8, BRAZO_P_CORRE_MEDIO, 11, 0),
+]
+
+# ---------- sentada de costado ----------
+# En el piso (pasto): la cola apoya en la fila 46, las rodillas arriba y la
+# mano sobre la rodilla. Todo el cuerpo va 3 px a la izquierda para que entren
+# las piernas. En el banco: los muslos horizontales y las botas colgando; el
+# asiento del banco tiene que quedar en la fila Y_ASIENTO_BANCO.
+POLLERA_SENTADA = grilla("""
+........wwW....
+......wwwwwW...
+....wwwwwwWcW..
+..wwwwwwwcWW...
+.wwwwwwwWWc....
+wwWwwwWwwW.....
+cWWcWWcWWc.....
+""")
+# rodilla arriba y bota apoyada; x=14, y=36
+PIERNA_SENTADA = grilla("""
+....ss...
+...sslbB.
+..ss.lbB.
+.....lbB.
+.....lbB.
+.....lbB.
+.....lbB.
+.....lbB.
+.....lbB.
+.....lbbb
+.....bBBB
+""")
+BRAZO_SENTADA = grilla("""
+.uu.......
+.uuT......
+.uuT......
+..uuT.....
+..uuTT....
+....ssss..
+......sSs.
+""")
+
+
+def sentada_piso(dy=0, cabeza=CABEZA_P):
+    dx, y0 = -3, 15            # corrimiento de todo el cuerpo respecto de parada
+    return cuadro((lejana(PIERNA_SENTADA), 13, 35), (POLLERA_SENTADA, 5, 40),
+                  (PIERNA_SENTADA, 14, 36),
+                  (TORSO_P, 10 + dx, Y_CUERPO + y0 + dy),
+                  (PELO_P, 7 + dx, Y_CUERPO + y0 + dy),
+                  (BRAZO_SENTADA, 11 + dx, Y_BRAZOS + y0 + dy),
+                  (cabeza, 6 + dx, Y_CABEZA + y0 + dy))
+
+
+SENTADA_DERECHA = [sentada_piso(), sentada_piso(1, CABEZA_P_PARPADEO)]
+
+Y_ASIENTO_BANCO = 38           # fila del cuadro donde va el asiento (10 px sobre el piso)
+POLLERA_BANCO = grilla("""
+..wwwwwwwwwW..
+.wwwwwwwwwwwW.
+.cWWcWWcWWcWW.
+wwwwwwwwwwwwwW
+wWwwwWwwwWwwWc
+""")
+# rodilla y bota colgando; x=15, y=34
+PIERNA_BANCO = grilla("""
+..ss..
+..sss.
+..sss.
+..lbB.
+..lbB.
+..lbB.
+..lbB.
+..lbB.
+..lbB.
+..lbB.
+..lbbb
+..bBBB
+""")
+
+
+def sentada_banco(dy=0, cabeza=CABEZA_P):
+    dx, y0 = -3, 5
+    return cuadro((lejana(PIERNA_BANCO), 14, 34), (PIERNA_BANCO, 15, 35),
+                  (POLLERA_BANCO, 5, 33),
+                  (TORSO_P, 10 + dx, Y_CUERPO + y0 + dy),
+                  (PELO_P, 7 + dx, Y_CUERPO + y0 + dy),
+                  (BRAZO_P_ADELANTE, 11 + dx, Y_BRAZOS + y0 + dy),
+                  (cabeza, 6 + dx, Y_CABEZA + y0 + dy))
+
+
+SENTADA_BANCO_DERECHA = [sentada_banco(), sentada_banco(1, CABEZA_P_PARPADEO)]
+
+NUEVAS = {
+    "rena_corre_abajo": CORRE_ABAJO,
+    "rena_corre_arriba": CORRE_ARRIBA,
+    "rena_corre_derecha": CORRE_DERECHA,
+    "rena_sentada_derecha": SENTADA_DERECHA,
+    "rena_sentada_banco_derecha": SENTADA_BANCO_DERECHA,
+}
+
+# ======================================================================
 #  RETRATOS 96x96 (calcados de las fotos, en rena_retratos.py)
 # ======================================================================
 from rena_retratos import RETRATOS  # noqa: E402
@@ -519,6 +770,7 @@ HOJAS = {
     "rena_quieta_derecha": QUIETA_DERECHA,
     "rena_camina_derecha": CAMINA_DERECHA,
 }
+HOJAS.update(NUEVAS)
 
 
 def preview(hojas, retratos):
@@ -527,6 +779,9 @@ def preview(hojas, retratos):
     filas = [
         [(n, ampliar(hojas[n], ESCALA)) for n in ("rena_quieta_abajo", "rena_camina_abajo", "rena_quieta_arriba")],
         [(n, ampliar(hojas[n], ESCALA)) for n in ("rena_camina_arriba", "rena_quieta_derecha", "rena_camina_derecha")],
+        [(n, ampliar(hojas[n], ESCALA)) for n in ("rena_corre_abajo", "rena_corre_derecha")],
+        [(n, ampliar(hojas[n], ESCALA)) for n in ("rena_corre_arriba", "rena_sentada_derecha",
+                                                  "rena_sentada_banco_derecha")],
     ]
     nombres = list(retratos)
     for i in range(0, len(nombres), 3):
@@ -570,6 +825,9 @@ def main():
         r.save(SALIDA / f"rena_retrato_{n}.png")
     preview(hojas, retratos).save(SALIDA / "preview_rena.png")
     gif_caminatas(SALIDA / "preview_rena_camina.gif")
+    gif_animaciones(SALIDA / "preview_rena_nuevas.gif",
+                    [CORRE_ABAJO, CORRE_DERECHA, CORRE_ARRIBA, SENTADA_DERECHA, SENTADA_BANCO_DERECHA],
+                    tam=(ANCHO, ALTO), escala=ESCALA)
     print("Listo:", ", ".join(sorted(p.name for p in SALIDA.iterdir())))
 
 

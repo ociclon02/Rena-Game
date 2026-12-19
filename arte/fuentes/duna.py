@@ -368,6 +368,257 @@ TODO = [QUIETA_ABAJO, CAMINA_ABAJO, CAMINA_ARRIBA, QUIETA_DERECHA, CAMINA_DERECH
 
 
 # ======================================================================
+#  ANIMACIONES NUEVAS (19/12/2026): correr, llevar, ladrar, sentada de
+#  perfil, acostada y durmiendo. Todo lo de arriba queda como estaba.
+# ======================================================================
+def con_filas(g, filas):
+    """Copia de la grilla con filas enteras cambiadas: {y: 'fila nueva'}."""
+    nuevo = list(g)
+    for y, f in filas.items():
+        assert len(f) == len(g[0]), f"fila {y} mide {len(f)}, no {len(g[0])}: {f!r}"
+        for ch in f:
+            assert ch in RGBA, f"color desconocido {ch!r} en fila {y}"
+        nuevo[y] = f
+    return nuevo
+
+
+# ---------- correr de frente y de espaldas ----------
+# Igual que la caminata pero con más rebote: en el apoyo el cuerpo baja 2 px y
+# una pata queda recogida contra el pecho; entre apoyo y apoyo va en el aire
+# (las dos patas a 1 px del piso). De frente corre con la lengua afuera.
+PATA_F_RECOGIDA = grilla("""
+offo
+owwo
+oooo
+""")
+CABEZA_F_LENGUA = con_filas(CABEZA_F, {14: "......oofwwPPWfoo......."})
+
+
+def frente_corre(dy=0, izq=PATA_F_CORTA, der=PATA_F_CORTA, cola=COLA_F_1, cabeza=CABEZA_F_LENGUA):
+    y_patas = 19 + (dy > 1)
+    return cuadro((cola, 16, 14 + dy), (TRONCO_F, 0, 15 + dy),
+                  (izq, 6, y_patas), (der, 13, y_patas), (cabeza, 0, dy))
+
+
+def espaldas_corre(dy=0, izq=PATA_F_CORTA, der=PATA_F_CORTA, dx_cola=0):
+    y_patas = 19 + (dy > 1)
+    return cuadro((TRONCO_E, 0, 13 + dy), (izq, 6, y_patas), (der, 13, y_patas),
+                  (COLA_E, 10 + dx_cola, 15 + dy), (CABEZA_E, 0, dy))
+
+
+CORRE_ABAJO = [
+    frente_corre(2, PATA_F_CORTA, PATA_F_RECOGIDA, COLA_F_2),
+    frente_corre(0),
+    frente_corre(2, PATA_F_RECOGIDA, PATA_F_CORTA, COLA_F_2),
+    frente_corre(0),
+]
+CORRE_ARRIBA = [
+    espaldas_corre(2, PATA_F_CORTA, PATA_F_RECOGIDA, 1),
+    espaldas_corre(0, dx_cola=0),
+    espaldas_corre(2, PATA_F_RECOGIDA, PATA_F_CORTA, -1),
+    espaldas_corre(0, dx_cola=0),
+]
+
+# ---------- correr de perfil (galope) ----------
+# Cuatro cuadros: estirada en el aire, caen las manos, recogida (las cuatro
+# patas juntas bajo la panza) e impulso con las de atrás.
+PATA_P_EST_ADELANTE = grilla("""
+....offo....
+....offfoo..
+.....offffoo
+......ooowwo
+.........oo.
+............
+............
+""")
+PATA_P_EST_ATRAS = grilla("""
+....offo....
+..oofffo....
+oofffoo.....
+owwooo......
+.oo.........
+............
+............
+""")
+PATA_P_REC_ADELANTE = grilla("""
+....offo....
+....offfo...
+.....offfo..
+......offo..
+......owwwo.
+......ooooo.
+............
+""")
+PATA_P_REC_ATRAS = grilla("""
+....offo....
+...offo.....
+..offo......
+.offo.......
+.owwo.......
+.oooo.......
+............
+""")
+COLA_P_RECTA = grilla("""
+.....
+.....
+ooo..
+okkoo
+oookk
+""")
+
+
+def perfil_corre(dy=0, cd=PATA_P_RECTA, ct=PATA_P_RECTA, ld=None, lt=None,
+                 cola=COLA_P_RECTA, tronco=TRONCO_P, dy_cola=0, x_ct=0, x_lt=3):
+    """Como perfil(), pero las patas acompañan al cuerpo (suben y bajan con él).
+    Las lejanas repiten la pose de las cercanas si no se dice otra cosa."""
+    ld = cd if ld is None else ld
+    lt = ct if lt is None else lt
+    return cuadro((lejana(lt), x_lt, 16 + dy), (lejana(ld), 6, 16 + dy),
+                  (tronco, 0, dy), (cola, 0, 8 + dy + dy_cola),
+                  (ct, x_ct, 17 + dy), (cd, 9, 17 + dy))
+
+
+CORRE_DERECHA = [
+    perfil_corre(0, PATA_P_EST_ADELANTE, PATA_P_EST_ATRAS),
+    perfil_corre(1, PATA_P_ALZADA, PATA_P_EST_ATRAS, dy_cola=-1),
+    perfil_corre(1, PATA_P_REC_ATRAS, PATA_P_REC_ADELANTE, x_ct=-2, x_lt=1),
+    perfil_corre(0, PATA_P_EST_ADELANTE, PATA_P_ATRAS, x_ct=-2, x_lt=1, dy_cola=-1),
+]
+
+# ---------- llevar algo en la boca ----------
+# La caminata de perfil con la boca entreabierta. El objeto NO va dibujado:
+# se pega encima en el juego (o con `con_objeto`), colgando de BOCA_P.
+TRONCO_P_LLEVA = con_filas(TRONCO_P, {
+    11: "........okkffffffwwOOOoo",
+    12: "...oooooookfffffwwwwwwo.",
+    13: "..okggggkVvvvvvvvoooooo.",
+})
+BOCA_P = (20, 11)            # píxel de la boca (cuadro sin bajar), mirando a la derecha
+LLEVA_DY = [1, 0, 1, 0]      # cuánto baja la cabeza en cada cuadro de LLEVA_DERECHA
+LLEVA_DERECHA = [
+    perfil(1, PATA_P_ADELANTE, PATA_P_ATRAS, PATA_P_ATRAS, PATA_P_ADELANTE, tronco=TRONCO_P_LLEVA),
+    perfil(0, PATA_P_RECTA, PATA_P_ALZADA, PATA_P_ALZADA, PATA_P_RECTA, tronco=TRONCO_P_LLEVA, dy_cola=1),
+    perfil(1, PATA_P_ATRAS, PATA_P_ADELANTE, PATA_P_ADELANTE, PATA_P_ATRAS, tronco=TRONCO_P_LLEVA),
+    perfil(0, PATA_P_ALZADA, PATA_P_RECTA, PATA_P_RECTA, PATA_P_ALZADA, tronco=TRONCO_P_LLEVA, dy_cola=1),
+]
+# Objeto de muestra (una media), sólo para la preview. Su "agarre" es el
+# píxel (2, 0): ese punto va en BOCA_P + (0, dy del cuadro).
+OBJETO_MEDIA = grilla("""
+.ooo..
+.owo..
+.oPo..
+.opo..
+.opoo.
+.oppPo
+..ooo.
+""")
+AGARRE_MEDIA = (2, 0)
+
+
+def con_objeto(cuadros, objeto=OBJETO_MEDIA, agarre=AGARRE_MEDIA, dys=LLEVA_DY, boca=BOCA_P):
+    """Copia de los cuadros con el objeto colgando de la boca."""
+    salida = []
+    for c, dy in zip(cuadros, dys):
+        c = c.copy()
+        pegar(c, objeto, boca[0] - agarre[0], boca[1] + dy - agarre[1])
+        salida.append(c)
+    return salida
+
+
+# ---------- ladrar ----------
+# Dos cuadros: toma aire (agachada, boca cerrada) y "¡guau!" (sube 1 px con la
+# boca abierta). Para un ladrido: cuadro 1 un instante y volver al 0.
+TRONCO_P_LADRA = con_filas(TRONCO_P, {
+    11: "........okkffffffwRRRRoo",
+    12: "...oooooookfffffwwRPPo..",
+    13: "..okggggkVvvvvvvvowwwo..",
+    14: "..okkgkkkkkkkkfswoooo...",
+})
+LADRA_DERECHA = [
+    perfil(1, cola=COLA_P_MEDIA),
+    perfil(0, PATA_P_ALZADA, ld=PATA_P_ALZADA, tronco=TRONCO_P_LADRA),
+]
+CABEZA_F_LADRA = con_filas(CABEZA_F, {
+    13: ".....offwwwnwwwFfo......",
+    14: "......oofoRPRofoo.......",
+}) + grilla("""
+.........owwwo..........
+..........ooo...........
+""")
+LADRA_ABAJO = [
+    frente(1, cola=COLA_F_2),
+    frente(0, cabeza=CABEZA_F_LADRA),
+]
+
+# ---------- sentada de perfil ----------
+# La cabeza y el collar son los de TRONCO_P (filas 0 a 11); cambia el cuerpo.
+CABEZA_P_SOLA = TRONCO_P[:12]
+CABEZA_P_SOLA_PARPADEO = TRONCO_P_PARPADEO[:12]
+CABEZA_P_SOLA_DORMIDA = cambiar(CABEZA_P_SOLA, {(16, 9): "O", (17, 9): "O"})
+CUERPO_SENTADA_P = grilla("""
+.......okkkfffffwwoooooo
+......okkVvvvvvvvo......
+.....okgkkkkkkfswo......
+.....okggkkkkffwwo......
+....okgggkkkkffwwo......
+....okggkkkkkfffwo......
+...okkgkkkkfkoffo.......
+...okkkkkfffkoffo.......
+..okkkkffffffoffo.......
+..okkkfffffffoffo.......
+..offfffffwwwowwwo......
+..oooooooooooooooo......
+""")
+
+
+def sentada_p(cabeza=CABEZA_P_SOLA, y_cola=18):
+    return cuadro((COLA_P_MEDIA, 0, y_cola), (CUERPO_SENTADA_P, 0, 12), cabeza)
+
+
+SENTADA_DERECHA = [sentada_p(), sentada_p(CABEZA_P_SOLA_PARPADEO, 19)]
+
+# ---------- acostada y durmiendo ----------
+# Hecha un bollito: el lomo es un montículo detrás de la cabeza, que apoya el
+# hocico sobre una mano. La base (fila 23) es donde toca la cama o el piso.
+LOMO_ACOSTADA = grilla("""
+....ooooooo.............
+..ookggggkkoo...........
+.okkggmggkkkko..........
+.okgggggkkkkkko.........
+okkggkkkkkkkkkko........
+okkkkkkkkkkkkkko........
+okkkkkkkkkkkkkko........
+offkkkkkkkkkkkko........
+offfkkkkkkkkkkko........
+offffkkkkkkkkkko........
+offfffkkkkkkkooooooooooo
+okkkkffffwwwofffffwwwwwo
+.oooooooooooooooooooooo.
+""")
+
+
+def acostada(cabeza=CABEZA_P_SOLA, dy_lomo=0):
+    lomo = LOMO_ACOSTADA if not dy_lomo else LOMO_ACOSTADA[:4] + LOMO_ACOSTADA[5:]
+    return cuadro((lomo, 0, 11 + dy_lomo), (cabeza, 0, 9))
+
+
+ACOSTADA_DERECHA = [acostada(), acostada(CABEZA_P_SOLA_PARPADEO)]
+DUERME_DERECHA = [acostada(CABEZA_P_SOLA_DORMIDA), acostada(CABEZA_P_SOLA_DORMIDA, 1)]
+
+NUEVAS = {
+    "duna_corre_abajo": CORRE_ABAJO,
+    "duna_corre_arriba": CORRE_ARRIBA,
+    "duna_corre_derecha": CORRE_DERECHA,
+    "duna_lleva_derecha": LLEVA_DERECHA,
+    "duna_ladra_derecha": LADRA_DERECHA,
+    "duna_ladra_abajo": LADRA_ABAJO,
+    "duna_sentada_derecha": SENTADA_DERECHA,
+    "duna_acostada_derecha": ACOSTADA_DERECHA,
+    "duna_duerme_derecha": DUERME_DERECHA,
+}
+
+
+# ======================================================================
 #  RETRATOS 64x64
 # ======================================================================
 # Los retratos de diálogo son semi-realistas y se dibujan con otra técnica
@@ -387,6 +638,7 @@ HOJAS = {
     "duna_sentada_abajo": SENTADA_ABAJO,
     "duna_olfatea_derecha": OLFATEA_DERECHA,
 }
+HOJAS.update(NUEVAS)
 ESCALA = 6
 TINTA = (0x6B, 0x3E, 0x2E, 255)
 
@@ -395,10 +647,12 @@ def ampliar(img, e=ESCALA):
     return img.resize((img.width * e, img.height * e), Image.NEAREST)
 
 
-def preview(hojas, retratos):
+def preview(hojas, retratos, muestras=None):
+    """muestras: hojas que se ven en la preview pero no son archivos del juego."""
     fuente = ImageFont.load_default()
     margen, alto_rotulo = 12, 14
     bloques = [(n, ampliar(h)) for n, h in hojas.items()]
+    bloques += [(n, ampliar(h)) for n, h in (muestras or {}).items()]
     bloques += [(f"duna_retrato_{n}", ampliar(r)) for n, r in retratos.items()]
     # filas: se van acomodando hasta ~900 px de ancho
     filas, fila, ancho = [], [], margen
@@ -417,11 +671,29 @@ def preview(hojas, retratos):
     for f in filas:
         x = margen
         for n, b in f:
-            d.text((x, y), n + ".png", fill=TINTA, font=fuente)
+            d.text((x, y), n if n.startswith("(") else n + ".png", fill=TINTA, font=fuente)
             img.paste(b, (x, y + alto_rotulo), b)
             x += b.width + margen
         y += max(b.height for _, b in f) + alto_rotulo + margen
     return img
+
+
+def gif_animaciones(ruta, animaciones, por_fila=5, paso=100, tam=(24, 24), escala=ESCALA):
+    """Un GIF con varias animaciones a la vez, en grilla. Las de 4 cuadros
+    cambian en cada paso; las de 2 (o 1) cada dos pasos, más tranquilas."""
+    margen = 12
+    w, h = tam[0] * escala + margen, tam[1] * escala + margen
+    n_filas = -(-len(animaciones) // por_fila)
+    cuadros = []
+    for t in range(8):
+        img = Image.new("RGBA", (min(len(animaciones), por_fila) * w + margen,
+                                 n_filas * h + margen), CREMA)
+        for j, c in enumerate(animaciones):
+            i = t % 4 if len(c) == 4 else (t // 2) % len(c)
+            b = ampliar(c[i], escala)
+            img.paste(b, (margen + (j % por_fila) * w, margen + (j // por_fila) * h), b)
+        cuadros.append(img.convert("RGB").convert("P", palette=Image.ADAPTIVE, colors=64))
+    cuadros[0].save(ruta, save_all=True, append_images=cuadros[1:], duration=paso, loop=0)
 
 
 def gif_caminatas(ruta):
@@ -446,8 +718,14 @@ def main():
     retratos = {n: f() for n, f in RETRATOS.items()}
     for n, r in retratos.items():
         r.save(SALIDA / f"duna_retrato_{n}.png")
-    preview(hojas, retratos).save(SALIDA / "preview_duna.png")
+    muestras = {"(muestra) duna_lleva_derecha + una media pegada en BOCA_P":
+                hoja(con_objeto(LLEVA_DERECHA))}
+    preview(hojas, retratos, muestras).save(SALIDA / "preview_duna.png")
     gif_caminatas(SALIDA / "preview_duna_camina.gif")
+    gif_animaciones(SALIDA / "preview_duna_nuevas.gif",
+                    [CORRE_ABAJO, CORRE_DERECHA, CORRE_ARRIBA, con_objeto(LLEVA_DERECHA),
+                     LLEVA_DERECHA, LADRA_DERECHA, LADRA_ABAJO, SENTADA_DERECHA,
+                     ACOSTADA_DERECHA, DUERME_DERECHA])
     print("Listo:", ", ".join(sorted(p.name for p in SALIDA.iterdir())))
 
 
