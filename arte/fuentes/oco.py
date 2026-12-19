@@ -12,8 +12,21 @@ en toda la animación.
 Escala: Oco es el más alto y ocupa el cuadro entero (contorno de la fila 0 a
 la 47, 48 px; Rena mide 44). La cintura le queda en la fila 23.
 
-Ropa: la de "Diario" de la ficha (buzo gris con capucha, jean ancho celeste,
-zapatillas blancas con detalle verde y suela de goma).
+Ropa: la de "Diario" de la ficha, v2 del 19/12/2026, según la foto
+referencias/oco/oco_ropa_base_buzo_crema.jpg: buzo crema/hueso con capucha,
+bolsillo canguro y un estampado chiquito oscuro en el pecho; jean cargo ancho
+azul medio con bolsillos a los costados de la pierna; zapatillas blancas con
+detalles beige. (La v1 era un buzo gris que Oco no tiene, y los cordones con
+el bolsillo armaban una carita triste en el pecho: por eso ya no hay cordones
+y el bolsillo es una línea recta.)
+
+Otras ropas: las de "Ropa por época" de la ficha están en oco_ropas.py (chaco,
+madero, grupo, invierno), con el mismo mecanismo que Rena: este archivo se
+vuelve a ejecutar una vez por ropa con la variable ROPA puesta y `_vestir`
+cambia las partes de ropa justo antes de armar los cuadros. Salen en
+personajes/oco_<ropa>/oco_<ropa>_<animacion>_<direccion>.png.
+  python3 arte/fuentes/oco.py            todo (diario + ropas + previews)
+  python3 arte/fuentes/oco.py chaco      sólo esa ropa
 
 Diferencias de silueta con Rena, a propósito, para que se lea "él":
   * buzo largo y holgado: tapa la cadera (llega a la fila 25) y la manga le
@@ -28,6 +41,12 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from duna import cambiar, hoja, ampliar, CREMA, TINTA  # noqa: E402
+from duna import gif_animaciones  # noqa: E402
+from oco_ropas import ROPAS, PALETA_ROPAS, OSCURECER_ROPAS  # noqa: E402
+
+# Qué ropa se está armando. Importado o ejecutado normal es "diario";
+# `hojas_de_ropa` vuelve a ejecutar el archivo con ROPA ya definida.
+ROPA = globals().get("ROPA", "diario")
 
 RAIZ = Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "personajes" / "oco"
@@ -43,14 +62,16 @@ PALETA = {
     # piel (la de la guía), rubor y boca
     "s": "#f6d3b8", "S": "#e8b096", "p": "#eeb09a", "m": "#c8766c",
     "E": "#4a2f2a",                                   # ojos
-    # buzo gris cálido (violáceo, nada de gris neutro): sombra, base, luz
-    "T": "#5d5262", "t": "#7b6f80", "u": "#9a8d9c",
-    "c": "#b5a9b4",                                   # capucha / cordones
-    # jean celeste: sombra, base, luz
-    "J": "#6a82b4", "j": "#8eaad6", "l": "#b6cbea",
-    # zapatillas: blanco, su sombra, detalle verde y suela de goma
-    "w": "#fff8e8", "W": "#f3e6cf", "v": "#6f9a5a", "g": "#c98552", "G": "#9c5b3a",
+    # buzo crema/hueso: sombra, base, luz
+    "T": "#cdb088", "t": "#ecdcbc", "u": "#fbf0d8",
+    "c": "#dcc7a0",                                   # capucha (un tono más tostado)
+    # jean cargo azul medio: sombra, base, luz
+    "J": "#4f6a9c", "j": "#6f8ec2", "l": "#97b3dc",
+    # zapatillas: blanco, su sombra, detalle beige y suela
+    "w": "#fff8e8", "W": "#f3e6cf", "v": "#d2b78f", "g": "#dcc7a0", "G": "#b99a72",
 }
+assert not set(PALETA) & set(PALETA_ROPAS), "letra repetida entre PALETA y PALETA_ROPAS"
+PALETA.update(PALETA_ROPAS)       # colores de las otras ropas (diario no los usa)
 RGBA = {c: (None if v is None else tuple(int(v[i:i + 2], 16) for i in (1, 3, 5)) + (255,))
         for c, v in PALETA.items()}
 
@@ -102,9 +123,30 @@ def cuadro(*capas):
     return contornear(img)
 
 
+_VESTIDAS = set()
+
+
+def _vestir(g):
+    """Cambia en `g` (los globals del módulo) las partes que la ropa actual
+    redefine. Se llama después de definir cada grupo de partes y antes de las
+    funciones que arman los cuadros. Con ROPA == "diario" no hace nada."""
+    for nombre, v in ROPAS[ROPA].items():
+        if nombre not in g or nombre in _VESTIDAS:
+            continue
+        if isinstance(v, dict):                      # la misma parte, recoloreada
+            t = str.maketrans(v)
+            nueva = [f.translate(t) for f in g[nombre]]
+        elif callable(v):
+            nueva = v(g[nombre])
+        else:
+            nueva = list(v)
+        g[nombre] = grilla("\n".join(nueva))          # valida letras y ancho
+        _VESTIDAS.add(nombre)
+
+
 def lejana(g):
     """La misma pierna, del lado de allá: más oscura."""
-    t = str.maketrans({"l": "j", "j": "J", "w": "W", "g": "G"})
+    t = str.maketrans({"l": "j", "j": "J", "w": "W", "g": "G", **OSCURECER_ROPAS})
     return [f.translate(t) for f in g]
 
 
@@ -120,18 +162,19 @@ Y_CABEZA, Y_CUERPO, Y_BRAZOS, Y_CADERA, Y_PIERNAS = 1, 11, 13, 26, 31
 #  DE FRENTE (abajo)
 # ======================================================================
 # Cabeza: 10 de ancho (columnas 7..16), 10 de alto. Va en x=6.
-# El jopo: raya a la izquierda (de quien mira), volumen arriba y el flequillo
-# cayendo en diagonal hacia la derecha sobre la frente.
+# Pelo corto peinado hacia arriba y al costado (v2): volumen arriba, más alto
+# del lado derecho de quien mira, y la frente despejada. Sonrisa cerrada de 2 px. (Se probaron cejas oscuras de
+# 1 px: pegadas a los ojos le daban cara de enojado, igual que a Rena.)
 CABEZA_F = grilla("""
-...hhHHHD...
-..hhHHHHHD..
-.hhHHHHHHHD.
-.hHsshHHHDD.
-.HssssshHHD.
+....hhHHHD..
+..hhHhHHHHD.
+.hHHhHHHHHD.
+.HhssssssHD.
+.DssssssssD.
 .SssEssEssS.
 .SssEssEssS.
 .spsssssspS.
-.sssmwwmsSS.
+.ssssmmssSS.
 ..ssssssSS..
 """)
 CABEZA_F_PARPADEO = cambiar(CABEZA_F, {(4, 5): "s", (7, 5): "s"})
@@ -142,15 +185,15 @@ CUERPO_F = grilla("""
 .....SssS.....
 .uutccSSccttT.
 uutttccccttTTT
+...uttccttT...
 ...uttttttT...
-...utcttctT...
-...utcttctT...
+...uttEEttT...
+...uttEEttT...
 ...uttttttT...
 ...uttttttT...
 ...uttttttT...
-...utTTTTtT...
-...uTttttTT...
-...uTttttTT...
+...uTTTTTTT...
+...uttttttT...
 ...uttttttT...
 ...uttttttT...
 ...TTTTTTTT...
@@ -204,10 +247,10 @@ PIERNA_F_IZQ = grilla("""
 .ljjJ
 .ljjJ
 .ljjJ
-.ljjJ
-.ljjJ
-.ljjJ
-.ljjJ
+lJJjJ
+lljjJ
+lljjJ
+JJJjJ
 .ljjJ
 .ljjJ
 .ljjJ
@@ -222,10 +265,10 @@ PIERNA_F_DER = grilla("""
 ljjJ.
 ljjJ.
 ljjJ.
-ljjJ.
-ljjJ.
-ljjJ.
-ljjJ.
+ljJJJ
+ljjjJ
+ljjjJ
+ljJJJ
 ljjJ.
 ljjJ.
 ljjJ.
@@ -236,6 +279,9 @@ wwwwW
 wwwvW
 ggggG
 """)
+
+
+_vestir(globals())
 
 
 def frente(dy=0, corta_izq=0, corta_der=0, brazos=0, cabeza=CABEZA_F):
@@ -309,6 +355,9 @@ PIERNA_E_IZQ = cambiar(PIERNA_F_IZQ, {(1, 14): "w"})
 PIERNA_E_DER = cambiar(PIERNA_F_DER, {(3, 14): "w"})
 
 
+_vestir(globals())
+
+
 def espaldas(dy=0, corta_izq=0, corta_der=0, brazos=0):
     izq = sin_filas(PIERNA_E_IZQ, *range(1, 1 + corta_izq))
     der = sin_filas(PIERNA_E_DER, *range(1, 1 + corta_der))
@@ -334,17 +383,17 @@ CAMINA_ARRIBA = [
 #  DE PERFIL (derecha)
 # ======================================================================
 # x=6: cráneo en las columnas 7..16, la nariz sobresale en la 17.
-# El jopo avanza por delante de la frente; oreja a la vista.
+# Pelo peinado hacia arriba (más alto adelante), frente despejada y oreja a la vista.
 CABEZA_P = grilla("""
-...hhHHHHh..
-..hhHHHHHHHh
-.hhHHHHHHHHh
-.hHHHHHHHhs.
-.HHHHHHHsss.
-.HHHHHDssEs.
-.DHHHSSssEs.
-..DHDsssssss
-...Dssspssm.
+....hHHHHh..
+..hhHHHHHHh.
+.hHHHHHHHHh.
+.HHHHHHHhss.
+.HHHHHHssss.
+.DHHHDsssEs.
+..DHSSsssEs.
+..DDssssssss
+...Sssspssm.
 ....Ssssss..
 """)
 CABEZA_P_PARPADEO = cambiar(CABEZA_P, {(9, 5): "s"})
@@ -429,10 +478,10 @@ PIERNA_P_RECTA = grilla("""
 ....ljjjJ...
 ....ljjjJ...
 ....ljjjJ...
+....lJJJJ...
 ....ljjjJ...
 ....ljjjJ...
-....ljjjJ...
-....ljjjJ...
+....lJJJJ...
 ....ljjjJ...
 ....ljjjJ...
 ....ljjjJ...
@@ -499,6 +548,9 @@ PIERNA_P_ALZADA = grilla("""
 """)
 
 
+_vestir(globals())
+
+
 def perfil(dy=0, cerca=PIERNA_P_RECTA, lejos=PIERNA_P_RECTA, brazo=BRAZO_P,
            cabeza=CABEZA_P):
     return cuadro((lejana(lejos), 7, Y_PIERNAS), (cerca, 8, Y_PIERNAS),
@@ -519,6 +571,289 @@ CAMINA_DERECHA = [
 ]
 
 # ======================================================================
+#  ANIMACIONES NUEVAS (19/12/2026): correr, sentado de costado (en el pasto
+#  y en un banco) y sentado de espaldas en un banco.
+# ======================================================================
+def pierna_corta(g, n):
+    """La pierna de frente acortada n px (levantada): se le sacan filas de jean."""
+    return sin_filas(g, *range(1, 1 + n))
+
+
+def brazo_doblado(g, n):
+    """Brazo de frente con el codo doblado: media manga, `n` filas de antebrazo
+    y la mano."""
+    return g[:6] + g[6:6 + n] + g[-2:]
+
+
+# ---------- correr de frente y de espaldas ----------
+# Cuatro cuadros: en el aire (una pierna adelante y la otra bien recogida),
+# apoyo (el cuerpo baja 2 px), y lo mismo con la otra pierna. Oco ocupa el
+# cuadro entero, así que no puede subir: en el aire el cuerpo queda en su
+# lugar y son los pies los que se despegan 1 px del piso. Los brazos van
+# doblados y se alternan al revés que las piernas.
+def _partes_corre(dy, corta_izq, corta_der, brazos, izq, der):
+    b_izq = brazo_doblado(BRAZO_F_IZQ, 3 if brazos > 0 else 2 if brazos == 0 else 1)
+    b_der = brazo_doblado(BRAZO_F_DER, 3 if brazos < 0 else 2 if brazos == 0 else 1)
+    return ([(pierna_corta(izq, corta_izq), 6, Y_PIERNAS),
+             (pierna_corta(der, corta_der), 13, Y_PIERNAS)],
+            [(b_izq, 5, Y_BRAZOS + dy), (b_der, 17, Y_BRAZOS + dy)])
+
+
+def frente_corre(dy=0, corta_izq=0, corta_der=0, brazos=0):
+    piernas, brazos_ = _partes_corre(dy, corta_izq, corta_der, brazos, PIERNA_F_IZQ, PIERNA_F_DER)
+    return cuadro(*piernas, (CADERA_F, 7, Y_CADERA + dy), (CUERPO_F, 5, Y_CUERPO + dy),
+                  *brazos_, (CABEZA_F, 6, Y_CABEZA + dy))
+
+
+def espaldas_corre(dy=0, corta_izq=0, corta_der=0, brazos=0):
+    piernas, brazos_ = _partes_corre(dy, corta_izq, corta_der, brazos, PIERNA_E_IZQ, PIERNA_E_DER)
+    return cuadro(*piernas, (CADERA_E, 7, Y_CADERA + dy), (TORSO_E, 5, Y_CUERPO + dy),
+                  *brazos_, (CABEZA_E, 6, Y_CABEZA + dy))
+
+
+CORRE_ABAJO = [
+    frente_corre(0, 1, 5, -1),
+    frente_corre(2, 0, 2, 0),
+    frente_corre(0, 5, 1, 1),
+    frente_corre(2, 2, 0, 0),
+]
+CORRE_ARRIBA = [
+    espaldas_corre(0, 1, 5, -1),
+    espaldas_corre(2, 0, 2, 0),
+    espaldas_corre(0, 5, 1, 1),
+    espaldas_corre(2, 2, 0, 0),
+]
+
+# ---------- correr de perfil ----------
+# El tronco y la cabeza van 1 px adelantados (inclinado).
+# zancada adelante (rodilla arriba): cadera en las columnas 6..10; va en x=6
+PIERNA_P_ZANCADA = grilla("""
+......ljjjJ.....
+......ljjjjJ....
+.......ljjjjJ...
+........ljjjjJ..
+.........ljjjJ..
+..........ljjJ..
+..........ljjJ..
+..........ljjJ..
+..........ljjJ..
+..........ljjJ..
+..........ljjJw.
+..........wwwww.
+..........wwvwW.
+..........ggggg.
+................
+................
+""")
+# la de atrás, con el talón arriba después de empujar: cadera en las columnas 10..14; x=2
+PIERNA_P_EMPUJE = grilla("""
+..........ljjjJ.
+..........ljjjJ.
+.........ljjjJ..
+.........ljjjJ..
+........ljjjJ...
+........ljjjJ...
+.......ljjjJ....
+..wwlljjjjJ.....
+.gwwjjjjjJ......
+.gvwjJJJJ.......
+..gwW...........
+................
+................
+................
+................
+................
+""")
+# la que pasa por abajo del cuerpo, con la rodilla adelante; x=8 como las de caminar
+PIERNA_P_PASANDO = grilla("""
+....ljjjJ...
+....ljjjJ...
+....ljjjjJ..
+.....ljjjJ..
+.....ljjjJ..
+.....ljjjJ..
+....ljjjJ...
+....ljjjJ...
+...ljjjJ....
+...ljjjJ....
+..ljjjJ.....
+..wwwww.....
+.gwwvwW.....
+..ggggg.....
+............
+............
+""")
+# brazos doblados (manga larga, asoma la mano); x=11 (+1 de inclinación), como BRAZO_P
+BRAZO_P_CORRE_ADELANTE = grilla("""
+.uuu.....
+.uutT....
+.uutT....
+.uutT....
+..uuttT..
+..uutttss
+...TTTTsS
+.........
+""")
+BRAZO_P_CORRE_MEDIO = grilla("""
+.uuu.....
+.uutT....
+.uutT....
+.uutT....
+.uutT....
+.uuttT...
+..utTss..
+..TTTsS..
+""")
+# codo atrás: esta grilla va 2 px más a la izquierda (x=9 +1)
+BRAZO_P_CORRE_ATRAS = grilla("""
+...uuu...
+...uutT..
+..uutT...
+.uutT....
+uutT.....
+uuttT....
+.uTTss...
+..TTsS...
+""")
+
+
+_vestir(globals())
+
+
+def perfil_corre(dy=0, cerca=PIERNA_P_RECTA, x_cerca=8, lejos=PIERNA_P_RECTA, x_lejos=8,
+                 brazo=BRAZO_P_CORRE_MEDIO, x_brazo=11):
+    y_p = Y_PIERNAS - (dy == 0)          # en el aire los pies se despegan 1 px
+    return cuadro((lejana(lejos), x_lejos - 1, y_p), (cerca, x_cerca, y_p),
+                  (CADERA_P, 11, Y_CADERA + dy),
+                  (TORSO_P, 9, Y_CUERPO + dy),
+                  (brazo, x_brazo + 1, Y_BRAZOS + dy), (CABEZA_P, 7, Y_CABEZA + dy))
+
+
+CORRE_DERECHA = [
+    perfil_corre(0, PIERNA_P_ZANCADA, 6, PIERNA_P_EMPUJE, 2, BRAZO_P_CORRE_ATRAS, 9),
+    perfil_corre(2, PIERNA_P_RECTA, 8, PIERNA_P_PASANDO, 8, BRAZO_P_CORRE_MEDIO, 11),
+    perfil_corre(0, PIERNA_P_EMPUJE, 2, PIERNA_P_ZANCADA, 6, BRAZO_P_CORRE_ADELANTE, 11),
+    perfil_corre(2, PIERNA_P_PASANDO, 8, PIERNA_P_RECTA, 8, BRAZO_P_CORRE_MEDIO, 11),
+]
+
+# ---------- sentado de costado ----------
+# En el piso (pasto): la cola apoya en la fila 46, las rodillas arriba y la
+# mano sobre la rodilla. Todo el cuerpo va 3 px a la izquierda para que entren
+# las piernas. Sentado queda 1 px más alto que Rena (ella: cabeza en la fila 19).
+# el jean que asoma debajo del buzo; x=6, y=44
+ASIENTO_PISO = grilla("""
+.ljjjjjjj
+ljjjjjjjJ
+JJJJJJJJJ
+""")
+# muslo en diagonal hasta la rodilla, canilla derecha y zapatilla apoyada; x=12, y=35
+PIERNA_SENTADO = grilla("""
+......ljjJ.
+.....ljjjJ.
+....ljjjjJ.
+...ljjjjjJ.
+..ljjjJjjJ.
+.ljjjJljjJ.
+ljjjJ.ljjJ.
+jjjJ..ljjJ.
+jjJ...ljjJ.
+J.....wwwww
+......wwvwW
+......ggggg
+""")
+# brazo estirado con la mano sobre la rodilla; x=8, y=31
+BRAZO_SENTADO = grilla("""
+.uuu.......
+.uutT......
+.uuttT.....
+..uutttT...
+...uTTTtss.
+.....TTTsS.
+""")
+
+Y_ASIENTO_BANCO = 38           # fila del cuadro donde va el asiento (igual que Rena)
+# En el banco: la cola apoya en la fila 37, el muslo horizontal y la canilla
+# colgando hasta el piso (es alto: los pies le llegan). x=6, y=33
+PIERNA_BANCO = grilla("""
+.........ljjjj..
+.ljjjjjjjjjjjjJ.
+ljjjjjjjjjjjjjJ.
+ljjjjjjjjjjjjjJ.
+JJJJJJJJJJljjjJ.
+..........ljjJ..
+..........ljjJ..
+..........ljjJ..
+..........ljjJ..
+..........ljjJ..
+..........ljjJ..
+..........wwwww.
+..........wwvwW.
+..........ggggg.
+""")
+# De espaldas en el banco se ve la cola del jean apoyada, un poco más ancha
+# que la cadera; x=6, y=34 (filas 34..37)
+CADERA_BANCO_E = grilla("""
+.ljjjjjjjjJ.
+ljjjjjjjjjJJ
+ljjjjJjjjjJJ
+JJJJJJJJJJJJ
+""")
+
+
+_vestir(globals())
+
+
+def sentado_piso(dy=0, cabeza=CABEZA_P):
+    dx, y0 = -3, 18            # corrimiento de todo el cuerpo respecto de parado
+    return cuadro((lejana(PIERNA_SENTADO), 11, 34), (ASIENTO_PISO, 6, 44),
+                  (PIERNA_SENTADO, 12, 35),
+                  (TORSO_P, 8 + dx, Y_CUERPO + y0 + dy),
+                  (BRAZO_SENTADO, 8, Y_BRAZOS + y0 + dy),
+                  (cabeza, 6 + dx, Y_CABEZA + y0 + dy))
+
+
+SENTADO_DERECHA = [sentado_piso(), sentado_piso(1, CABEZA_P_PARPADEO)]
+
+
+def sentado_banco(dy=0, cabeza=CABEZA_P):
+    dx, y0 = -3, 8
+    # de la pierna de allá sólo asoma la canilla (el muslo queda tapado)
+    lejos = ["." * 9 + f[9:] for f in lejana(PIERNA_BANCO)]
+    return cuadro((lejos, 5, 33), (PIERNA_BANCO, 6, 33),
+                  (TORSO_P, 8 + dx, Y_CUERPO + y0 + dy),
+                  (BRAZO_P_ADELANTE, 11 + dx, Y_BRAZOS + y0 + dy),
+                  (cabeza, 6 + dx, Y_CABEZA + y0 + dy))
+
+
+SENTADO_BANCO_DERECHA = [sentado_banco(), sentado_banco(1, CABEZA_P_PARPADEO)]
+
+
+# ---------- sentado de espaldas (mirando el cielo desde un banco) ----------
+# Visto de atrás: cabeza, espalda, brazos a los costados y la cola apoyada en
+# la fila 37 (el asiento va en la 38, como en sentado_banco). De ahí para
+# abajo no se dibuja nada: las piernas cuelgan del otro lado y las tapa el
+# banco. El respaldo, si el banco tiene, lo dibuja la escena POR DELANTE del
+# personaje. Dos cuadros: respiración (la espalda y la cabeza bajan 1 px).
+def sentado_espaldas(dy=0):
+    y0 = 8
+    return cuadro((TORSO_E, 5, Y_CUERPO + y0 + dy),
+                  (CADERA_BANCO_E, 6, 34),
+                  (BRAZO_F_IZQ, 5, Y_BRAZOS + y0 + dy), (BRAZO_F_DER, 17, Y_BRAZOS + y0 + dy),
+                  (CABEZA_E, 6, Y_CABEZA + y0 + dy))
+
+
+SENTADO_ESPALDAS = [sentado_espaldas(), sentado_espaldas(1)]
+
+NUEVAS = {
+    "oco_corre_abajo": CORRE_ABAJO,
+    "oco_corre_arriba": CORRE_ARRIBA,
+    "oco_corre_derecha": CORRE_DERECHA,
+    "oco_sentado_derecha": SENTADO_DERECHA,
+    "oco_sentado_banco_derecha": SENTADO_BANCO_DERECHA,
+    "oco_sentado_espaldas": SENTADO_ESPALDAS,
+}
+
+# ======================================================================
 #  SALIDA
 # ======================================================================
 HOJAS = {
@@ -529,6 +864,51 @@ HOJAS = {
     "oco_quieto_derecha": QUIETO_DERECHA,
     "oco_camina_derecha": CAMINA_DERECHA,
 }
+HOJAS.update(NUEVAS)
+
+# Con otra ropa los archivos llevan el prefijo de su carpeta: oco_chaco_...
+PREFIJO = "oco" if ROPA == "diario" else f"oco_{ROPA}"
+if ROPA != "diario":
+    assert _VESTIDAS == set(ROPAS[ROPA]), f"partes sin usar: {set(ROPAS[ROPA]) - _VESTIDAS}"
+    HOJAS = {PREFIJO + n[len("oco"):]: c for n, c in HOJAS.items()}
+
+
+def hojas_de_ropa(ropa):
+    """{nombre de archivo sin .png: [cuadros]} de Oco con esa ropa."""
+    if ropa == ROPA:
+        return HOJAS
+    import runpy
+    return runpy.run_path(str(Path(__file__).resolve()), init_globals={"ROPA": ropa},
+                          run_name="oco_ropa")["HOJAS"]
+
+
+def guardar_ropa(ropa):
+    """Escribe el set completo de hojas en personajes/oco_<ropa>/."""
+    carpeta = RAIZ / "personajes" / f"oco_{ropa}"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    cuadros = hojas_de_ropa(ropa)
+    for n, c in cuadros.items():
+        hoja(c).save(carpeta / f"{n}.png")
+    return cuadros
+
+
+def preview_ropas(por_ropa):
+    """Las ropas lado a lado: quieto de frente, de perfil y de espaldas."""
+    fuente = ImageFont.load_default()
+    margen, alto_rotulo = 12, 14
+    w, h = ANCHO * ESCALA, ALTO * ESCALA
+    anims = ("quieto_abajo", "quieto_derecha", "quieto_arriba")
+    img = Image.new("RGBA", (len(por_ropa) * (w + margen) + margen,
+                             len(anims) * (h + margen) + alto_rotulo + margen), CREMA)
+    d = ImageDraw.Draw(img)
+    for i, (ropa, cuadros) in enumerate(por_ropa.items()):
+        x = margen + i * (w + margen)
+        pre = "oco" if ropa == "diario" else f"oco_{ropa}"
+        d.text((x, margen), ropa, fill=TINTA, font=fuente)
+        for j, anim in enumerate(anims):
+            b = ampliar(cuadros[f"{pre}_{anim}"][0], ESCALA)
+            img.paste(b, (x, margen + alto_rotulo + j * (h + margen)), b)
+    return img
 
 
 def preview(hojas):
@@ -537,6 +917,9 @@ def preview(hojas):
     filas = [
         [(n, ampliar(hojas[n], ESCALA)) for n in ("oco_quieto_abajo", "oco_camina_abajo", "oco_quieto_arriba")],
         [(n, ampliar(hojas[n], ESCALA)) for n in ("oco_camina_arriba", "oco_quieto_derecha", "oco_camina_derecha")],
+        [(n, ampliar(hojas[n], ESCALA)) for n in ("oco_corre_abajo", "oco_corre_derecha")],
+        [(n, ampliar(hojas[n], ESCALA)) for n in ("oco_corre_arriba", "oco_sentado_derecha",
+                                                  "oco_sentado_banco_derecha", "oco_sentado_espaldas")],
     ]
     W = max(sum(b.width + margen for _, b in f) for f in filas) + margen
     H = sum(max(b.height for _, b in f) + alto_rotulo + margen for f in filas) + margen
@@ -599,7 +982,35 @@ def preview_escala():
     return ampliar(img, ESCALA)
 
 
+def preview_espaldas():
+    """Oco y Rena sentados de espaldas en un banco (dibujado acá sólo como
+    guía: asiento en la fila Y_ASIENTO_BANCO y el respaldo por delante)."""
+    rena = Image.open(RAIZ / "personajes" / "rena" / "rena_sentada_espaldas.png").convert("RGBA")
+    img = Image.new("RGBA", (2 * 64, ALTO + 6), (0x2F, 0x35, 0x57, 255))
+    for i in range(2):
+        x0 = i * 64
+        banco = Image.new("RGBA", (64, ALTO + 6), (0, 0, 0, 0))
+        d = ImageDraw.Draw(banco)
+        d.rectangle((5, Y_ASIENTO_BANCO, 58, Y_ASIENTO_BANCO + 3), fill=(0x9C, 0x5B, 0x3A, 255))
+        d.rectangle((8, Y_ASIENTO_BANCO + 4, 10, 47), fill=(0x6B, 0x3E, 0x2E, 255))
+        d.rectangle((53, Y_ASIENTO_BANCO + 4, 55, 47), fill=(0x6B, 0x3E, 0x2E, 255))
+        img.alpha_composite(banco, (x0, 0))
+        img.alpha_composite(SENTADO_ESPALDAS[i], (x0 + 9, 0))
+        img.alpha_composite(rena.crop((i * ANCHO, 0, (i + 1) * ANCHO, ALTO)), (x0 + 31, 0))
+        resp = Image.new("RGBA", (64, ALTO + 6), (0, 0, 0, 0))
+        ImageDraw.Draw(resp).rectangle((5, 30, 58, 32), fill=(0xC9, 0x85, 0x52, 255))
+        img.alpha_composite(resp, (x0, 0))
+    return ampliar(img, ESCALA)
+
+
 def main():
+    pedidas = sys.argv[1:]
+    if pedidas:                                   # sólo las ropas nombradas
+        for ropa in pedidas:
+            assert ropa in ROPAS and ropa != "diario", f"ropa desconocida: {ropa}"
+            guardar_ropa(ropa)
+            print("Listo:", f"personajes/oco_{ropa}/")
+        return
     SALIDA.mkdir(parents=True, exist_ok=True)
     hojas = {n: hoja(c) for n, c in HOJAS.items()}
     for n, h in hojas.items():
@@ -610,7 +1021,21 @@ def main():
         preview_escala().save(SALIDA / "preview_escala_oco_rena_duna.png")
     except FileNotFoundError as e:
         print("Sin preview de escala (falta un PNG de Rena o Duna):", e)
+    gif_animaciones(SALIDA / "preview_oco_nuevas.gif",
+                    [CORRE_ABAJO, CORRE_DERECHA, CORRE_ARRIBA, SENTADO_DERECHA,
+                     SENTADO_BANCO_DERECHA, SENTADO_ESPALDAS],
+                    por_fila=6, tam=(ANCHO, ALTO), escala=ESCALA)
+    try:
+        preview_espaldas().save(SALIDA / "preview_sentados_espaldas.png")
+    except FileNotFoundError as e:
+        print("Sin preview de espaldas (falta el PNG de Rena):", e)
     print("Listo:", ", ".join(sorted(p.name for p in SALIDA.iterdir())))
+    por_ropa = {"diario": HOJAS}
+    for ropa in ROPAS:
+        if ropa != "diario":
+            por_ropa[ropa] = guardar_ropa(ropa)
+            print("Listo:", f"personajes/oco_{ropa}/")
+    preview_ropas(por_ropa).save(RAIZ / "personajes" / "oco_ropas_preview.png")
 
 
 if __name__ == "__main__":

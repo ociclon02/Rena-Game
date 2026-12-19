@@ -230,6 +230,16 @@ PANT_CADERA_P = g("""
 """)
 
 
+# sentada de espaldas en un banco (x=5, filas 33..37): la cola del pantalón
+PANT_ASIENTO_E = g("""
+..1222222223..
+.122222222223.
+.122222222223.
+.122222322223.
+.333333333333.
+""")
+
+
 def pantalon_ancho(luz, base, sombra, zap, zap_sombra, cargo=False):
     m = {"1": luz, "2": base, "3": sombra, "4": zap, "5": zap_sombra}
     izq, der = PANT_PIERNA_F_IZQ, PANT_PIERNA_F_DER
@@ -241,6 +251,7 @@ def pantalon_ancho(luz, base, sombra, zap, zap_sombra, cargo=False):
         "PIERNA_F_IZQ": tr(izq, m),
         "PIERNA_F_DER": tr(der, m),
         "POLLERA_P": tr(PANT_CADERA_P, m),
+        "POLLERA_BANCO_E": tr(PANT_ASIENTO_E, m),
     }
     for n in PIERNAS_P:
         partes[n] = pantalon(luz, base, sombra, zap, zap_sombra)
@@ -367,6 +378,14 @@ CHACO = {
     "POLLERA_P": CHACO_VESTIDO_P,
     "POLLERA_SENTADA": {"w": "x", "W": "z", "c": "Z"},
     "POLLERA_BANCO": {"w": "x", "W": "z", "c": "Z"},
+    # sentada de espaldas: la falda del vestido apoyada en el banco
+    "POLLERA_BANCO_E": g("""
+..xzzzzzzzzZ..
+.xzzzzzzzzzzZ.
+.xzzzzzzzzzzZ.
+xzzzzZzzzzzzZZ
+ZZzZZZzZZZzZZZ
+"""),
 }
 for _n in BRAZOS_P:
     CHACO[_n] = _SIN_MANGA

@@ -129,12 +129,40 @@ static func hoja(asp: String, accion: String, dir: String) -> Texture2D:
 		if accion == "quieta":
 			nombres.append("quieto")
 		for n in nombres:
-			var ruta := "res://arte/personajes/%s/%s_%s_%s.png" % [asp, asp, n, dir]
+			var ruta := "res://arte/personajes/%s/%s_%s_%s.png" % [asp, asp.get_file(), n, dir]
 			if ResourceLoader.exists(ruta):
 				tex = load(ruta)
 				break
 		_hojas[clave] = tex
 	return _hojas[clave]
+
+
+## Quién de la gente genérica (arte/personajes/gente/) hace de cada personaje secundario. Los que no
+## están en la lista reciben uno fijo según su nombre. PROVISORIO: Susana, hasta saber cómo era.
+const ELENCO := {
+	"facu": "persona_05", "joaco": "persona_03", "tincho": "persona_11", "susana": "persona_08",
+	"bibliotecaria": "persona_12", "profe": "persona_09", "el del buffet": "persona_07",
+	"mati": "persona_01", "flor": "persona_10", "juanchi": "persona_11",
+}
+const ADULTOS := ["persona_01", "persona_02", "persona_03", "persona_04", "persona_05", "persona_06",
+	"persona_10", "persona_11", "persona_12"]
+
+
+## El aspecto que le toca a un personaje por su nombre: el suyo propio (rena, oco, duna) o uno de la gente.
+## Los que están acostados (más anchos que altos) siguen como caja.
+static func aspecto_para(nom: String, tam: Vector2) -> String:
+	var propio := nom.get_slice(" ", 0).to_lower()   # "Rena de antes" y "Rena (la de esa época)" son Rena
+	if tiene_sprites(propio):
+		return propio
+	if tam.x > tam.y:
+		return ""
+	var clave := nom.to_lower()
+	for k in ELENCO:
+		if clave.begins_with(k):
+			return "gente/" + ELENCO[k]
+	var asp: String = "gente/" + (("chico_%02d" % (1 + absi(hash(nom)) % 6)) if tam.y < 18.0
+			else ADULTOS[absi(hash(nom)) % ADULTOS.size()])
+	return asp if tiene_sprites(asp) else ""
 
 
 static func tiene_sprites(asp: String) -> bool:

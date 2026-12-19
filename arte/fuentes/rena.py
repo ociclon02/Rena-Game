@@ -801,7 +801,39 @@ def sentada_banco(dy=0, cabeza=CABEZA_P):
 
 SENTADA_BANCO_DERECHA = [sentada_banco(), sentada_banco(1, CABEZA_P_PARPADEO)]
 
+# ---------- sentada de espaldas (mirando el cielo desde un banco) ----------
+# Agregada el 19/12/2026, igual que oco_sentado_espaldas. Vista de atrás:
+# cabeza, la cortina de pelo, la espalda, los brazos a los costados y la
+# pollera apoyada en el asiento (cola en la fila 37, asiento en la
+# Y_ASIENTO_BANCO). De ahí para abajo no se dibuja nada: las piernas cuelgan
+# del otro lado y las tapa el banco. El respaldo, si lo hay, lo dibuja la
+# escena POR DELANTE. Dos cuadros: respiración (espalda y cabeza bajan 1 px).
+# la pollera abierta sobre el asiento; x=5, y=33
+POLLERA_BANCO_E = grilla("""
+..wwwwwwwwwW..
+.wwwwwwwwwwWW.
+.WcWWcWWcWWcW.
+wwwwwwwwwwwwWW
+WcWWcWWcWWcWWc
+""")
+
+
+_vestir(globals())
+
+
+def sentada_espaldas(dy=0):
+    y0 = 5
+    return cuadro((TORSO_E, 5, Y_CUERPO + y0 + dy),
+                  (POLLERA_BANCO_E, 5, 33),
+                  (BRAZO_F_IZQ, 5, Y_BRAZOS + y0 + dy), (BRAZO_F_DER, 17, Y_BRAZOS + y0 + dy),
+                  (PELO_E, 7, Y_CUERPO + y0 + dy),
+                  (CABEZA_E, 6, Y_CABEZA + y0 + dy))
+
+
+SENTADA_ESPALDAS = [sentada_espaldas(), sentada_espaldas(1)]
+
 NUEVAS = {
+    "rena_sentada_espaldas": SENTADA_ESPALDAS,
     "rena_corre_abajo": CORRE_ABAJO,
     "rena_corre_arriba": CORRE_ARRIBA,
     "rena_corre_derecha": CORRE_DERECHA,
