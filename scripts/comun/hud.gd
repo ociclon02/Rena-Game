@@ -77,6 +77,16 @@ func _ready() -> void:
 	raiz.add_child(_boton_ayuda)
 
 
+## Otro nombre para el botón del olfato (en Chaco, Duna todavía no es Duna: es un perro desconocido).
+func set_texto_olfato(t: String) -> void:
+	_boton_olfato.text = t
+	_boton_olfato.tooltip_text = "Si no sabés qué hacer, el perro te muestra el camino."
+
+
+func ocultar_contador() -> void:
+	_panel_contador.visible = false
+
+
 func set_contador(n: int, meta: int) -> void:
 	_panel_contador.visible = true
 	_contador.text = "%s  %d/%d" % [etiqueta_contador, n, meta]

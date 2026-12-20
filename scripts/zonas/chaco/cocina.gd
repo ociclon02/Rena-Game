@@ -33,6 +33,7 @@ var platos := 0
 var quemados := 0
 var _platos_en_mesada := 0               ## los que Santi todavía no se llevó
 var _santi_yendo := false
+var _posando := false                    ## la foto de la pared: los seis platos en fila en la mesada
 var _charlas := {}
 var _t := 0.0
 var _mano: Node2D
@@ -287,10 +288,55 @@ func _despues_de_un_plato() -> void:
 		_charlas["fin"] = true
 		zona.bloqueado = true
 		await get_tree().create_timer(0.6).timeout
+		await _posar_para_la_foto()
 		await Guion.correr("chaco/cocina_fin", self, {"quemados": quemados})
 		zona.flags["cocina"] = true
-		zona.flags["fin_borrador"] = true
 		zona.guardar_progreso()
+		# El almuerzo: una transición corta, y al patio (el rato de relax).
+		await zona.fundir(1.0, 0.6)
+		await Guion.correr("chaco/almuerzo", self, {"quemados": quemados})
+		await zona.cambiar_sala("patio", "comedor")
+
+
+## La foto de la pared del cuarto: los tres en la cocina, con los seis platos en la mesada.
+func _posar_para_la_foto() -> void:
+	await zona.fundir(1.0, 0.4)
+	await get_tree().create_timer(1.6).timeout     # que se vayan las burbujitas
+	_soltar()
+	_platos_en_mesada = META
+	_posando = true
+	zona.santi.set_meta("lleva", false)
+	var lugares := {zona.santi: Vector2(140, 192), zona.rena: Vector2(178, 194), zona.oco: Vector2(214, 192)}
+	for p in lugares:
+		p.frenar()
+		p.seguir_a = null
+		p.position = lugares[p]
+		p.ir_a(lugares[p])
+		p.direccion = "abajo"
+		p.mirando = 0.0
+	zona.duna.seguir_a = null
+	zona.duna.position = Vector2(236, 200)
+	zona.duna.mirando = -1.0
+	await zona.fundir(0.0, 0.4)
+	await get_tree().create_timer(0.5).timeout
+	await _sacar_foto()
+
+
+func _sacar_foto() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	zona.hud.visible = false
+	Pausa.visible = false
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	zona.hud.visible = true
+	Pausa.visible = true
+	if img == null or img.is_empty():
+		return
+	var k := img.get_width() / 480.0
+	img = img.get_region(Rect2i(Vector2i(Vector2(56, 52) * k), Vector2i(Vector2(256, 144) * k)))
+	DirAccess.make_dir_recursive_absolute(Estado.ruta_foto("chaco").get_base_dir())
+	img.save_png(Estado.ruta_foto("chaco"))
 
 
 ## Santi se lleva los platos al comedor (de a uno, ida y vuelta).
@@ -299,13 +345,19 @@ func _santi_lleva() -> void:
 	while _platos_en_mesada > 0 and is_inside_tree():
 		zona.santi.ir_a(marcas.platos + Vector2(16, 4))
 		await zona.santi.llego
+		if _charlas.has("fin"):
+			break
 		_platos_en_mesada -= 1
 		zona.santi.set_meta("lleva", true)
 		zona.santi.ir_a(Vector2(30, 246))
 		await zona.santi.llego
+		if _charlas.has("fin"):
+			break
 		zona.santi.set_meta("lleva", false)
 		zona.santi.ir_a(marcas.santi)
 		await zona.santi.llego
+		if _charlas.has("fin"):
+			break
 		zona.santi.mirando = 1.0
 	_santi_yendo = false
 
@@ -414,7 +466,8 @@ func _draw() -> void:
 		_barra(Vector2(236, 150), 1.0 - oco_cortando / SEG_CORTAR, -1.0)
 	# Los platos que esperan a Santi.
 	for k in _platos_en_mesada:
-		_cosa(self, "plato_lleno", Vector2(128 + 22 * (k % 2), 122 - 5 * int(k / 2.0)), Color(0.95, 0.95, 0.9), Vector2(16, 8))
+		var donde := Vector2(104 + 26 * k, 124) if _posando else Vector2(128 + 22 * (k % 2), 122 - 5 * int(k / 2.0))
+		_cosa(self, "plato_lleno", donde, Color(0.95, 0.95, 0.9), Vector2(16, 8))
 	_encima.queue_redraw()
 
 
@@ -478,7 +531,7 @@ func bot() -> void:
 	await z.bot_esperar_libre()
 	await z.bot_foto("ch05_cocina")
 	var foto_hecha := false
-	while not z.flags.get("fin_borrador", false) and is_inside_tree():
+	while not z.flags.get("cocina", false) and is_inside_tree():
 		if z.bloqueado or Dialogo.activo or z.rena.moviendose:
 			await get_tree().process_frame
 			continue

@@ -14,6 +14,8 @@ extends Zona
 
 const SalaCalle := preload("res://scripts/zonas/chaco/calle.gd")
 const SalaCocina := preload("res://scripts/zonas/chaco/cocina.gd")
+const SalaPatio := preload("res://scripts/zonas/chaco/patio.gd")
+const SalaAula := preload("res://scripts/zonas/chaco/aula.gd")
 const SolHud := preload("res://scripts/zonas/chaco/sol_hud.gd")
 
 const HORA_INICIO := 8.5                 ## 8:30, saliendo del colegio
@@ -45,7 +47,8 @@ func _init() -> void:
 
 
 func crear_salas() -> Dictionary:
-	return {"calle_1": SalaCalle.new(1), "calle_2": SalaCalle.new(2), "cocina": SalaCocina.new()}
+	return {"calle_1": SalaCalle.new(1), "calle_2": SalaCalle.new(2), "cocina": SalaCocina.new(),
+		"patio": SalaPatio.new(), "aula": SalaAula.new()}
 
 
 func sala_inicial() -> String:
@@ -54,6 +57,9 @@ func sala_inicial() -> String:
 		if a.begins_with("--sala=") and a.substr(7) in salas:
 			flags["salida"] = true
 			flags["casa_1"] = true
+			if a.substr(7) in ["patio", "aula"]:
+				flags["cocina_intro"] = true
+				flags["cocina"] = true
 			return a.substr(7)
 	return _sala_guardada if _sala_guardada in salas else "calle_1"
 
@@ -82,6 +88,9 @@ func preparar() -> void:
 	sol_hud.zona = self
 	add_child(sol_hud)
 	hud.con_olfato = true
+	# Duna todavía no existe en la vida de Oco: para todos es un perro desconocido.
+	duna.nombre = Guion.texto("chaco/textos", "perro")
+	hud.set_texto_olfato(Guion.texto("chaco/textos", "olfato"))
 
 
 func progreso_extra() -> Dictionary:
@@ -210,13 +219,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # --- Bot ------------------------------------------------------------------------
 
+## Recorre sala por sala hasta el cierre; el FIN lo imprime el cuarto, cuando aparece la foto nueva.
 func bot() -> void:
-	while is_inside_tree() and not flags.get("fin_borrador", false):
+	while is_inside_tree() and not flags.get("carta_abierta", false):
 		var s: Sala = sala_actual
 		await bot_esperar_sala(s)
 		print("[bot] chaco: sala %s" % s.name)
 		await s.bot()
-		while is_inside_tree() and sala_actual == s and not flags.get("fin_borrador", false):
+		while is_inside_tree() and sala_actual == s and not flags.get("carta_abierta", false):
 			await get_tree().process_frame
-	print("[bot] FIN del recorrido")
-	get_tree().quit()
+	print("[bot] chaco: cierre (relax = %s)" % flags.get("relax", "?"))

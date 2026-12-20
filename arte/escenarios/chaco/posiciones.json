@@ -258,5 +258,122 @@
       ],
       "pie_y": 246
     }
+  },
+  "patio": {
+    "limites": [
+      10,
+      124,
+      460,
+      136
+    ],
+    "capas": {
+      "colegio_columnas": {
+        "esquina": [
+          0,
+          44
+        ],
+        "orden_y": 178
+      },
+      "colegio_mesa_truco": {
+        "esquina": [
+          293,
+          138
+        ],
+        "orden_y": 173
+      },
+      "colegio_mastil": {
+        "esquina": [
+          73,
+          70
+        ],
+        "orden_y": 218
+      },
+      "colegio_arbol": {
+        "esquina": [
+          390,
+          189
+        ],
+        "orden_y": 250
+      }
+    },
+    "marcas": {
+      "entrada": [
+        12,
+        202
+      ],
+      "puerta_mujeres": [
+        170,
+        126
+      ],
+      "puerta_varones": [
+        400,
+        126
+      ],
+      "ventana_mujeres": [
+        229,
+        126
+      ],
+      "mesa_truco": [
+        324,
+        184
+      ],
+      "asiento_1": [
+        307,
+        158
+      ],
+      "asiento_2": [
+        324,
+        158
+      ],
+      "asiento_3": [
+        341,
+        158
+      ],
+      "mastil": [
+        90,
+        218
+      ]
+    },
+    "sombras": [
+      [
+        0,
+        120,
+        479,
+        170
+      ],
+      [
+        394,
+        238,
+        458,
+        257
+      ]
+    ]
+  },
+  "aula": {
+    "limites": [
+      10,
+      114,
+      460,
+      148
+    ],
+    "capas": {},
+    "marcas": {
+      "entrada": [
+        41,
+        256
+      ],
+      "colchoneta_rena": [
+        300,
+        200
+      ],
+      "ventana": [
+        366,
+        108
+      ],
+      "ventilador": [
+        276,
+        2
+      ]
+    }
   }
 }

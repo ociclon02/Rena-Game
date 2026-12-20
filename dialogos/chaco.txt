@@ -5,6 +5,8 @@
 # pero LAS PALABRAS SON BORRADOR. Doña Ramona y sus charlas son inventadas: cambiá todo lo que quieras.
 
 === textos
+perro: Perro desconocido
+olfato: Olfato del perro
 porton: Portón del colegio
 nombre_vecina_1: Doña Ramona
 objetivo_casa_1: Ir a la casa de la galería (y cuidar el agua)
@@ -36,6 +38,26 @@ cocina_no_plancha_llena: Ahí ya hay un bife.
 cocina_no_bifes_basta: Ya están todos los bifes.
 cocina_no_platos: Traé algo para servir.
 cocina_no_crudo: ¡Eso está crudo!
+objetivo_patio: Truco o siesta
+patio_mesa: La mesa del truco
+patio_aula_mujeres: Aula de las mujeres (siesta)
+patio_aula_varones: Aula de los varones
+patio_mastil: El mástil
+objetivo_aula: Tu colchoneta
+aula_colchoneta: Tu colchoneta
+truco_cantar: ¡Truco!
+truco_empieza: Mano a mano. Tiro yo primero.
+truco_retruco: ¡Quiero retruco!
+truco_quiero: Quiero.
+truco_vale_cuatro: ¡Quiero vale cuatro!
+truco_quiero_santi: …Quiero.
+truco_ancho: ¿El ancho de espada? ¿En serio?
+truco_gano: ¡No! Bueno, {puntos} para vos. Revancha a la noche.
+truco_perdio: ¡Ja! {puntos} para mí. Revancha cuando quieras.
+truco_pista: Tocá una carta para tirarla (o 1, 2, 3).
+siesta_grito_truco: ¡Truco!
+siesta_grito_retruco: ¡Quiero retruco!
+siesta_risa: (risas)
 
 
 # Sala: calle_1. Lugares: porton, salida, centro.
@@ -182,4 +204,77 @@ si quemados > 2:
     Santi: Algunos un poquito tostados, pero nadie se va a quejar.
 Oco: Nos salió rico, eh.
 Rena: Nos salió riquísimo.
-Narrador: (Continuará: el almuerzo y la siesta.)
+
+
+# --- El almuerzo y el rato de relax --------------------------------------------------------------------
+# Lo real (Oco, 19/12): después del almuerzo, un ratito de relax: truco o siesta, "nunca juntos" (Oco y
+# Rena nunca pasaban ese rato juntos). Elija lo que elija la jugadora, Oco se va a lo otro.
+# Las palabras son BORRADOR.
+
+# Pantalla en negro. Datos: quemados.
+=== almuerzo
+Narrador: El almuerzo: bifes con papitas para todo el grupo, en las mesas largas del comedor.
+si quemados > 2:
+    Santi: Los tostaditos me los quedo yo.
+Narrador: Después, un ratito de relax: unos juegan al truco y otros duermen la siesta.
+
+
+# Sala: patio. Lugares: entrada, puerta_mujeres, puerta_varones, mesa_truco, mastil.
+=== patio_llegada
+Santi: ¿Quién se prende a un truquito?
+Oco: Yo estoy muerto de sueño… No sé. Depende.
+Narrador: Elegí: la mesa del truco o el aula de las mujeres, a dormir la siesta.
+
+
+=== patio_varones
+Rena: Esa es el aula de los chicos.
+
+
+# El mástil queda plantado para Chaco 2.
+=== patio_mastil
+Rena: La bandera casi no se mueve. No corre nada de viento.
+
+
+# Rena elige el truco: Oco se va a dormir.
+=== truco_antes
+[rena_a_la_mesa]
+Rena: Yo juego.
+Oco: Uh. Entonces yo me voy a tirar un rato.
+[oco_a_dormir]
+Santi: Bueno. Mano a mano.
+
+
+# Datos: gano.
+=== truco_despues
+si gano:
+    Santi: Me ganaste con el ancho escondido. Esto no queda así.
+sino:
+    Santi: Igual jugaste bien, eh.
+Narrador: Del aula de los varones no se escucha nada. Oco duerme la siesta.
+
+
+# Rena elige la siesta: Oco se queda al truco.
+=== siesta_antes
+[rena_a_la_puerta]
+Rena: Yo me voy a dormir un rato.
+Oco: Yo me quedo al truco. ¡Santi, repartí!
+[oco_al_truco]
+
+
+# Sala: aula. [afuera clave]: algo que se escucha por la ventana (textos de arriba).
+=== aula_entrar
+Narrador: Adentro hace todavía más calor. El ventilador gira y no alcanza.
+
+
+=== siesta
+Narrador: La colchoneta está tibia. Por la ventana entra el ruido del patio.
+[afuera siesta_grito_truco]
+[afuera siesta_grito_retruco]
+Narrador: Es la voz de Oco.
+[afuera siesta_risa]
+Narrador: Rena cierra los ojos.
+
+
+# El cierre de Chaco 1 (después viene el pedazo de carta y la vuelta al cuarto).
+=== cierre
+Narrador: (Acá termina Chaco 1. A la tarde vienen los chicos del pueblo: la colonia, la misa y el mástil.)
