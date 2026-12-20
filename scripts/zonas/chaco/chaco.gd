@@ -228,4 +228,4 @@ func bot() -> void:
 		await s.bot()
 		while is_inside_tree() and sala_actual == s and not flags.get("carta_abierta", false):
 			await get_tree().process_frame
-	print("[bot] chaco: cierre (relax = %s)" % flags.get("relax", "?"))
+	print("[bot] chaco: cierre")

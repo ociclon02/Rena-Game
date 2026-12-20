@@ -120,19 +120,16 @@ En Chaco la jugadora **es** la Rena de esa época (sprite `rena_chaco`); el perr
    ("¡Tostadito! Así me gustan"). 💡 A los dos platos, ella le pregunta si está bien porque está callado, y él
    lo esconde: "Concentrado en las papas". Las palabras son borrador.
 5. **Almuerzo y siesta:** cierre de Chaco 1. **El rato de relax: jugaban al truco o dormían la siesta,
-   "nunca juntos"** (Oco, 19/12): **Oco y Rena nunca pasaban ese rato juntos** (confirmado 20/12).
-   - 💡 El almuerzo es una transición corta (los bifes, los quemados comentados). Después, en el patio del
-     colegio, la jugadora elige: **truco** (una mano corta mano a mano con Santi, sin consecuencias si se
-     pierde) o **siesta** (el aula de las mujeres, colchonetas, calor y ventilador). Elija lo que elija, Oco
-     se va a lo otro: si ella juega, él se va a dormir; si ella duerme, por la ventana se lo escucha
-     gritar "¡Quiero retruco!". Chaco 1 termina con esa distancia chiquita después de lo del teatro.
+   "nunca juntos"** (Oco, 19/12). **Rena no jugaba al truco: ni siquiera sabe jugar** (Oco, 20/12). Oco sí
+   jugaba. **Ella dormía la siesta** (Oco, 20/12).
+   - Hecho (20/12): el almuerzo es una transición corta. En el patio del colegio (`patio.gd`, con el mástil
+     plantado para Chaco 2) Oco se sienta al truco con Santi; Rena se va al aula de las mujeres (`aula.gd`),
+     se acuesta, y por la ventana se lo escucha a Oco gritar "¡Quiero retruco!". Después, el pedazo de
+     carta (`dialogos/carta.txt`, sección `chaco`, borrador para que lo escriba Oco) y la vuelta al cuarto.
+     Las palabras son borrador.
+   - ✗ Descartado: una mano de truco jugable para Rena (ella no jugaba).
    - 💡 Foto de la pared: los tres en la cocina con los seis platos (propuesta mía; Oco no la objetó).
-   - **Hecho (20/12):** `patio.gd` (el patio del colegio, con el mástil plantado para Chaco 2), `truco.gd` (una
-     mano mano a mano con Santi: ancho de espada, 3 de copa y 4 de oro contra 2 de basto, 7 de oro y caballo
-     de copa; se puede cantar truco y Santi siempre quiere retruco) y `aula.gd` (la siesta: Rena se acuesta
-     y por la ventana se lo escucha a Oco). Después, el pedazo de carta (`dialogos/carta.txt`, sección
-     `chaco`, borrador para que lo escriba Oco) y la vuelta al cuarto. Las palabras son borrador.
-   - En Chaco el perro se llama "Perro desconocido" al pasar el mouse, y el botón dice "Olfato del perro".
+- En Chaco el perro se llama "Perro desconocido" al pasar el mouse, y el botón dice "Olfato del perro".
 
 - ❓ ¿Alguna persona o charla de las casas que se acuerden?
 - ❓ Cómo era Santi (para dibujarlo y para cómo habla).

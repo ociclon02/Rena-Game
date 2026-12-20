@@ -1,11 +1,8 @@
 extends Sala
 ## El patio del colegio, después del almuerzo: el rato de relax. Unos juegan al truco bajo la galería;
-## otros duermen la siesta en las aulas. Lo real (Oco, 19/12): truco o siesta, "nunca juntos": Oco y
-## Rena nunca pasaban ese rato juntos.
-##
-## El juego: la jugadora elige (la mesa del truco o la puerta del aula de las mujeres) y Oco se va a lo
-## otro. Truco: una mano mano a mano con Santi (`truco.gd`) y se cierra Chaco 1. Siesta: el aula
-## (`aula.gd`), y por la ventana se lo escucha a Oco en el truco.
+## otros duermen la siesta en las aulas. Lo real (Oco, 19/12 y 20/12): truco o siesta, "nunca juntos".
+## Rena no jugaba al truco (ni sabe jugar): Oco se queda al truco con Santi y ella se va a la siesta
+## (`aula.gd`), donde por la ventana se lo escucha a Oco.
 ## El mástil queda plantado acá para Chaco 2.
 ## Plano: arte/escenarios/chaco/posiciones.json, clave "patio" (si no está, usa el de abajo).
 
@@ -20,7 +17,7 @@ const PLANO := {
 }
 
 var plano := {}
-var eligio := ""                         ## "", "truco" o "siesta"
+var a_la_siesta := false
 var _fondo: Texture2D = null
 
 
@@ -51,9 +48,10 @@ func construir() -> void:
 			mundo.add_child(s)
 	var t := func(k: String) -> String: return Guion.texto("chaco/textos", k)
 	var invisible := Color(0, 0, 0, 0)
-	var mesa := bloque(marcas.mesa_truco + Vector2(0, -14), Vector2(70, 22), invisible, "", t.call("patio_mesa"), _elegir.bind("truco"))
+	var mesa := bloque(marcas.mesa_truco + Vector2(0, -14), Vector2(70, 22), invisible, "", t.call("patio_mesa"),
+		func() -> void: Guion.correr("chaco/patio_mesa", self))
 	mesa.punto_llegada_relativo = Vector2(0, 14)
-	var aula := bloque(marcas.puerta_mujeres + Vector2(0, -8), Vector2(30, 34), invisible, "", t.call("patio_aula_mujeres"), _elegir.bind("siesta"))
+	var aula := bloque(marcas.puerta_mujeres + Vector2(0, -8), Vector2(30, 34), invisible, "", t.call("patio_aula_mujeres"), _a_la_siesta)
 	aula.punto_llegada_relativo = Vector2(0, 8)
 	var varones := bloque(marcas.puerta_varones + Vector2(0, -8), Vector2(30, 34), invisible, "", t.call("patio_aula_varones"),
 		func() -> void: Guion.correr("chaco/patio_varones", self))
@@ -98,43 +96,23 @@ func despues_de_entrar(_desde: String) -> void:
 
 
 func texto_objetivo() -> String:
-	return Guion.texto("chaco/textos", "objetivo_patio") if eligio == "" else ""
+	return "" if a_la_siesta else Guion.texto("chaco/textos", "objetivo_patio")
 
 
 func objetivo_olfato() -> Variant:
-	return marcas.mesa_truco if eligio == "" else null
+	return null if a_la_siesta else marcas.puerta_mujeres
 
 
-# --- Truco o siesta: Oco siempre en lo otro ----------------------------------------------------
+# --- La siesta (Oco se queda al truco) ----------------------------------------------------------
 
-func _elegir(que: String) -> void:
-	if eligio != "" or zona.bloqueado:
+func _a_la_siesta() -> void:
+	if a_la_siesta or zona.bloqueado:
 		return
-	eligio = que
+	a_la_siesta = true
 	zona.hud.set_objetivo("")
 	zona.bloqueado = true
-	if que == "truco":
-		await Guion.correr("chaco/truco_antes", self)
-		var gano: bool = await Truco.jugar(zona)
-		zona.flags["truco_ganado"] = gano
-		await Guion.correr("chaco/truco_despues", self, {"gano": gano})
-		zona.flags["relax"] = "truco"
-		zona.cerrar_zona("cierre")
-	else:
-		await Guion.correr("chaco/siesta_antes", self)
-		zona.flags["relax"] = "siesta"
-		await zona.cambiar_sala("aula", "patio")
-
-
-## `[oco_a_dormir]`: Oco se va al aula de los varones (y no vuelve).
-func oco_a_dormir() -> void:
-	zona.oco.ir_a(marcas.puerta_varones)
-	await zona.oco.llego
-	var tw: Tween = zona.oco.create_tween()
-	tw.tween_property(zona.oco, "modulate:a", 0.0, 0.3)
-	await tw.finished
-	zona.oco.visible = false
-	zona.oco.modulate.a = 1.0
+	await Guion.correr("chaco/siesta_antes", self)
+	await zona.cambiar_sala("aula", "patio")
 
 
 ## `[oco_al_truco]`: Oco se sienta a la mesa del truco, al lado de Santi.
@@ -143,13 +121,6 @@ func oco_al_truco() -> void:
 	await zona.oco.llego
 	zona.oco.direccion = "abajo"
 	zona.oco.mirando = 0.0
-
-
-## `[rena_a_la_mesa]`: Rena se acerca a la mesa (de frente a Santi).
-func rena_a_la_mesa() -> void:
-	zona.rena.ir_a(marcas.mesa_truco)
-	await zona.rena.llego
-	zona.rena.direccion = "arriba"
 
 
 ## `[rena_a_la_puerta]`
@@ -180,19 +151,10 @@ func _draw() -> void:
 
 # --- Bot ---------------------------------------------------------------------------------------
 
-## El bot elige según `--relax=siesta` (por defecto, truco).
 func bot() -> void:
 	var z = zona
 	await z.bot_esperar_libre()
 	await z.bot_foto("ch07_patio")
-	var que := "truco"
-	for a in OS.get_cmdline_user_args():
-		if a == "--relax=siesta":
-			que = "siesta"
-	var destino: Vector2 = marcas.mesa_truco if que == "truco" else marcas.puerta_mujeres
-	z.click_en(destino + Vector2(0, -12))
-	while eligio == "" and is_inside_tree():
+	z.click_en(marcas.puerta_mujeres + Vector2(0, -12))
+	while not a_la_siesta and is_inside_tree():
 		await get_tree().process_frame
-	if que == "truco":
-		while not z.flags.get("carta_abierta", false) and is_inside_tree():
-			await get_tree().process_frame

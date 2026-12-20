@@ -6,10 +6,8 @@ Genera en arte/escenarios/chaco/:
   colegio_aula.png             el aula de las mujeres hecha dormitorio (480x270)
   capas/colegio_*.png          columnas (con la guirnalda), mesa del truco, mástil y paraíso (tapan personajes)
   aula_ventilador.png          ventilador de techo, 3 cuadros de 40x40
-  cartas.png                   baraja española, 9 cuadros de 24x36
   posiciones.json              se le AGREGAN las claves "patio" y "aula" (lo demás no se toca)
   preview_colegio.png          las dos salas lado a lado, x2, con las capas y rectángulos de 24x48
-  preview_cartas_x6.png        las cartas ampliadas
 
 Mismo mundo que las calles (escenario_chaco.py) y la cocina (escenario_cocina.py): se reusan sus
 paletas y utilidades. Siesta, 14 h: sol blanco afuera, sombra tibia bajo la galería, penumbra en el aula.
@@ -1123,7 +1121,7 @@ def capa_mesa_truco(R):
     cosa(lambda T: naipe(T, x0 + 33, y0 + 3, 5, 7, marca=[(2, 1, AZUL[1]), (2, 2, AZUL[1]), (2, 3, AZUL[1]),
                                                              (1, 4, AMAR[0]), (2, 4, AMAR[0]), (3, 4, AMAR[0]),
                                                              (2, 5, ROJO[1])]))
-    # la mano que espera a la cuarta jugadora: tres cartas boca abajo, en abanico, del lado de acá
+    # la mano que espera al cuarto jugador: tres cartas boca abajo, en abanico, del lado de acá
     cosa(lambda T: naipe(T, x0 + 25, y0 + 13, 4, 5, True))
     cosa(lambda T: naipe(T, x0 + 28, y0 + 12, 4, 6, True))
     cosa(lambda T: naipe(T, x0 + 31, y0 + 13, 4, 5, True))
@@ -2208,252 +2206,6 @@ def ventilador_techo():
     return hoja
 
 
-# ============================================================================= LAS CARTAS
-CPAPEL = c("#f6efdc")
-CBORDE = c("#5a4a44")
-ORO = tn("#a8641a", "#d8962a", "#f2c14e", "#fbe69a")
-COPA_R = tn("#8f2f3a", "#cf4a4a", "#ee7d6e")
-ESP = tn("#2f4f8a", "#5a82c0", "#9cb8dc", "#dce8f4")
-BAS = tn("#2e5234", "#4e8040", "#84b050", "#c0d880")
-BASM = tn("#6b3e2e", "#9c5b3a", "#e0b07a")
-
-
-def carta_base(palo=None, numero=None, sem=0):
-    """Carta en blanco de 24x36 con el recuadro y sus pintas (interrupciones) según el palo, y el número."""
-    im = capa(24, 36)
-    rect(im, 1, 0, 22, 35, CPAPEL)
-    rect(im, 0, 1, 23, 34, CPAPEL)
-    for x in range(24):
-        for y in range(36):
-            borde = x in (0, 23) or y in (0, 35)
-            esquina = (x in (0, 23) and y in (0, 35))
-            if esquina:
-                im.putpixel((x, y), (0, 0, 0, 0))
-            elif borde or (x in (1, 22) and y in (1, 34)):
-                im.putpixel((x, y), CBORDE)
-    for k in range(9):                                               # gastada: manchitas, una esquina marcada
-        x, y = 2 + hsh(k, sem, 41) % 20, 2 + hsh(k, sem, 42) % 32
-        im.putpixel((x, y), c("#e6dcc0") if k % 3 else c("#d8cca8"))
-    for (x, y) in ((1, 2), (2, 1), (22, 33), (21, 34)):
-        im.putpixel((x, y), c("#e0d4b4"))
-    if palo is None:
-        return im
-    cortes = {"oro": [], "copa": [(11, 12)], "espada": [(8, 9), (14, 15)], "basto": [(7, 8), (11, 12), (15, 16)]}[palo]
-    linea_c = c("#3a3a5a")
-    for x in range(3, 21):
-        if not any(a <= x <= b for a, b in cortes):
-            im.putpixel((x, 2), linea_c)
-            im.putpixel((x, 33), linea_c)
-    for y in range(3, 33):
-        im.putpixel((2, y), linea_c)
-        im.putpixel((21, y), linea_c)
-    if numero is not None:
-        txt = str(numero)
-        w_ = ancho(txt)
-        rect(im, 3, 3, 4 + w_, 9, CPAPEL)
-        texto(im, 4, 4, txt, c("#2e2a3a"))
-        T = capa(24, 36)                                             # el mismo, cabeza abajo, en la otra esquina
-        texto(T, 4, 4, txt, c("#2e2a3a"))
-        rect(im, 19 - w_, 26, 20, 32, CPAPEL)
-        im.alpha_composite(T.rotate(180))
-    return im
-
-
-def moneda(im, cx, cy, grande=True):
-    if grande:                                                       # 7x7
-        forma = ["..ooo..", ".oYYYo.", "oYLyYYo", "oYyoyYo", "oYYyYYo", ".oYYYo.", "..ooo.."]
-    else:                                                            # 5x5
-        forma = [".ooo.", "oLYYo", "oYoYo", "oYYYo", ".ooo."]
-    pal = {"o": ORO[0], "Y": ORO[2], "L": ORO[3], "y": ORO[1]}
-    n_ = len(forma)
-    for j, fila in enumerate(forma):
-        for i, ch in enumerate(fila):
-            if ch != ".":
-                P(im, cx - n_ // 2 + i, cy - n_ // 2 + j, pal[ch])
-
-
-def copa(im, x, y):
-    forma = ["oRRRRRo", "YrRRRrY", "YYLYYYy", ".YLYYy.", "..YYy..", "...Y...", "...Y...", "..YYy..", ".oYYYo."]
-    pal = {"o": ORO[0], "Y": ORO[2], "L": ORO[3], "y": ORO[1], "R": COPA_R[1], "r": COPA_R[0]}
-    for j, fila in enumerate(forma):
-        for i, ch in enumerate(fila):
-            if ch != ".":
-                P(im, x + i, y + j, pal[ch])
-
-
-def espadita(im, x, y):
-    """Espada chica de 3x9 (punta arriba)."""
-    for j in range(6):
-        P(im, x, y + j, ESP[1] if j % 2 else ESP[2])
-    P(im, x, y, ESP[0])
-    for i in (-1, 0, 1):
-        P(im, x + i, y + 6, ORO[1])
-    P(im, x, y + 7, COPA_R[1])
-    P(im, x, y + 8, ORO[2])
-
-
-def cartas():
-    hoja = capa(24 * 9, 36)
-    # 0: el dorso
-    im = carta_base(sem=0)
-    for y in range(2, 34):
-        for x in range(2, 22):
-            if x in (2, 21) or y in (2, 33):
-                col = c("#2f4f8a")
-            elif (x + y) % 4 == 0 or (x - y) % 4 == 0:
-                col = c("#4a78b8")
-            elif (x + y) % 4 == 2 and (x - y) % 4 == 2:
-                col = c("#cf4a4a")
-            else:
-                col = c("#dce8f4")
-            im.putpixel((x, y), col)
-    for (x, y) in ((5, 7), (17, 26), (9, 30), (14, 5), (6, 20)):       # gastado de tanto barajar
-        im.putpixel((x, y), c("#c8d4e4"))
-    linea(im, [(15, 2), (21, 9)], c("#b8c8dc"))                       # una punta doblada
-    cs = [im]
-    # 1: el ancho de espada
-    im = carta_base("espada", 1, 1)
-    for y in range(5, 23):                                           # la hoja
-        m = 0 if y < 7 else 1
-        for x in range(11 - m, 13 + m):
-            col = ESP[3] if x < 11 else ESP[2] if x == 11 else ESP[1]
-            if x == 12 + m:
-                col = ESP[0]
-            P(im, x, y, col)
-    P(im, 11, 4, ESP[2])
-    P(im, 12, 4, ESP[0])
-    for (x, y) in ((7, 22), (8, 23), (16, 23), (17, 22), (6, 21), (18, 21)):   # la guarda, curva y con bochas
-        P(im, x, y, ORO[1])
-    rect(im, 8, 23, 16, 24, ORO[2])
-    rect(im, 8, 24, 16, 24, ORO[0])
-    P(im, 6, 20, COPA_R[1])
-    P(im, 18, 20, COPA_R[1])
-    P(im, 12, 23, COPA_R[1])
-    for y in range(25, 29):                                          # el puño
-        P(im, 11, y, COPA_R[1] if y % 2 else ESP[1])
-        P(im, 12, y, COPA_R[0] if y % 2 else ESP[0])
-    rect(im, 10, 29, 13, 30, ORO[2])
-    rect(im, 11, 31, 12, 31, ORO[1])
-    P(im, 10, 29, ORO[3])
-    # la cinta colorada enroscada en la hoja
-    cinta = [(5, 12), (6, 11), (7, 10), (8, 10), (9, 11), (14, 13), (15, 13), (16, 12), (17, 12), (18, 13),
-             (18, 16), (17, 17), (16, 17), (15, 16), (14, 16), (13, 17), (12, 17), (11, 18), (10, 18), (9, 19),
-             (8, 19), (7, 18), (6, 18), (5, 19)]
-    for (x, y) in cinta:
-        P(im, x, y, COPA_R[1])
-        P(im, x, y + 1, COPA_R[0])
-    for (x, y) in ((5, 12), (18, 13), (5, 19)):                       # las puntas de la cinta, en cola de golondrina
-        P(im, x, y + 2, COPA_R[1])
-    cs.append(im)
-    # 2: el tres de copa
-    im = carta_base("copa", 3, 2)
-    copa(im, 4, 10)
-    copa(im, 13, 10)
-    copa(im, 8, 21)
-    cs.append(im)
-    # 3: el cuatro de oro
-    im = carta_base("oro", 4, 3)
-    for (x, y) in ((7, 13), (16, 13), (7, 23), (16, 23)):
-        moneda(im, x, y)
-    for (x, y, col) in ((11, 18, COPA_R[1]), (12, 18, ESP[1]), (11, 17, ESP[1]), (12, 17, COPA_R[1]),
-                        (10, 18, ORO[1]), (13, 17, ORO[1])):
-        P(im, x, y, col)
-    cs.append(im)
-    # 4: el siete de oro
-    im = carta_base("oro", 7, 4)
-    moneda(im, 12, 6, False)
-    for (x, y) in ((8, 12), (15, 12), (8, 18), (15, 18), (8, 24), (15, 24)):
-        moneda(im, x, y, False)
-    cs.append(im)
-    # 5: el dos de basto: dos garrotes cruzados
-    im = carta_base("basto", 2, 5)
-    for sgn in (1, -1):
-        for k in range(22):
-            t = k / 21.0
-            x = 11.5 + sgn * (t - 0.5) * 10
-            y = 8 + t * 19
-            for dx in (-1, 0, 1):
-                col = BAS[2] if dx == -1 else BAS[1] if dx == 0 else BAS[0]
-                P(im, round(x + dx), round(y), col)
-        for t in (0.2, 0.5, 0.8):                                    # nudos y brotes
-            x = 11.5 + sgn * (t - 0.5) * 10
-            y = 8 + t * 19
-            P(im, round(x + 2 * sgn), round(y - 1), BASM[1])
-            P(im, round(x + 3 * sgn), round(y - 2), BAS[3])
-            P(im, round(x), round(y), BASM[0])
-        for t in (0.0, 1.0):                                         # las puntas cortadas
-            x = 11.5 + sgn * (t - 0.5) * 10
-            y = 8 + t * 19
-            P(im, round(x), round(y), BASM[2])
-            P(im, round(x + 1), round(y), BASM[1])
-    cs.append(im)
-    # 6: el once de copa: el caballo
-    im = carta_base("copa", 11, 6)
-    cab = ["........RRR.....",
-           ".oRRRo.RRRRR....",
-           ".YYLYY..SSs.....",
-           "..YYy...SSs.....",
-           "...Y...BBBB.....",
-           "..YYySSBBBBb....",
-           ".......BBBBb....",
-           "..HH...BBBBR....",
-           ".HHHH..YYYYR....",
-           "HHKHHH.rRRRR.h..",
-           "HWHHHHHHRRHHHHh.",
-           "hW.HHHHHRRHHHHHh",
-           "...HHHHHHRbHHHhh",
-           "...HHHHHHHbHHH.h",
-           "...hHHHHHHHHHh.h",
-           "...HH.hH..HH.Hh.",
-           "..HH...H..H..H..",
-           "..K...KK..K..KK."]
-    pal = {"R": COPA_R[1], "r": COPA_R[0], "o": ORO[0], "Y": ORO[2], "L": ORO[3], "y": ORO[1], "S": PIEL[2],
-           "s": PIEL[1], "B": ESP[1], "b": ESP[0], "H": c("#b87a4a"), "h": c("#7a4a2e"), "W": c("#f0e4d0"),
-           "K": c("#2e2a3a")}
-    for j, fila in enumerate(cab):
-        for i, ch in enumerate(fila):
-            if ch != ".":
-                P(im, 4 + i, 9 + j, pal[ch])
-    cs.append(im)
-    # 7: el ancho de basto: un garrote solo, grande
-    im = carta_base("basto", 1, 7)
-    for y in range(6, 31):
-        m = 3 if y < 12 else 2 if y < 24 else 1
-        off = round(0.8 * math.sin(y / 4.0))
-        for x in range(12 - m + off, 12 + m + off):
-            rel = x - (12 - m + off)
-            col = BAS[3] if rel == 0 else BAS[2] if rel < m else BAS[1]
-            if x == 12 + m + off - 1:
-                col = BAS[0]
-            P(im, x, y, col)
-    for (x, y) in ((10, 6), (11, 6), (12, 6), (13, 6), (11, 5), (12, 5)):   # el corte de arriba
-        P(im, x, y, BASM[2])
-    P(im, 12, 6, BASM[1])
-    rect(im, 11, 31, 12, 31, BASM[1])
-    for (x, y, s) in ((8, 10, -1), (16, 14, 1), (8, 19, -1), (15, 24, 1)):   # nudos con brote
-        P(im, x, y, BAS[1])
-        P(im, x + s, y - 1, BAS[1])
-        P(im, x + s, y - 2, BASM[2])
-        P(im, x - s, y + 1, BAS[0])
-        P(im, x + 2 * s, y, BAS[3])
-        P(im, x + 2 * s, y + 1, BAS[2])
-    for (x, y) in ((12, 9), (11, 15), (12, 21), (12, 27)):
-        P(im, x, y, BASM[0])
-        P(im, x + 1, y, BASM[1])
-    cs.append(im)
-    # 8: el siete de espada
-    im = carta_base("espada", 7, 8)
-    for x in (9, 13, 17):
-        espadita(im, x, 4)
-    espadita(im, 11, 14)
-    for x in (6, 10, 14):
-        espadita(im, x, 23)
-    cs.append(im)
-    for k, im in enumerate(cs):
-        hoja.alpha_composite(im, (k * 24, 0))
-    return hoja
-
-
 # ============================================================================= ARMADO
 MARCAS_PATIO = {
     "entrada": [12, 202],
@@ -2501,13 +2253,6 @@ def preview(pat, capas, au, vent):
     return hoja.resize((hoja.width * 2, hoja.height * 2), Image.NEAREST)
 
 
-def preview_cartas(hoja):
-    pv = Image.new("RGBA", (hoja.width + 8 * 3 + 12, hoja.height + 12), c("#3f6b4a"))
-    for k in range(9):
-        pv.alpha_composite(hoja.crop((k * 24, 0, k * 24 + 24, 36)), (6 + k * 27, 6))
-    return pv.resize((pv.width * 6, pv.height * 6), Image.NEAREST)
-
-
 def main():
     (SALIDA / "capas").mkdir(parents=True, exist_ok=True)
     pat, capas = patio()
@@ -2523,15 +2268,12 @@ def main():
     vent = ventilador_techo()
     vent.save(SALIDA / "aula_ventilador.png")
     e_aula = {"limites": LIM_AULA, "capas": {}, "marcas": MARCAS_AULA}
-    hoja = cartas()
-    hoja.save(SALIDA / "cartas.png")
     ruta = SALIDA / "posiciones.json"
     pos = json.loads(ruta.read_text()) if ruta.exists() else {}
     pos["patio"] = e_patio                                           # sólo estas dos claves: lo demás queda como está
     pos["aula"] = e_aula
     ruta.write_text(json.dumps(pos, indent=2, ensure_ascii=False) + "\n")
     preview(pat, capas, au, vent).save(SALIDA / "preview_colegio.png")
-    preview_cartas(hoja).save(SALIDA / "preview_cartas_x6.png")
     for n, (im, esquina, orden) in capas.items():
         print(f"  capas/{n}.png  {im.width}x{im.height}  esquina {esquina}  orden_y {orden}")
     print("listo:", SALIDA)
