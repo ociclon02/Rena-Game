@@ -68,6 +68,7 @@ func al_entrar(_desde: String) -> void:
 	zona.duna.position = Vector2(440, 250)
 	zona.rena.position = punto_entrada("")
 	_tarde.color = ATARDECER
+	zona.hud.con_olfato = false               # el juego hace silencio
 	Sonido.atenuar_musica(true, 2.0)
 
 

@@ -169,3 +169,13 @@ En Chaco la jugadora **es** la Rena de esa época (sprite `rena_chaco`); el perr
    adentro a seguir ayudando.
 4. **Cierre:** el rosario, la cena y dormir, en una línea cada uno. Después, el pedazo de carta.
 
+**Hecho (20/12–21/12):** las tres salas jugables, de punta a punta, con arte de Fable
+(`arte/fuentes/escenario_chaco_2.py`): la misa (filas con la gente sentada de espaldas, el altar, focos y
+velas), el mástil de noche (de espaldas al cantero, con el colegio iluminado), Jesús, los dos abrazados, el
+padre y el panel de la señal de la cruz. Foto de la pared: los dos abrazados con Jesús al lado y las
+estrellas. Calendario: día 14, provisorio. 💡 En la misa se puede rezar (por Oco, por los chicos, por la
+familia, por la otra Rena); por ahora no tiene consecuencia.
+Cosas que agregó Fable por su cuenta (para revisar): en la misa un nene arrodillado en la silla mirando para
+atrás, una abuela con pañuelo; en la noche, tres murciélagos, la luna finita, un eucalipto y siluetas
+acomodando sillas para el rosario; en la señal, uno de los chicos con la camiseta de Argentina.
+

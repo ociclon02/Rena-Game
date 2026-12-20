@@ -32,6 +32,7 @@ var _t := 0.0
 var _oscuro := 0.0
 var _jesus_alfa := 0.0
 var _pista: Label
+var _tinte := Color.WHITE                ## los sprites son de día: de noche se tiñen (lo dice el arte)
 
 
 func construir() -> void:
@@ -59,11 +60,21 @@ func construir() -> void:
 	# Las estrellas: posiciones fijas (siempre el mismo cielo), cada una aparece en su momento.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1301
-	var cielo: Array = plano.cielo
-	for i in ESTRELLAS:
-		_estrellas.append({"p": Vector2(rng.randf_range(cielo[0], cielo[2]), rng.randf_range(cielo[1], cielo[3]) * (0.4 + 0.6 * rng.randf())),
-			"brillo": rng.randf_range(0.4, 1.0), "fase": rng.randf() * TAU, "cuando": rng.randf() * 0.95,
-			"grande": rng.randf() < 0.12})
+	# El palo del mástil parte el cielo en dos: un pedazo a cada lado (si el arte lo dice).
+	var cielos: Array = [plano.cielo]
+	if plano.has("cielo_izquierda"):
+		cielos.append(plano.cielo_izquierda)
+	var luna := Vector2(plano.luna[0], plano.luna[1]) if plano.has("luna") else Vector2(-100, -100)
+	var i := 0
+	while _estrellas.size() < ESTRELLAS and i < ESTRELLAS * 4:
+		i += 1
+		var cielo: Array = cielos[rng.randi() % cielos.size()]
+		# Más estrellas arriba, menos cerca del horizonte.
+		var p := Vector2(rng.randf_range(cielo[0], cielo[2]), lerpf(cielo[1], cielo[3], pow(rng.randf(), 1.6)))
+		if p.distance_to(luna) < 12.0:
+			continue
+		_estrellas.append({"p": p, "brillo": rng.randf_range(0.4, 1.0), "fase": rng.randf() * TAU,
+			"cuando": rng.randf() * 0.95, "grande": rng.randf() < 0.12})
 	# Los dos abrazados (un sprite propio) y Jesús.
 	_abrazados = Sprite2D.new()
 	var ruta_abz := "res://arte/personajes/abrazados/mastil_abrazados.png"
@@ -96,6 +107,10 @@ func al_entrar(_desde: String) -> void:
 	zona.oco.objetivo = marcas.asiento_oco
 	zona.oco.pose = "sentado_espaldas"
 	zona.duna.visible = false                 # el perro se quedó en la galería
+	if plano.has("tinte_sprites"):
+		_tinte = Color(plano.tinte_sprites)
+	for p in [zona.rena, zona.oco, _abrazados]:
+		p.modulate = _tinte
 	zona.hud.con_olfato = false
 	Sonido.atenuar_musica(true, 1.0)
 
@@ -223,7 +238,8 @@ func _process(delta: float) -> void:
 		zona.oco.visible = false
 	if quedarse > 0.3:
 		_jesus_alfa = minf(1.0, _jesus_alfa + delta / 4.0)
-		_jesus.modulate.a = _jesus_alfa
+		var luz := _tinte.lerp(Color.WHITE, 0.35)   # Jesús, apenas más iluminado
+		_jesus.modulate = Color(luz.r, luz.g, luz.b, _jesus_alfa)
 	if _abrazados.visible and _abrazados.hframes > 1:
 		_abrazados.frame = 1 if fmod(_t, 3.4) > 1.7 else 0
 	if quedarse >= 1.0:
@@ -285,8 +301,7 @@ func _draw() -> void:
 		draw_rect(Rect2(150, 200, 180, 20), Color(0.85, 0.85, 0.8))
 		draw_rect(Rect2(244, 0, 3, 210), Color(0.6, 0.6, 0.65))
 	# La noche se termina de cerrar mientras se quedan.
-	var c: Array = plano.cielo
-	draw_rect(Rect2(c[0], c[1], c[2] - c[0], c[3] - c[1]), Color(0.03, 0.03, 0.12, 0.35 * _oscuro))
+	draw_rect(Rect2(0, 0, 480, 270), Color(0.03, 0.03, 0.12, 0.22 * _oscuro))
 	# Las estrellas: cada una aparece cuando `quedarse` pasa su momento, y titila.
 	for e in _estrellas:
 		var a := clampf((quedarse - e.cuando) * 8.0, 0.0, 1.0)

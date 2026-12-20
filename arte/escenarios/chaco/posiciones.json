@@ -375,5 +375,187 @@
         2
       ]
     }
+  },
+  "misa": {
+    "capas": {
+      "misa_altar": {
+        "esquina": [
+          181,
+          103
+        ],
+        "orden_y": 153
+      },
+      "misa_focos": {
+        "esquina": [
+          0,
+          46
+        ],
+        "orden_y": 179
+      },
+      "misa_fila_1": {
+        "esquina": [
+          114,
+          142
+        ],
+        "orden_y": 185
+      },
+      "misa_fila_2": {
+        "esquina": [
+          114,
+          164
+        ],
+        "orden_y": 207
+      },
+      "misa_fila_3": {
+        "esquina": [
+          114,
+          186
+        ],
+        "orden_y": 229
+      },
+      "misa_fila_4": {
+        "esquina": [
+          112,
+          208
+        ],
+        "orden_y": 251
+      }
+    },
+    "marcas": {
+      "silla_rena": [
+        224,
+        206
+      ],
+      "silla_oco": [
+        366,
+        250
+      ],
+      "entrada": [
+        12,
+        202
+      ],
+      "altar": [
+        240,
+        150
+      ],
+      "padre": [
+        240,
+        138
+      ]
+    },
+    "luces": [
+      [
+        70,
+        66,
+        56,
+        "#ffd9a0"
+      ],
+      [
+        158,
+        66,
+        56,
+        "#ffd9a0"
+      ],
+      [
+        246,
+        66,
+        56,
+        "#ffd9a0"
+      ],
+      [
+        334,
+        66,
+        56,
+        "#ffd9a0"
+      ],
+      [
+        422,
+        66,
+        56,
+        "#ffd9a0"
+      ],
+      [
+        220,
+        115,
+        18,
+        "#ffb85a"
+      ],
+      [
+        260,
+        115,
+        18,
+        "#ffb85a"
+      ]
+    ]
+  },
+  "mastil": {
+    "capas": {},
+    "limites": [
+      10,
+      234,
+      460,
+      30
+    ],
+    "marcas": {
+      "entrada": [
+        14,
+        250
+      ],
+      "asiento_oco": [
+        286,
+        214
+      ],
+      "asiento_rena": [
+        270,
+        214
+      ],
+      "asiento_jesus": [
+        314,
+        214
+      ],
+      "abrazados": [
+        278,
+        214
+      ],
+      "parada_rena": [
+        272,
+        237
+      ]
+    },
+    "cielo": [
+      250,
+      4,
+      476,
+      110
+    ],
+    "cielo_izquierda": [
+      4,
+      4,
+      224,
+      98
+    ],
+    "luna": [
+      88,
+      62
+    ],
+    "tinte_sprites": "#a49ccc"
+  },
+  "senal": {
+    "frente": [
+      56,
+      25
+    ],
+    "pecho": [
+      56,
+      84
+    ],
+    "hombro_izquierdo": [
+      78,
+      63
+    ],
+    "hombro_derecho": [
+      34,
+      63
+    ]
   }
 }

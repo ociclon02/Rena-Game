@@ -59,7 +59,7 @@ func _ready() -> void:
 				p[k] = datos.senal[k]
 	for k in ORDEN:
 		puntos[k] = RENA_EN + Vector2(p[k][0], p[k][1])
-	_mano = RENA_EN + Vector2(70, 120)
+	_mano = RENA_EN + Vector2(31, 122)          # en reposo, al final de su brazo derecho (a la izquierda)
 	var fondo := ColorRect.new()
 	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fondo.color = Color(0.1, 0.05, 0.03, 0.5)
