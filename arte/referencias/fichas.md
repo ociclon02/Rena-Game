@@ -35,6 +35,7 @@ Fotos: `rena/`, `oco/`, `otros/` y `lugares/` en esta misma carpeta.
 | **Chaco** | **Gorra verde**, vestido largo beige sin mangas, **rosario de madera** al cuello, termo blanco en la mano (`juntos_chaco`). |
 | **Puerto Madero** (se ponen de novios) | **Top amarillo**, campera de gamuza bordó, pollera blanca con volados, **borcegos negros** (`juntos_puerto_madero_noche`). |
 | Invierno | Campera de corderito azul, remera rayada, jean cargo celeste, lentes blancos (`juntos_pergola_invierno`). |
+| **Jobs** (pool y bowling) | **Top negro corto con florcitas blancas**, de mangas cortitas y anudado adelante (las tiras del nudo cuelgan); **pollera blanca larga** hasta los tobillos; collares finos, uno con dije dorado; gomita negra en la muñeca; zapatillas blancas (el calzado es inventado) (`rena_jobs`). |
 
 ---
 

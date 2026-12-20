@@ -18,6 +18,8 @@ extends CanvasLayer
 
 signal terminado(resultado: Dictionary)
 
+var ropas := {}                             ## ver `jugar`
+
 const LETRAS := "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 const SEGUNDOS := 10.0
 const FICHA := 26.0
@@ -62,8 +64,10 @@ var _temas: Array = []                       ## los de esta partida
 var _entradas: Array = []                    ## lo que vale en el tema actual (ver `_cargar_tema`)
 
 
-static func jugar(padre: Node) -> Dictionary:
+## `ropas`: el aspecto de cada uno en esta zona ({"rena": "rena_jobs"}); si falta, el de siempre.
+static func jugar(padre: Node, ropas := {}) -> Dictionary:
 	var j := JuegoLetras.new()
+	j.ropas = ropas
 	padre.add_child(j)
 	var r: Dictionary = await j.terminado
 	return r
@@ -76,7 +80,7 @@ func _texto(k: String) -> String:
 func _ready() -> void:
 	layer = 10
 	for quien in ["rena", "oco"]:
-		_img[quien] = Personaje.hoja(quien, "quieta", "abajo")
+		_img[quien] = Personaje.hoja(ropas.get(quien, quien), "quieta", "abajo")
 	_lienzo = Control.new()
 	_lienzo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_lienzo.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -190,6 +194,8 @@ func _pensar(quien: String) -> String:
 	var frac := tachadas.size() / float(LETRAS.length())
 	var falla: bool = libres.is_empty() or (primero == "" and randf() < 0.03 + 0.5 * frac * frac)
 	if falla:
+		if Dialogo.auto_avance:              # el bot de prueba no espera los 10 segundos enteros
+			tiempo = minf(tiempo, 2.5)
 		while tiempo > 0.0:
 			if tiempo < 3.0:
 				burbuja[quien] = _texto("letras_duda_2")
@@ -200,6 +206,8 @@ func _pensar(quien: String) -> String:
 	var espera := randf_range(1.0, 3.0) + 4.0 * frac
 	if primero != "":
 		espera = 1.6
+	if Dialogo.auto_avance:
+		espera *= 0.25
 	while SEGUNDOS - tiempo < espera:
 		await get_tree().process_frame
 	var nombre: String = libres[0]

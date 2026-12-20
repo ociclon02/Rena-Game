@@ -16,6 +16,8 @@ extends CanvasLayer
 
 signal terminado(resultado: Dictionary)
 
+var ropas := {}                             ## ver `jugar`
+
 const PANO := Rect2(64, 54, 352, 176)        ## el paño (adentro de las bandas)
 const R := 5.0                               ## radio de las bolas
 const BLANCA_INICIO := Vector2(152, 142)
@@ -49,8 +51,10 @@ var _pista_label: Label
 var _img := {}
 
 
-static func jugar(padre: Node) -> Dictionary:
+## `ropas`: el aspecto de cada uno en esta zona ({"rena": "rena_jobs"}); si falta, el de siempre.
+static func jugar(padre: Node, ropas := {}) -> Dictionary:
 	var j := JuegoPool.new()
+	j.ropas = ropas
 	padre.add_child(j)
 	var r: Dictionary = await j.terminado
 	return r
@@ -63,7 +67,7 @@ func _texto(k: String) -> String:
 func _ready() -> void:
 	layer = 10
 	for quien in ["rena", "oco"]:
-		_img[quien] = Personaje.hoja(quien, "quieta", "abajo")
+		_img[quien] = Personaje.hoja(ropas.get(quien, quien), "quieta", "abajo")
 	var x0 := PANO.position.x
 	var x1 := PANO.end.x
 	var y0 := PANO.position.y

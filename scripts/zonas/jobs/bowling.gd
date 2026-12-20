@@ -16,6 +16,8 @@ extends CanvasLayer
 ## Textos: dialogos/jobs.txt (sección textos, bowling_*). Todo es borrador hasta saber qué pasó.
 
 signal terminado(resultado: Dictionary)
+
+var ropas := {}                             ## ver `jugar`
 signal _tiro_listo(direccion: Vector2, fuerza: float)
 
 const CUADROS := 5
@@ -58,8 +60,10 @@ var _strikes_rena := 0
 var _img := {}
 
 
-static func jugar(padre: Node) -> Dictionary:
+## `ropas`: el aspecto de cada uno en esta zona ({"rena": "rena_jobs"}); si falta, el de siempre.
+static func jugar(padre: Node, ropas := {}) -> Dictionary:
 	var j := JuegoBowling.new()
+	j.ropas = ropas
 	padre.add_child(j)
 	var r: Dictionary = await j.terminado
 	return r
@@ -72,7 +76,7 @@ func _texto(k: String) -> String:
 func _ready() -> void:
 	layer = 10
 	for quien in ["rena", "oco"]:
-		_img[quien] = Personaje.hoja(quien, "quieta", "abajo")
+		_img[quien] = Personaje.hoja(ropas.get(quien, quien), "quieta", "abajo")
 	_lienzo = Control.new()
 	_lienzo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_lienzo.mouse_filter = Control.MOUSE_FILTER_STOP

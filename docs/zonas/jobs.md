@@ -11,8 +11,30 @@
   las letras de la A a la Z. Por turnos, cada uno dice un nombre del tema y tacha su inicial; pierde
   el que tarda más de 10 segundos. Después, otro tema. Ejemplo real: Oco dijo *Jennifer Aniston* (tachó
   la J) y Rena dijo *Florence Pugh* (tachó la F).
-- ⏳ Falta: fotos del local; cuáles fueron los otros temas; en qué momento jugaron a las letras (¿después
-  del bowling?); los otros juegos de mesa (¿entran?).
+- Fotos (21/12): dos del local (el pool y el bowling) y una de los dos jugando al pool, para la ropa de Rena
+  (top negro con florcitas atado adelante, pollera blanca larga, collares). Quedan en
+  `arte/referencias/jobs/` (privadas, no van al repo).
+- ⏳ Falta: cuáles fueron los otros temas; en qué momento jugaron a las letras (lo puse después del
+  bowling, en la mesa de los cubos); los otros juegos de mesa (¿entran?); algún chiste para los diálogos.
+
+## La zona (hecha el 21/12)
+
+`scripts/zonas/jobs/jobs.gd`, escena `escenas/zonas/jobs.tscn`, día 15 del calendario (entre Chaco 2 y
+Puerto Madero). La jugadora es la Rena de esa noche (`rena_jobs`); Oco con su ropa de siempre; Duna no va.
+
+1. **El pool** (`sala_pool.gd`): el salón con el techo de franjas, los carteles con números y las mesas
+   largas. Se toca la **mesa 31** y se juega al pool. Después, a la derecha, "Ir al bowling".
+2. **El bowling** (`sala_bowling.gd`): las pistas, el retorno de bolas, el cartel de JOBS. Se juega en la
+   pista; después se sientan en los **cubos blancos** de la mesa y juegan al de las letras.
+3. **Cierre**: *"No pasó mucho más que eso. Pero fue lindo."* (lo que contó Oco), Oco se desvanece, el
+   pedazo de carta (borrador: lo escribe Oco) y la foto "Jobs" en la pared del cuarto.
+
+Los diálogos son cortitos y de borrador (`dialogos/jobs.txt`): no inventan nada de lo que pasó.
+Arte (Fable): `arte/fuentes/escenario_jobs.py` → `arte/escenarios/jobs/` (pool.png, bowling.png, capas,
+posiciones.json) y la ropa en `arte/fuentes/rena_ropas.py` → `arte/personajes/rena_jobs/`.
+
+Para probar: `godot --path . res://escenas/zonas/jobs.tscn` (con `-- --bot` la recorre sola; con
+`-- --bot --sala=bowling` arranca en el bowling).
 
 ## Los minijuegos (hechos el 21/12, antes de saber la historia)
 

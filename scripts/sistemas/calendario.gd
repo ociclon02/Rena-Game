@@ -17,6 +17,7 @@ const APERTURA_ZONAS := {
 	"sueno": 10,
 	"chaco": 13,
 	"chaco_2": 14,                         # provisorio: Oco dijo que el día se ve después
+	"jobs": 15,                            # zona de margen (Oco, 21/12: entra entre Chaco y Puerto Madero)
 	"puerto_madero": 16,
 	"areco": 19,
 	"tres_arroyos": 22,

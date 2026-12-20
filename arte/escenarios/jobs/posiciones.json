@@ -1,0 +1,143 @@
+{
+  "pool": {
+    "limites": [
+      8,
+      166,
+      464,
+      98
+    ],
+    "marcas": {
+      "entrada": [
+        16,
+        250
+      ],
+      "mesa_pool": [
+        136,
+        224
+      ],
+      "oco_pool": [
+        286,
+        214
+      ],
+      "salida_bowling": [
+        470,
+        214
+      ],
+      "mesas_largas": [
+        108,
+        170
+      ]
+    },
+    "capas": {
+      "pool_mesa_31": {
+        "esquina": [
+          149,
+          175
+        ],
+        "orden_y": 245
+      }
+    },
+    "obstaculos": [
+      [
+        150,
+        194,
+        120,
+        51
+      ]
+    ]
+  },
+  "bowling": {
+    "limites": [
+      8,
+      184,
+      464,
+      80
+    ],
+    "marcas": {
+      "entrada": [
+        16,
+        246
+      ],
+      "pista": [
+        216,
+        212
+      ],
+      "oco_pista": [
+        314,
+        222
+      ],
+      "mesa": [
+        400,
+        214
+      ],
+      "asiento_rena": [
+        351,
+        198
+      ],
+      "asiento_oco": [
+        449,
+        198
+      ],
+      "salida": [
+        16,
+        258
+      ]
+    },
+    "capas": {
+      "bowling_retorno": {
+        "esquina": [
+          239,
+          210
+        ],
+        "orden_y": 242
+      },
+      "bowling_mesa": {
+        "esquina": [
+          371,
+          163
+        ],
+        "orden_y": 198
+      },
+      "bowling_cubo_rena": {
+        "esquina": [
+          339,
+          171
+        ],
+        "orden_y": 196
+      },
+      "bowling_cubo_oco": {
+        "esquina": [
+          437,
+          171
+        ],
+        "orden_y": 196
+      }
+    },
+    "obstaculos": [
+      [
+        240,
+        231,
+        66,
+        11
+      ],
+      [
+        386,
+        188,
+        28,
+        11
+      ],
+      [
+        340,
+        184,
+        22,
+        13
+      ],
+      [
+        438,
+        184,
+        22,
+        13
+      ]
+    ]
+  }
+}

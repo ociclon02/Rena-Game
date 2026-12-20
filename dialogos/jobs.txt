@@ -1,10 +1,76 @@
-# Jobs (de las primeras salidas): un local de juegos. Ficha: docs/diseno.md (zona 6b) hasta que tenga la suya.
-# TODO esto es BORRADOR: todavía no sé qué pasó ese día (Oco manda fotos del lugar).
-# Por ahora, sólo los minijuegos: el bowling (`bowling.gd`), el pool (`pool.gd`) y las letras (`letras.gd`).
+# Jobs (de las primeras salidas): un local de pool y bowling. Ficha: docs/zonas/jobs.md.
+# Lo real (Oco, 21/12): primero el pool, después el bowling; chistes y un par de juegos de mesa (el de las
+# letras). Quién ganó no importa. No pasó mucho más: fue lindo.
+# BORRADOR: las líneas de las escenas son mías, cortitas y sin inventar nada que haya pasado (💡). Si te
+# acordás de algún chiste o de algo que se dijeron, va acá.
+
+# --- Escenas ------------------------------------------------------------------------------------------
+
+=== llegada
+Narrador: Jobs. Una de las primeras salidas.
+Oco: ¿Arrancamos por el pool?
+
+
+=== pool_antes
+Oco: Rompés vos.
+
+
+=== pool_despues
+Oco: Ahora, el bowling.
+
+
+=== bowling_llegada
+Oco: Pista 15.
+
+
+=== bowling_antes
+Oco: Tirás vos primero.
+
+
+=== bowling_despues
+Oco: ¿Nos sentamos un rato?
+
+
+=== letras_antes
+Narrador: En la mesa, un juego: sale un tema, y hay que decir un nombre con una letra que no esté tachada.
+Narrador: Diez segundos cada uno.
+Oco: Arranco yo.
+
+
+=== letras_despues
+Narrador: Y así siguieron un buen rato: más temas, más juegos de mesa, más chistes.
+
+
+=== cierre
+Narrador: No pasó mucho más que eso.
+Narrador: Pero fue lindo.
+[desaparecer Oco]
+[oscurecer 1]
+
+
+=== oco
+Oco: ¿Otra?
+
+
+# --- Textos ---------------------------------------------------------------------------------------------
 
 === textos
 nombre_rena: Rena
 nombre_oco: Oco
+
+# La zona
+objetivo_pool: Jugar al pool en la mesa 31
+objetivo_ir_bowling: Ir al bowling (a la derecha)
+objetivo_bowling: Jugar al bowling
+objetivo_mesa: Sentarse a la mesa
+boton_pool: Jugar al pool
+boton_ir_bowling: Ir al bowling
+boton_bowling: Jugar al bowling
+boton_mesa: Sentarse a la mesa
+primero_pool: ¿Primero el pool?
+primero_bowling: ¿Primero el bowling?
+oco_al_bowling: ¿Vamos al bowling?
+oco_a_la_mesa: ¿Nos sentamos?
 
 # Bowling
 bowling_pista: Click (o Espacio) para frenar la flecha, y otra vez para la fuerza.

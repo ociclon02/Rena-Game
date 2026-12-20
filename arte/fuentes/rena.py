@@ -23,7 +23,7 @@ volados, botas de lluvia verdes) con los anteojos de sol redondos SOBRE la
 cabeza, para que se le vean los ojos.
 
 Otras ropas (20/12/2026): las de "Ropa por época" de la ficha están en
-rena_ropas.py (chaco, madero, grupo, invierno). Este mismo archivo se vuelve
+rena_ropas.py (chaco, madero, grupo, invierno, jobs). Este mismo archivo se vuelve
 a ejecutar una vez por ropa con la variable ROPA puesta (ver `hojas_de_ropa`):
 `_vestir` cambia las partes de ropa justo antes de armar los cuadros, y el
 cuerpo, la cabeza y las animaciones son los mismos. Salen en
@@ -903,6 +903,35 @@ def preview_ropas(por_ropa):
     return img
 
 
+# Ropas con vista previa propia: {ropa: la ropa parecida que va al lado}.
+PREVIEW_JUNTO_A = {"jobs": "madero"}
+
+
+def preview_junto_a(ropa, otra, escala=4):
+    """personajes/rena_<ropa>_preview.png: quieta y camina (abajo y derecha)
+    de `ropa`, con los mismos cuadros de `otra` al lado para comparar."""
+    fuente = ImageFont.load_default()
+    margen, alto_rotulo = 12, 14
+    anims = ("quieta_abajo", "camina_abajo", "quieta_derecha", "camina_derecha")
+    filas = []
+    for anim in anims:
+        filas.append([(f"rena_{r}_{anim}", ampliar(hoja(hojas_de_ropa(r)[f"rena_{r}_{anim}"]), escala))
+                      for r in (ropa, otra)])
+    W = max(sum(b.width + margen for _, b in f) for f in filas) + margen
+    H = sum(max(b.height for _, b in f) + alto_rotulo + margen for f in filas) + margen
+    img = Image.new("RGBA", (W, H), CREMA)
+    d = ImageDraw.Draw(img)
+    y = margen
+    for f in filas:
+        x = margen
+        for n, b in f:
+            d.text((x, y), n + ".png", fill=TINTA, font=fuente)
+            img.paste(b, (x, y + alto_rotulo), b)
+            x += max(b.width, 4 * ANCHO * escala) + margen
+        y += max(b.height for _, b in f) + alto_rotulo + margen
+    img.save(RAIZ / "personajes" / f"rena_{ropa}_preview.png")
+
+
 def preview(hojas, retratos):
     fuente = ImageFont.load_default()
     margen, alto_rotulo = 12, 14
@@ -952,6 +981,8 @@ def main():
             assert ropa in ROPAS and ropa != "diario", f"ropa desconocida: {ropa}"
             guardar_ropa(ropa)
             print("Listo:", f"personajes/rena_{ropa}/")
+            if ropa in PREVIEW_JUNTO_A:
+                preview_junto_a(ropa, PREVIEW_JUNTO_A[ropa])
         return
     SALIDA.mkdir(parents=True, exist_ok=True)
     hojas = {n: hoja(c) for n, c in HOJAS.items()}
@@ -972,6 +1003,8 @@ def main():
             por_ropa[ropa] = guardar_ropa(ropa)
             print("Listo:", f"personajes/rena_{ropa}/")
     preview_ropas(por_ropa).save(RAIZ / "personajes" / "rena_ropas_preview.png")
+    for ropa, otra in PREVIEW_JUNTO_A.items():
+        preview_junto_a(ropa, otra)
 
 
 if __name__ == "__main__":

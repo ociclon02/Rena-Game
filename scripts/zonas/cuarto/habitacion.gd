@@ -44,11 +44,15 @@ var _t := 0.0
 
 func construir() -> void:
 	limites = Rect2(30, 116, 420, 140)
+	# Dos filas de marcos; si son más de 12 recuerdos, más columnas y más juntas (siempre centradas).
 	var ids := _recuerdos()
+	var columnas := maxi(6, ceili(ids.size() / 2.0))
+	var paso := minf(39.0, (PARED_FOTOS.size.x - 4.0) / columnas)
+	var x0 := PARED_FOTOS.get_center().x - paso * (columnas - 1) / 2.0
 	for i in ids.size():
-		var columna := i % 6
-		var fila := i / 6
-		_marcos[ids[i]] = Vector2(PARED_FOTOS.position.x + 16 + columna * 39, PARED_FOTOS.position.y + 26 + fila * 30)
+		var columna := i % columnas
+		var fila := i / columnas
+		_marcos[ids[i]] = Vector2(roundf(x0 + columna * paso), PARED_FOTOS.position.y + 26 + fila * 30)
 	var cama := bloque(Vector2(80, 196), Vector2(92, 50), Color(0.95, 0.8, 0.55), "", "Cama", _cama)
 	cama.punto_llegada_relativo = Vector2(48, -6)
 	ventana = bloque(Vector2(58, 76), Vector2(60, 50), Color(0, 0, 0, 0), "", "Ventana", _ventana)

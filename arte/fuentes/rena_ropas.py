@@ -17,6 +17,9 @@ Ropas (tabla "Ropa por época" de arte/referencias/fichas.md):
   madero   top amarillo, campera de gamuza bordó, pollera blanca, borcegos negros
   grupo    remera azul marino, pantalón ancho blanco
   invierno campera de corderito azul, remera rayada, jean cargo celeste, lentes blancos
+  jobs     top negro corto con florcitas blancas, anudado adelante; pollera blanca
+           larga hasta los tobillos; cadenita con dije dorado; gomita negra en la
+           muñeca; zapatillas blancas
 """
 from duna import cambiar
 
@@ -534,10 +537,177 @@ for _n in BRAZOS_P:
     INVIERNO[_n] = tras(manga_larga("F", "d", "C"), moteado("d", "F", "C"))
 INVIERNO.update(pantalon_ancho("P", "U", "Q", "w", "W", cargo=True))   # zapatillas blancas
 
+# ======================================================================
+#  JOBS (pool y bowling): top negro corto con florcitas blancas, de mangas
+#  cortitas y anudado adelante (las tiras del nudo cuelgan sobre la pollera);
+#  pollera blanca larga hasta los tobillos, con un volado abajo; cadenita con
+#  dije dorado; gomita negra en la muñeca; zapatillas blancas (el calzado no
+#  se ve en la foto). No usa colores nuevos: el negro es el de los borcegos.
+# ======================================================================
+JOBS_CUERPO_F = g("""
+..HHHSssSHHD..
+.jHHjyssyjHDJ.
+jjHHjsyysjHDJJ
+..HhjjsYjjHD..
+..HhwjjjwJHD..
+..HhjjwjjJHD..
+..HHjwjjwJHD..
+..HHsJjjJSHD..
+..DHssjjsSDD..
+....ssjwsS....
+...wwwjjwwW...
+...wwwwjwwW...
+...wwwjwwwW...
+""")
+# el pelo se hamaca igual que siempre, pero al lado de la cintura no hay tela
+JOBS_PASO_IZQ = cambiar(JOBS_CUERPO_F, {(2, 9): "D", (3, 9): "D", (10, 8): ".", (11, 8): "."})
+JOBS_PASO_DER = cambiar(JOBS_CUERPO_F, {(10, 9): "D", (11, 9): "D", (3, 8): ".", (2, 8): "."})
+# manguita de 3 filas; la gomita va en la muñeca de la izquierda de quien mira
+JOBS_BRAZO_F_IZQ = ["ij", "jw", "jJ", "ss", "ss", "ss", "ss", "ss", "JJ", "ss", "sS"]
+JOBS_BRAZO_F_DER = ["JJ", "wJ", "JJ", "sS", "sS", "sS", "sS", "sS", "sS", "sS", "SS"]
+# la pollera baja hasta los tobillos (filas 28..43), con la costura del volado
+JOBS_POLLERA_F = g("""
+...wwwwwwwW...
+...wwwwwwwW...
+..wwwwwwwwwW..
+..wwwwwwwwwW..
+..wwwwWwwwwW..
+..wwwwWwwwwW..
+..wwwwWwwWwW..
+..wwwwWwwWwW..
+..wwwwWwwWwW..
+..wwwwWwwWwW..
+..WcWWcWWcWW..
+.wwwwwwwwWwWW.
+.wwwwWwwwWwwW.
+.wwwwWwwwwwwW.
+.wwwwWwwwwwwW.
+.WcWWcWWcWWcW.
+""")
+# de espaldas casi todo lo tapa el pelo: se ven las manguitas y el arranque
+# de la pollera
+JOBS_TORSO_E = g("""
+..............
+.jjjjjjjjjjjJ.
+jjjwjjjjwjjjJJ
+..jjjwjjjjjJ..
+..jwjjjjwjjJ..
+..jjjjwjjjjJ..
+..jjwjjjjwjJ..
+...sssssssS...
+...sssssssS...
+....sssssS....
+...wwwwwwwW...
+...wwwwwwwW...
+...wwwwwwwW...
+""")
+# de perfil: escote con la cadenita, el nudo adelante y las tiras colgando
+JOBS_TORSO_P = g("""
+...SSs.
+.jjjjs.
+jjjjwjy
+jwjjjjJ
+jjjwjjJ
+jjwjjjJ
+jjjjwjJ
+.SSsjjJ
+.SSsssj
+.SSsssw
+wwwwwWj
+wwwwwWj
+wwwwwWW
+""")
+JOBS_POLLERA_P = g("""
+..wwwwwwW.
+..wwwwwwW.
+..wwwwwwW.
+..wwwwwwW.
+.wwwwwwwW.
+.wwwwwwwW.
+.wwwwWwwW.
+.wwwwWwwW.
+.wwwwWwwW.
+.wwwwWwwWW
+.cWWcWWcWW
+wwwwwWwwwW
+wwwwwWwwwW
+wwwwwwwwwW
+wwwwwwwwwW
+WcWWcWWcWc
+""")
+
+_PIEL_PIERNA = str.maketrans({"l": "s", "b": "s", "B": "S"})
+_TELA_PIERNA = str.maketrans({"l": "w", "b": "w", "B": "W", "s": "w", "S": "W"})
+_ZAPA_ARRIBA = str.maketrans({"l": "w", "b": "w", "B": "W"})
+_ZAPA_SUELA = str.maketrans({"l": "W", "b": "W", "B": "c"})
+
+
+def zapatillas(n_zapa=2, tapada=False):
+    """Pierna con zapatilla blanca: las últimas `n_zapa` filas pintadas son la
+    zapatilla (la de más abajo, la suela) y el resto queda de piel. Con
+    `tapada` la pollera larga cubre la pierna (sentada): todo tela menos el
+    tobillo, la fila de arriba de la zapatilla."""
+    def f(grilla):
+        pintadas = _filas_pintadas(grilla)
+        zapa, suela = set(pintadas[-n_zapa:]), pintadas[-1]
+        tobillo = pintadas[-n_zapa - 1]
+        out = []
+        for i, fila in enumerate(grilla):
+            if i == suela:
+                out.append(fila.translate(_ZAPA_SUELA))
+            elif i in zapa:
+                out.append(fila.translate(_ZAPA_ARRIBA))
+            elif tapada and i != tobillo:
+                out.append(fila.translate(_TELA_PIERNA))
+            else:
+                out.append(fila.translate(_PIEL_PIERNA))
+        return out
+    return f
+
+
+def manga_corta(base, sombra, punto, gomita=None, n_manga=3):
+    """Brazo de perfil con manguita de `n_manga` filas (con un puntito del
+    estampado) y el resto del brazo al aire. `gomita`: color de la gomita de
+    la muñeca, justo arriba de la mano (si el antebrazo se ve entero)."""
+    def f(grilla):
+        con_piel = [i for i, fila in enumerate(grilla) if "s" in fila or "S" in fila]
+        tela = str.maketrans({"u": base, "t": base, "T": sombra})
+        piel = str.maketrans({"u": "s", "t": "s", "T": "S"})
+        out = [fila.translate(tela if i < n_manga else piel) for i, fila in enumerate(grilla)]
+        k = out[n_manga - 1].find(base)
+        if k >= 0 and out[n_manga - 1][k + 1:k + 2] == base:
+            out[n_manga - 1] = out[n_manga - 1][:k + 1] + punto + out[n_manga - 1][k + 2:]
+        if gomita and len(con_piel) >= 4:
+            i = con_piel[-3]
+            out[i] = out[i].translate(str.maketrans({"s": gomita, "S": gomita}))
+        return out
+    return f
+
+
+JOBS = {
+    "CUERPO_F": JOBS_CUERPO_F,
+    "CUERPO_F_PASO_IZQ": JOBS_PASO_IZQ,
+    "CUERPO_F_PASO_DER": JOBS_PASO_DER,
+    "BRAZO_F_IZQ": JOBS_BRAZO_F_IZQ, "BRAZO_F_DER": JOBS_BRAZO_F_DER,
+    "POLLERA_F": JOBS_POLLERA_F,
+    "PIERNA_F_IZQ": zapatillas(), "PIERNA_F_DER": zapatillas(),
+    "TORSO_E": JOBS_TORSO_E,
+    "TORSO_P": JOBS_TORSO_P,
+    "POLLERA_P": JOBS_POLLERA_P,
+}
+for _n in BRAZOS_P:
+    JOBS[_n] = manga_corta("j", "J", "w", gomita="J")
+for _n in PIERNAS_P:
+    JOBS[_n] = zapatillas()
+JOBS["PIERNA_P_EMPUJE"] = zapatillas(3)
+JOBS["PIERNA_SENTADA"] = zapatillas(tapada=True)
+JOBS["PIERNA_BANCO"] = zapatillas(tapada=True)
+
 ROPAS = {
     "diario": {},
     "chaco": CHACO,
     "madero": MADERO,
     "grupo": GRUPO,
     "invierno": INVIERNO,
+    "jobs": JOBS,
 }
