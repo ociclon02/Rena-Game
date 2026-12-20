@@ -1,0 +1,29 @@
+# Jobs (de las primeras salidas): un local de juegos. Ficha: docs/diseno.md (zona 6b) hasta que tenga la suya.
+# TODO esto es BORRADOR: todavía no sé qué pasó ese día (Oco manda fotos del lugar).
+# Por ahora, sólo los minijuegos: el bowling (`bowling.gd`) y el pool (`pool.gd`).
+
+=== textos
+nombre_rena: Rena
+nombre_oco: Oco
+
+# Bowling
+bowling_pista: Click (o Espacio) para frenar la flecha, y otra vez para la fuerza.
+bowling_fuerza: FUERZA
+bowling_strike: ¡STRIKE!
+bowling_spare: ¡SPARE!
+bowling_canaleta: Canaleta…
+bowling_pinos: %d pinos
+bowling_un_pino: 1 pino
+bowling_fin: Rena %d — Oco %d
+
+# Pool
+pool_pista: Mové el mouse para apuntar. Apretá y arrastrá para atrás para la fuerza; soltá para tirar.
+pool_turno: Le toca a %s
+pool_lisas: lisas
+pool_rayadas: rayadas
+pool_grupo: %s juega con las %s
+pool_adentro: ¡Adentro!
+pool_blanca: ¡La blanca no!
+pool_negra_temprano: La negra todavía no: vuelve a la mesa.
+pool_gana: ¡Ganó %s!
+pool_sin_grupo: mesa abierta

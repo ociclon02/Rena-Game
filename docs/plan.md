@@ -30,8 +30,7 @@
 - [x] **¿Se trabaja durante el viaje?** No: **todo se termina y se sube antes del 13/01.** Las zonas se
       siguen abriendo por fecha, pero ya están todas adentro del juego desde el primer día.
 - [ ] **Fecha exacta de vuelta** (define cuándo se abre "El futuro" y cuántos días tiene el calendario).
-- [ ] **Jobs (6b):** ¿entra o no? No está en el calendario de apertura. Propuesta: va después de las zonas
-      obligatorias, y si entra, se abre entre Chaco y Puerto Madero.
+- [x] **Jobs (6b):** entra (Oco, 21/12), entre Chaco y Puerto Madero.
 - [x] **Git + copia en GitHub** (repo público en la cuenta personal). Cada ítem terminado es un commit.
 
 ---
