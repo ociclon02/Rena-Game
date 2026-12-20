@@ -13,6 +13,19 @@ colonia_ronda: Hacer una ronda
 objetivo_ronda: Juntar a los chicos en ronda (al lado del mástil)
 objetivo_mancha: ¡Mancha! Tocá a todos los chicos
 contador_mancha: CHICOS
+objetivo_escondidas: Encontrá a los chicos (y a Oco)
+contador_escondidas: ENCONTRADOS
+buscar_arbol: Buscar en el árbol
+buscar_bano_mujeres: Buscar en el cuarto de las mujeres
+buscar_bano_varones: Buscar en el cuarto de los varones
+buscar_mesa: Buscar debajo de la mesa
+buscar_tanque: Buscar atrás del tanque
+buscar_cantero: Buscar atrás del cantero
+buscar_aula: Buscar en la ventana
+buscar_columna: Buscar atrás de la columna
+buscar_sube_y_baja: Buscar en el sube y baja
+buscar_galpon: Buscar atrás del portón
+buscar_banco: Buscar debajo del banco
 objetivo_esquivar: ¡Que no te agarren!
 contador_esquivar: AGUANTÁ
 oco_manchado: ¡Nooo! ¡Todos contra mí no vale!
@@ -50,6 +63,27 @@ mastil_pista: Mantené apretado para quedarte (click o Espacio)
 ¡Casi!
 
 
+# Las escondidas.
+=== escondidas_nada (lista)
+Acá no hay nadie.
+Nada…
+Mmm… no.
+Vacío.
+
+=== escondidas_piedra_libre (lista)
+¡Piedra libre!
+¡Te vi!
+¡Piedra libre!
+¡Te encontré!
+
+=== escondidas_encontrado (lista)
+¡Nooo!
+¡Uh!
+¡Ja, ja!
+¡No valeee!
+¡Me encontraste!
+
+
 # Lo que dice un chico cuando la mancha a Rena (rotando).
 === mancha_te_manche (lista)
 ¡Te manché!
@@ -77,7 +111,36 @@ Rena: Hoy vamos a aprender algo muy importante.
 
 === senal_despues
 Oco: ¡Muy bien, chicos!
-Rena: ¡Y ahora, a la mancha! ¡La tengo yo!
+Un nene: ¡Juguemos a las escondidas!
+Rena: ¡Dale! Cuento yo.
+
+
+# --- Las escondidas (💡 de juego, Oco 21/12) ---------------------------------------------------------------
+=== escondidas_antes
+Rena: ¡Cuento hasta diez! ¡Escóndanse!
+Oco: ¿Yo también juego?
+Rena: ¡Vos también!
+
+
+# Con la pantalla en negro: Rena cuenta con los ojos tapados.
+=== escondidas_cuenta
+Rena: Uno… dos… tres… cuatro… cinco…
+Rena: …seis… siete… ocho… nueve… ¡diez! ¡Allá voy!
+
+
+=== escondidas_empieza
+Narrador: No hay nadie. Acercate a los lugares para buscar. Si mirás bien, algunos se mueven.
+
+
+=== escondidas_oco
+Oco: ¡¿Cómo me encontraste?! ¡Estaba re escondido!
+Rena: Se te veía todo, Oco.
+
+
+=== escondidas_fin
+Rena: ¡Los encontré a todos!
+Un nene: ¡Ahora a la mancha!
+Rena: ¡Dale! ¡La tengo yo!
 Narrador: Tocá a todos los chicos. Los más chiquitos corren despacito; los grandes ya se van a cansar.
 
 

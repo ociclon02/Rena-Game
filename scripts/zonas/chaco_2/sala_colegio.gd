@@ -13,6 +13,7 @@ const PLANO := {
 var plano := {}
 var extra := {}                          ## la clave propia de la sala en posiciones.json
 var _fondo: Texture2D = null
+var capas_sprites := {}                  ## nombre de la capa -> su Sprite2D (para sacudirla, por ejemplo)
 
 
 ## `clave_extra`: la clave de posiciones.json con lo propio de esta sala ("" si no tiene).
@@ -49,6 +50,7 @@ func poner_capas(capas: Dictionary) -> void:
 			s.position = Vector2(c.esquina[0], float(c.orden_y))
 			s.offset = Vector2(0, c.esquina[1] - float(c.orden_y))
 			mundo.add_child(s)
+			capas_sprites[nombre] = s
 
 
 func _draw() -> void:

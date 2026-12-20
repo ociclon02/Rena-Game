@@ -5,6 +5,7 @@ extends "res://scripts/zonas/chaco_2/sala_colegio.gd"
 ##
 ##   1. Los chicos llegan corriendo por el portón. Rena los junta en una ronda al lado del mástil.
 ##   2. La señal de la cruz (`senal.gd`).
+##   2b. Las escondidas (`escondidas.gd`): los chicos y Oco se esconden; Rena los busca.
 ##   3. La mancha, en dos rondas. Primero Rena la tiene y hay que tocar a todos (los más chiquitos son
 ##      lentos y los grandes se cansan). Después la tienen los chicos y Rena los esquiva 30 segundos
 ##      (Oco, 20/12). El que queda afuera se va gris a la fila de la galería. Nunca se pierde.
@@ -12,6 +13,7 @@ extends "res://scripts/zonas/chaco_2/sala_colegio.gd"
 ##   4. A la tardecita los chicos se van, y empieza la misa (`misa.gd`).
 
 const Senal := preload("res://scripts/zonas/chaco_2/senal.gd")
+const Escondidas := preload("res://scripts/zonas/chaco_2/escondidas.gd")
 const CHICOS := 8
 const TOCAR := 13.0                      ## a esta distancia, manchado
 const VE_A_RENA := 85.0                  ## a esta distancia, el chico sale corriendo
@@ -25,7 +27,7 @@ const FILA_X := 104.0                    ## la fila de la galería, donde espera
 const FILA_Y := 132.0
 const OCO_MIRA := Vector2(254, 146)      ## Oco mira la mancha desde la galería, al lado de la fila
 
-var estado := "llegada"                  ## llegada, ronda, senal, mancha, entre_rondas, esquivar, fin
+var estado := "llegada"                  ## llegada, ronda, senal, escondidas, mancha, entre_rondas, esquivar, fin
 var chicos: Array = []                   ## {p: Personaje, vel, manchado (= afuera en esta ronda), pensar}
 var manchados := 0                       ## primera ronda: a cuántos manchó Rena
 var tocada := 0                          ## segunda ronda: cuántas veces la mancharon a ella
@@ -35,6 +37,7 @@ var _t_esquivar := 0.0
 var _invulnerable := 0.0                 ## después de que la manchan, un ratito en que no la pueden tocar
 var _seg_mostrados := -1
 var _ronda: Bloque
+var _escondidas = null
 
 
 func construir() -> void:
@@ -99,6 +102,8 @@ func texto_objetivo() -> String:
 
 
 func objetivo_olfato() -> Variant:
+	if estado == "escondidas" and _escondidas:
+		return _escondidas.objetivo_olfato()
 	if estado == "ronda":
 		return marcas.ronda
 	if estado == "mancha":
@@ -142,6 +147,13 @@ func _a_la_ronda() -> void:
 	zona.add_child(s)
 	await s.terminado
 	await Guion.correr("chaco_2/senal_despues", self)
+	# Las escondidas.
+	estado = "escondidas"
+	_escondidas = Escondidas.new()
+	_escondidas.sala = self
+	add_child(_escondidas)
+	await _escondidas.jugar()
+	await Guion.correr("chaco_2/escondidas_fin", self)
 	_empezar_mancha()
 
 
@@ -388,6 +400,9 @@ func bot() -> void:
 	await z.bot_esperar_libre()
 	await z.bot_foto("c2_01_colonia")
 	z.click_en(marcas.ronda)
+	while estado != "escondidas" and is_inside_tree():
+		await get_tree().process_frame
+	await _escondidas.bot()
 	while estado != "mancha" and is_inside_tree():
 		await get_tree().process_frame
 	await z.bot_esperar(1.5)

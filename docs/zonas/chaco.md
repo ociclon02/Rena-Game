@@ -158,6 +158,21 @@ En Chaco la jugadora **es** la Rena de esa época (sprite `rena_chaco`); el perr
    - **La señal de la cruz** (`senal.gd`): Rena la muestra tocando frente, pecho, hombro izquierdo y hombro
      derecho mientras dice las palabras. 💡 Los chicos la copian como en un espejo (uno arranca por el hombro
      que no es); se hace otra vez, despacito, todos juntos. No se puede hacer mal.
+   - **Las escondidas** (💡 de juego, Oco 21/12, `escondidas.gd`): Rena cuenta hasta diez en el mástil
+     (pantalla en negro) y cuando abre los ojos no hay nadie; Oco también está escondido. Al acercarse a un
+     lugar aparece un botón "Buscar en …" (o Espacio). Los escondites ocupados dan cada tanto una pista
+     chiquita animada (más seguido si Rena está cerca); los vacíos, ninguna. Al que encuentra: "¡Piedra
+     libre!", y se va a esperar al mástil. Lugares (arte de Fable, `arte/fuentes/escondidas_colegio.py`,
+     clave "escondidas" de posiciones.json):
+     - el árbol (se sacude, caen hojas, cuelga una zapatilla);
+     - la puerta de MUJERES (se abre una rendija y asoman unos ojitos) y la de VARONES (unos dedos la
+       cierran). En el arte son los cuartos-dormitorio, no baños: el botón dice "cuarto";
+     - debajo de la mesa del mantel, dos (asoman zapatillitas);
+     - atrás del tanque azul (se tambalea, asoma un mechón);
+     - atrás del cantero del mástil (asoma una cabecita);
+     - la ventana de "Bienvenidos" (sube la persiana, asoma una carita);
+     - Oco, mal escondido atrás de una columna (se le escapan el brazo y la panza);
+     - vacíos: el sube y baja, el portón, el banco de la galería.
    - **La mancha, en dos rondas** (Oco, 20/12: "una segunda ronda donde Rena tiene que esquivar a los chicos").
      Primero Rena la tiene y hay que tocar a los ocho; los más chiquitos son lentos y los grandes se cansan.
      Después la tienen los chicos: Rena los esquiva 30 segundos; salen dos grandes y se suma uno cada 3,5 s.

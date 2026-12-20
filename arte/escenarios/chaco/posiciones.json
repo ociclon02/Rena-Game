@@ -557,5 +557,257 @@
       34,
       63
     ]
+  },
+  "escondidas": {
+    "arbol": {
+      "buscar": [
+        418,
+        256
+      ],
+      "zona": [
+        391,
+        189,
+        58,
+        62
+      ],
+      "sale": [
+        440,
+        256
+      ],
+      "pista": "escondidas/arbol.png",
+      "esquina": [
+        395,
+        222
+      ],
+      "cuadros": 11,
+      "orden_y": 251,
+      "temblar_capa": "colegio_arbol"
+    },
+    "bano_mujeres": {
+      "buscar": [
+        160,
+        130
+      ],
+      "zona": [
+        156,
+        74,
+        28,
+        47
+      ],
+      "sale": [
+        178,
+        126
+      ],
+      "pista": "escondidas/bano_mujeres.png",
+      "esquina": [
+        160,
+        84
+      ],
+      "cuadros": 9,
+      "orden_y": 120,
+      "temblar_capa": null
+    },
+    "bano_varones": {
+      "buscar": [
+        410,
+        130
+      ],
+      "zona": [
+        386,
+        74,
+        28,
+        47
+      ],
+      "sale": [
+        394,
+        126
+      ],
+      "pista": "escondidas/bano_varones.png",
+      "esquina": [
+        390,
+        84
+      ],
+      "cuadros": 7,
+      "orden_y": 120,
+      "temblar_capa": null
+    },
+    "mesa": {
+      "buscar": [
+        324,
+        184
+      ],
+      "zona": [
+        293,
+        142,
+        63,
+        33
+      ],
+      "sale": [
+        300,
+        186
+      ],
+      "pista": "escondidas/mesa.png",
+      "esquina": [
+        313,
+        166
+      ],
+      "cuadros": 10,
+      "orden_y": 174,
+      "temblar_capa": null,
+      "sale_2": [
+        348,
+        186
+      ]
+    },
+    "tanque": {
+      "buscar": [
+        452,
+        212
+      ],
+      "zona": [
+        457,
+        186,
+        13,
+        19
+      ],
+      "sale": [
+        438,
+        208
+      ],
+      "pista": "escondidas/tanque.png",
+      "esquina": [
+        455,
+        181
+      ],
+      "cuadros": 8,
+      "orden_y": 204,
+      "temblar_capa": null
+    },
+    "cantero": {
+      "buscar": [
+        90,
+        224
+      ],
+      "zona": [
+        73,
+        200,
+        35,
+        19
+      ],
+      "sale": [
+        112,
+        214
+      ],
+      "pista": "escondidas/cantero.png",
+      "esquina": [
+        75,
+        193
+      ],
+      "cuadros": 8,
+      "orden_y": 206,
+      "temblar_capa": null
+    },
+    "aula": {
+      "buscar": [
+        326,
+        128
+      ],
+      "zona": [
+        311,
+        73,
+        45,
+        31
+      ],
+      "sale": [
+        346,
+        128
+      ],
+      "pista": "escondidas/aula.png",
+      "esquina": [
+        314,
+        90
+      ],
+      "cuadros": 9,
+      "orden_y": 120,
+      "temblar_capa": null
+    },
+    "columna": {
+      "buscar": [
+        378,
+        188
+      ],
+      "zona": [
+        374,
+        45,
+        9,
+        134
+      ],
+      "sale": [
+        392,
+        176
+      ],
+      "pista": "escondidas/columna.png",
+      "esquina": [
+        382,
+        138
+      ],
+      "cuadros": 8,
+      "orden_y": 176,
+      "temblar_capa": null
+    },
+    "sube_y_baja": {
+      "buscar": [
+        57,
+        258
+      ],
+      "zona": [
+        33,
+        239,
+        48,
+        17
+      ],
+      "sale": null,
+      "pista": null,
+      "esquina": null,
+      "cuadros": 0,
+      "orden_y": null,
+      "temblar_capa": null
+    },
+    "galpon": {
+      "buscar": [
+        16,
+        202
+      ],
+      "zona": [
+        0,
+        182,
+        11,
+        45
+      ],
+      "sale": null,
+      "pista": null,
+      "esquina": null,
+      "cuadros": 0,
+      "orden_y": null,
+      "temblar_capa": null
+    },
+    "banco": {
+      "buscar": [
+        60,
+        128
+      ],
+      "zona": [
+        37,
+        98,
+        45,
+        26
+      ],
+      "sale": null,
+      "pista": null,
+      "esquina": null,
+      "cuadros": 0,
+      "orden_y": null,
+      "temblar_capa": null
+    }
   }
 }
