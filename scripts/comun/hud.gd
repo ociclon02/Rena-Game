@@ -87,6 +87,12 @@ func ocultar_contador() -> void:
 	_panel_contador.visible = false
 
 
+## El contador con un texto libre y sin el saltito (para una cuenta regresiva, que cambia cada segundo).
+func set_contador_texto(texto: String) -> void:
+	_panel_contador.visible = true
+	_contador.text = texto
+
+
 func set_contador(n: int, meta: int) -> void:
 	_panel_contador.visible = true
 	_contador.text = "%s  %d/%d" % [etiqueta_contador, n, meta]

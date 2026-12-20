@@ -13,6 +13,8 @@ colonia_ronda: Hacer una ronda
 objetivo_ronda: Juntar a los chicos en ronda (al lado del mástil)
 objetivo_mancha: ¡Mancha! Tocá a todos los chicos
 contador_mancha: CHICOS
+objetivo_esquivar: ¡Que no te agarren!
+contador_esquivar: AGUANTÁ
 oco_manchado: ¡Nooo! ¡Todos contra mí no vale!
 senal_rena_1: Miren bien. Así se hace la señal de la cruz.
 senal_padre: En el nombre del Padre,
@@ -48,6 +50,14 @@ mastil_pista: Mantené apretado para quedarte (click o Espacio)
 ¡Casi!
 
 
+# Lo que dice un chico cuando la mancha a Rena (rotando).
+=== mancha_te_manche (lista)
+¡Te manché!
+¡Te tengo!
+¡Mancha!
+¡Ja! ¡Te agarré!
+
+
 # Click en Oco.
 === oco
 Oco: Estos chicos tienen energía para rato.
@@ -71,8 +81,22 @@ Rena: ¡Y ahora, a la mancha! ¡La tengo yo!
 Narrador: Tocá a todos los chicos. Los más chiquitos corren despacito; los grandes ya se van a cansar.
 
 
-=== mancha_fin
+=== mancha_ronda_2
 Rena: ¡Los manché a todos!
+Un nene: ¡Ahora la tenemos nosotros!
+Una nena: ¡Todos contra vos!
+
+
+=== esquivar_empieza
+Narrador: Escapate de los chicos hasta que se termine el tiempo. Cada tanto se suma uno más.
+
+
+=== mancha_fin
+si esquivo_todo:
+    Rena: ¡No me agarró nadie!
+    Un nene: ¡Corre re rápido!
+sino:
+    Rena: ¡Uf! ¡Tiempo! ¡Ya está, ya está!
 Un nene: ¡Falta Oco!
 [manchan_a_oco]
 

@@ -158,8 +158,13 @@ En Chaco la jugadora **es** la Rena de esa época (sprite `rena_chaco`); el perr
    - **La señal de la cruz** (`senal.gd`): Rena la muestra tocando frente, pecho, hombro izquierdo y hombro
      derecho mientras dice las palabras. 💡 Los chicos la copian como en un espejo (uno arranca por el hombro
      que no es); se hace otra vez, despacito, todos juntos. No se puede hacer mal.
-   - **La mancha:** Rena es la mancha; tocar a los chicos corriendo por el patio. Los más chiquitos son lentos
-     y los grandes se cansan. 💡 Cuando están todos, los chicos la manchan a Oco entre todos.
+   - **La mancha, en dos rondas** (Oco, 20/12: "una segunda ronda donde Rena tiene que esquivar a los chicos").
+     Primero Rena la tiene y hay que tocar a los ocho; los más chiquitos son lentos y los grandes se cansan.
+     Después la tienen los chicos: Rena los esquiva 30 segundos; salen dos grandes y se suma uno cada 3,5 s.
+     El que queda afuera (manchado, o el que ya la manchó a ella) se va a una fila en la galería, gris, para
+     que se vea quién falta. Nunca se pierde. 💡 Al final, los chicos lo manchan a Oco entre todos.
+   - La señal de la cruz queda como está (Oco, 20/12: "encontrar al que se equivocó" no le pareció más
+     divertido).
 2. **La misa** (`misa.gd`, el patio a la tardecita): el juego "hace silencio". Rena se sienta, aparece un
    versículo, y ve a Oco sentado atrás, solo. Al terminar, él se va a sentar al mástil.
 3. **El mástil** (`mastil.gd`, de espaldas, con el cielo): Rena se acerca: "¿Estás bien?". Él no contesta.
