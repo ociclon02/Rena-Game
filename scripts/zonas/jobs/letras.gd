@@ -10,9 +10,11 @@ extends CanvasLayer
 ##   - 3 temas (rondas). La primera la empieza Oco con "Jennifer Aniston", como pasó.
 ##
 ##     var r := await JuegoLetras.jugar(self)
-##     # r = {"rena": 2, "oco": 1}
+##     # r = {"rena": 2, "oco": 1, "temas": ["actrices", "animales", "paises"]}
 ##
-## Textos: dialogos/jobs.txt (letras_*). Los temas 2 y 3 son ideas mías (💡) hasta saber los de verdad.
+## Lo que escribe Rena se busca en la lista del tema (dialogos/jobs_letras.txt), sin importar mayúsculas
+## ni tildes y perdonando 1 o 2 letras mal; si no está, Oco duda ("¿eso existe?") y no se tacha nada.
+## Textos: dialogos/jobs.txt (letras_*). Países, animales y comidas son ideas mías (💡).
 
 signal terminado(resultado: Dictionary)
 
@@ -23,31 +25,17 @@ const PASO := 30.0
 const X0 := 47.0
 const Y0 := 62.0
 const SIN_TILDE := {"Á": "A", "É": "E", "Í": "I", "Ó": "O", "Ú": "U", "Ü": "U", "Ñ": "N"}
-## Por ronda: el tema y lo que se le ocurre a Oco (y al bot que juega por Rena en las pruebas).
-## El primero de cada lista es lo primero que dice (en la ronda 1, lo que pasó de verdad).
-const RONDAS := [
-	{"tema": "letras_tema_1",
-		"oco": ["Jennifer Aniston", "Anne Hathaway", "Brie Larson", "Cate Blanchett", "Dakota Johnson",
-			"Emma Watson", "Gal Gadot", "Halle Berry", "Isla Fisher", "Julia Roberts", "Kate Winslet",
-			"Lupita Nyong'o", "Meryl Streep", "Nicole Kidman", "Olivia Wilde", "Penélope Cruz",
-			"Queen Latifah", "Reese Witherspoon", "Sandra Bullock", "Tilda Swinton", "Uma Thurman",
-			"Viola Davis", "Whoopi Goldberg", "Zoe Saldaña", "Charlize Theron", "Amy Adams"],
-		"rena": ["Florence Pugh", "Emma Stone", "Zendaya", "Margot Robbie", "Anya Taylor-Joy",
-			"Sydney Sweeney", "Natalie Portman", "Kristen Stewart", "Lily Collins", "Hailee Steinfeld",
-			"Rachel McAdams", "Gwyneth Paltrow", "Cameron Diaz", "Blake Lively", "Olivia Colman",
-			"Jenna Ortega", "Drew Barrymore", "Halle Bailey", "Keira Knightley", "Vanessa Hudgens"]},
-	{"tema": "letras_tema_2",
-		"oco": ["Titanic", "Avatar", "Coco", "Duna", "Frozen", "Gladiador", "Harry Potter", "Intensamente",
-			"Jurassic Park", "King Kong", "La La Land", "Matrix", "Notting Hill", "Oppenheimer", "Pinocho",
-			"Rocky", "Shrek", "Up", "Volver al futuro", "Wall-E", "X-Men", "Zootopia", "Batman"],
-		"rena": ["Mamma Mia", "Enredados", "Barbie", "Ratatouille", "Moana", "Cenicienta", "Up",
-			"Grease", "Toy Story", "Wicked", "Shrek", "Aladdín", "La sirenita", "Hércules", "Pocahontas"]},
-	{"tema": "letras_tema_3",
-		"oco": ["Milanesa", "Asado", "Bondiola", "Canelones", "Empanadas", "Fideos", "Guiso", "Humita",
-			"Jamón", "Lasaña", "Nachos", "Omelette", "Pizza", "Queso", "Ravioles", "Sushi", "Tarta",
-			"Vitel toné", "Yogur", "Zapallo", "Dulce de leche", "Uvas", "Wok de verduras", "Ketchup"],
-		"rena": ["Helado", "Panqueques", "Sushi", "Tacos", "Chocotorta", "Medialunas", "Alfajor",
-			"Brownie", "Ñoquis", "Galletitas", "Ensalada", "Risotto", "Locro", "Frutillas"]},
+const TILDES := {"á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u", "ü": "u", "ñ": "n", "ë": "e", "ï": "i",
+	"ö": "o", "à": "a", "è": "e", "ç": "c"}
+const RONDAS := 3
+## Los temas. El primero va siempre (el real); de los otros, dos al azar. Las listas de lo que vale:
+## `dialogos/jobs_letras.txt` (las 3 primeras de cada renglón son las que se le ocurren a Oco).
+## `personas`: vale "nombre apellido" sin el del medio, y si escribe sólo el nombre le pregunta cuál.
+const TEMAS := [
+	{"lista": "actrices", "texto": "letras_tema_actrices", "personas": true},
+	{"lista": "paises", "texto": "letras_tema_paises", "personas": false},
+	{"lista": "animales", "texto": "letras_tema_animales", "personas": false},
+	{"lista": "comidas", "texto": "letras_tema_comidas", "personas": false},
 ]
 
 var ronda := 0
@@ -70,6 +58,8 @@ var _lienzo: Control
 var _cartel: Label
 var _pista_label: Label
 var _img := {}
+var _temas: Array = []                       ## los de esta partida
+var _entradas: Array = []                    ## lo que vale en el tema actual (ver `_cargar_tema`)
 
 
 static func jugar(padre: Node) -> Dictionary:
@@ -115,13 +105,17 @@ func _otro(quien: String) -> String:
 func _jugar() -> void:
 	await get_tree().create_timer(0.4).timeout
 	estado = "jugando"
-	for r in RONDAS.size():
+	var otros: Array = TEMAS.slice(1)
+	otros.shuffle()
+	_temas = [TEMAS[0]] + otros.slice(0, RONDAS - 1)
+	for r in RONDAS:
 		ronda = r
+		_cargar_tema(_temas[r])
 		tachadas.clear()
 		burbuja = {"rena": "", "oco": ""}
 		tiempo = SEGUNDOS
 		turno = "oco" if r % 2 == 0 else "rena"
-		await _cartelito(_texto("letras_tema") % _texto(RONDAS[r].tema), 1.8)
+		await _cartelito(_texto("letras_tema") % _texto(_temas[r].texto), 1.8)
 		await _cartelito(_texto("letras_empieza") % _texto("nombre_" + turno), 1.0)
 		var perdio := ""
 		while perdio == "" and tachadas.size() < LETRAS.length():
@@ -140,7 +134,7 @@ func _jugar() -> void:
 			await _cartelito(_texto("letras_ronda") % _texto("nombre_" + gano), 1.4)
 	estado = "fin"
 	await _cartelito(_texto("letras_fin") % [puntos.rena, puntos.oco], 2.5)
-	terminado.emit({"rena": puntos.rena, "oco": puntos.oco})
+	terminado.emit({"rena": puntos.rena, "oco": puntos.oco, "temas": _temas.map(func(t): return t.lista)})
 	queue_free()
 
 
@@ -177,15 +171,24 @@ func _un_turno() -> bool:
 ## Oco (o el bot que juega por Rena) piensa un nombre con una letra libre y lo escribe en su burbuja.
 ## Devuelve "" si no se le ocurre nada (y deja correr el reloj hasta el final).
 func _pensar(quien: String) -> String:
-	var lista: Array = RONDAS[ronda][quien]
-	var libres: Array = []
-	for n in lista:
-		var ini := _inicial(n)
-		if ini != "" and not tachadas.has(ini) and not libres.any(func(m): return _inicial(m) == ini):
-			libres.append(n)
+	var libres: Array = []                   # uno por letra libre
+	var vistas := {}
+	var todas: Array = _entradas.duplicate()
+	todas.shuffle()
+	for e in todas:
+		if (e.oco or quien == "rena") and not tachadas.has(e.inicial) and not vistas.has(e.inicial):
+			vistas[e.inicial] = true
+			libres.append(e.texto)
+	# La primera ronda empieza como pasó: Oco con Jennifer Aniston y Rena con Florence Pugh.
+	var primero := ""
+	if ronda == 0 and quien == "oco" and tachadas.is_empty():
+		primero = "Jennifer Aniston"
+	elif ronda == 0 and quien == "rena" and tachadas.size() == 1:
+		primero = "Florence Pugh"
+	if primero != "":
+		libres = [primero]
 	var frac := tachadas.size() / float(LETRAS.length())
-	var primero: bool = tachadas.size() <= 1 and ronda == 0 and libres.size() > 0 and libres[0] == lista[0]
-	var falla: bool = libres.is_empty() or (not primero and randf() < 0.03 + 0.5 * frac * frac)
+	var falla: bool = libres.is_empty() or (primero == "" and randf() < 0.03 + 0.5 * frac * frac)
 	if falla:
 		while tiempo > 0.0:
 			if tiempo < 3.0:
@@ -195,11 +198,11 @@ func _pensar(quien: String) -> String:
 			await get_tree().process_frame
 		return ""
 	var espera := randf_range(1.0, 3.0) + 4.0 * frac
-	if primero:
+	if primero != "":
 		espera = 1.6
 	while SEGUNDOS - tiempo < espera:
 		await get_tree().process_frame
-	var nombre: String = libres[0] if primero else libres.pick_random()
+	var nombre: String = libres[0]
 	for i in nombre.length():
 		burbuja[quien] = nombre.substr(0, i + 1)
 		if i % 2 == 0:
@@ -241,10 +244,105 @@ func _enviar() -> void:
 	var ini := _inicial(limpio)
 	if limpio.length() < 2 or ini == "":
 		_error("")
-	elif tachadas.has(ini):
+		return
+	if tachadas.has(ini):
 		_error(_texto("letras_tachada") % ini)
-	else:
-		_respuesta = limpio
+		return
+	var e = _buscar(limpio)
+	if e == null:
+		var falta := _falta(limpio)
+		burbuja.oco = falta if falta != "" else _texto("letras_no_vale")
+		_error("")
+		return
+	_respuesta = e.texto                     # bien escrito (si tenía un error, se corrige)
+
+
+# --- Las listas ----------------------------------------------------------------------------------
+
+## Lee la lista del tema: cada renglón, una letra; separados por comas; las barras, formas de lo mismo.
+func _cargar_tema(tema: Dictionary) -> void:
+	_entradas.clear()
+	for renglon in Guion.lista("jobs_letras/" + tema.lista):
+		var k := 0
+		for item: String in renglon.split(","):
+			var formas: PackedStringArray = item.strip_edges().split("/", false)
+			for i in formas.size():
+				var f := formas[i].strip_edges()
+				var n := _normal(f)
+				if n == "" or _inicial(f) == "":
+					continue
+				_entradas.append({"texto": f, "norm": n, "palabras": n.split(" "), "oco": k < 3 and i == 0,
+					"inicial": _inicial(f)})
+			k += 1
+
+
+## Minúsculas, sin tildes, sin signos ("Taylor-Joy" -> "taylor joy").
+func _normal(s: String) -> String:
+	var t := s.to_lower()
+	for k in TILDES:
+		t = t.replace(k, TILDES[k])
+	var res := ""
+	for ch in t:
+		res += ch if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") else " "
+	return " ".join(res.split(" ", false))
+
+
+## La entrada de la lista que escribió (con 1 o 2 letras mal), o null.
+func _buscar(escrito_: String):
+	var n := _normal(escrito_)
+	if n == "":
+		return null
+	var personas: bool = _temas[ronda].personas
+	var p := n.split(" ")
+	var mejor = null
+	var mejor_d := 99
+	for e in _entradas:
+		if e.norm[0] != n[0]:
+			continue
+		var d := _distancia(n, e.norm)
+		if not personas:
+			d = mini(d, _distancia(_singular(n), _singular(e.norm)))
+		elif p.size() >= 2 and e.palabras.size() >= 2:
+			d = mini(d, _distancia(p[0], e.palabras[0]) + _distancia(p[-1], e.palabras[-1]))   # sin el del medio
+		if d < mejor_d:
+			mejor_d = d
+			mejor = e
+	var tolera := 0 if n.length() <= 3 else (1 if n.length() <= 6 else 2)
+	return mejor if mejor_d <= tolera else null
+
+
+## Si escribió sólo el nombre (o sólo el apellido) de una persona de la lista, qué le pregunta Oco.
+func _falta(escrito_: String) -> String:
+	var n := _normal(escrito_)
+	if not _temas[ronda].personas or n == "" or " " in n:
+		return ""
+	for e in _entradas:
+		if e.palabras.size() >= 2 and _distancia(n, e.palabras[0]) <= 1:
+			return _texto("letras_falta_apellido") % escrito_.strip_edges().capitalize()
+	for e in _entradas:
+		if e.palabras.size() >= 2 and _distancia(n, e.palabras[-1]) <= 1:
+			return _texto("letras_falta_nombre")
+	return ""
+
+
+func _singular(s: String) -> String:
+	if s.ends_with("es") and s.length() > 4:
+		return s.left(-2)
+	return s.left(-1) if s.ends_with("s") and s.length() > 3 else s
+
+
+## Cuántas letras hay que cambiar para pasar de `a` a `b` (Levenshtein).
+func _distancia(a: String, b: String) -> int:
+	if absi(a.length() - b.length()) > 3:
+		return 99
+	var antes := range(b.length() + 1)
+	for i in a.length():
+		var ahora := [i + 1]
+		for j in b.length():
+			var cambio: int = antes[j] + (0 if a[i] == b[j] else 1)
+			ahora.append(mini(mini(antes[j + 1] + 1, ahora[j] + 1), cambio))
+		antes = ahora
+	return antes[b.length()]
 
 
 func _error(aviso: String) -> void:
@@ -304,9 +402,9 @@ func _dibujar() -> void:
 	c.draw_rect(tablero, Color(0.93, 0.86, 0.7))
 	c.draw_rect(tablero.grow(-3), Color(0.85, 0.3, 0.3), false, 1.0)
 	if estado != "nada":
-		var tema: String = _texto(RONDAS[ronda].tema)
+		var tema: String = _texto(_temas[ronda].texto)
 		c.draw_string(f, Vector2(tablero.position.x, 42), tema.to_upper(), HORIZONTAL_ALIGNMENT_CENTER, tablero.size.x, 12, Color(0.55, 0.15, 0.2))
-		c.draw_string(f, Vector2(tablero.position.x, 128), _texto("letras_ronda_n") % [ronda + 1, RONDAS.size()], HORIZONTAL_ALIGNMENT_CENTER, tablero.size.x, 8, Color(0.45, 0.35, 0.3))
+		c.draw_string(f, Vector2(tablero.position.x, 128), _texto("letras_ronda_n") % [ronda + 1, RONDAS], HORIZONTAL_ALIGNMENT_CENTER, tablero.size.x, 8, Color(0.45, 0.35, 0.3))
 	# Las fichas.
 	for i in LETRAS.length():
 		var l := LETRAS[i]

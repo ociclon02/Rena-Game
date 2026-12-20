@@ -1,0 +1,118 @@
+# Las listas del juego de las letras de Jobs (`scripts/zonas/jobs/letras.gd`).
+#
+# Un renglón por letra; los nombres separados por comas. Los PRIMEROS 3 de cada renglón son los que se
+# le ocurren a Oco (los más conocidos); los demás también valen si los escribe Rena.
+# Las barras separan formas distintas de lo mismo: "Estados Unidos/EEUU/USA" (vale cualquiera, y se
+# tacha la inicial de la que se escribió).
+# No importan las mayúsculas ni las tildes, y se perdonan 1 o 2 letras mal. Para agregar: sumar al
+# renglón de su letra.
+#
+# Actrices de Hollywood: el tema real (Oco, 21/12). Países, animales y comidas: ideas mías (💡).
+
+=== actrices (lista)
+Anne Hathaway, Angelina Jolie, Amy Adams, Anya Taylor-Joy, Ana de Armas, Amanda Seyfried, Alicia Vikander, Audrey Hepburn, Ava Gardner, Amy Poehler, Annette Bening, Allison Janney, Alexandra Daddario, Amanda Bynes, Ashley Judd, Angela Bassett, Alicia Silverstone, Awkwafina, Anna Kendrick, Ariana DeBose, America Ferrera, Abigail Breslin, Aubrey Plaza, Anjelica Huston, Anne Bancroft, Amy Schumer, Ann-Margret, Andie MacDowell, Ali Larter, Anna Faris, Anna Paquin, Ashley Olsen, Ashley Greene, Ali MacGraw, Annabelle Wallis, Alison Brie, Adria Arjona, Anna Torv, Ashley Tisdale
+Brie Larson, Blake Lively, Bette Davis, Brigitte Bardot, Bryce Dallas Howard, Betty White, Barbra Streisand, Brooke Shields, Bella Thorne, Bella Ramsey, Billie Lourd, Bridget Fonda, Brittany Murphy, Bette Midler, Bonnie Wright, Beanie Feldstein, Blythe Danner, Busy Philipps, Brittany Snow
+Cate Blanchett, Charlize Theron, Cameron Diaz, Catherine Zeta-Jones, Courteney Cox, Chloe Grace Moretz, Claire Danes, Cher, Christina Ricci, Carey Mulligan, Constance Wu, Christina Applegate, Christina Hendricks, Chloe Bennet, Cynthia Erivo, Camila Mendes, Cobie Smulders, Candice Bergen, Carrie Fisher, Catherine O'Hara, Charlotte Rampling, Claudia Cardinale, Cristin Milioti, Cara Delevingne, Courtney Love, Claire Foy, Camila Morrone, Carey Lowell, Cloris Leachman, Chloë Sevigny, Cicely Tyson, Catherine Keener, Catherine Deneuve
+Dakota Johnson, Drew Barrymore, Diane Keaton, Dakota Fanning, Demi Moore, Daisy Ridley, Diane Lane, Dianna Agron, Debbie Reynolds, Doris Day, Daisy Edgar-Jones, Danielle Panabaker, Dove Cameron, Deborah Kerr, Diane Kruger, Dakota Blue Richards, Dorothy Dandridge, Dianne Wiest, Debra Messing, Daryl Hannah, Deborah Ann Woll, Denise Richards
+Emma Stone, Emma Watson, Emily Blunt, Elizabeth Taylor, Elle Fanning, Eva Mendes, Eva Longoria, Eva Green, Emma Thompson, Emilia Clarke, Elizabeth Olsen, Emma Roberts, Emily Ratajkowski, Elisabeth Moss, Elizabeth Banks, Eva Marie Saint, Ellen Burstyn, Emmy Rossum, Evan Rachel Wood, Eiza González, Emily Mortimer, Emma Mackey, Emily VanCamp, Erin Moriarty, Elizabeth Debicki, Edie Falco, Ellen Pompeo, Elsa Pataky, Emily Browning, Elizabeth Hurley, Esther Williams, Emily Deschanel, Ella Purnell, Elizabeth Perkins
+Florence Pugh, Frances McDormand, Felicity Jones, Faye Dunaway, Fran Drescher, Freida Pinto, Famke Janssen, Felicity Huffman, Fay Wray, Fiona Shaw, Florence Kasumba, Frances Conroy, Freya Allan
+Gal Gadot, Gwyneth Paltrow, Glenn Close, Greta Gerwig, Grace Kelly, Greta Garbo, Gemma Arterton, Gina Rodríguez, Goldie Hawn, Geena Davis, Gillian Anderson, Gabrielle Union, Gemma Chan, Gene Tierney, Gina Gershon, Gugu Mbatha-Raw, Ginger Rogers, Grace Van Patten, Gaby Hoffmann, Gena Rowlands, Gloria Swanson, Gwendoline Christie
+Halle Berry, Helen Mirren, Hailee Steinfeld, Hilary Swank, Helena Bonham Carter, Heather Graham, Hilary Duff, Holly Hunter, Hayley Atwell, Halle Bailey, Hunter Schafer, Hedy Lamarr, Helen Hunt, Hannah Waddingham, Heather Locklear, Hayden Panettiere, Holland Taylor, Hong Chau
+Isla Fisher, Isabelle Huppert, Ingrid Bergman, Isabela Merced, Imogen Poots, Isabella Rossellini, Idina Menzel, Issa Rae, Iman Vellani, Ione Skye, Isabelle Adjani, Ivana Baquero, India Eisley, Isabelle Fuhrman
+Jennifer Aniston, Julia Roberts, Jennifer Lawrence, Jennifer Lopez, Jessica Chastain, Jessica Alba, Julianne Moore, Jodie Foster, Jamie Lee Curtis, Judi Dench, Julie Andrews, Jenna Ortega, Jessica Lange, Jane Fonda, Jennifer Garner, Jennifer Connelly, Jessica Biel, Jada Pinkett Smith, Judy Garland, Joan Crawford, Julia Louis-Dreyfus, Julia Stiles, Jenna Coleman, Jennifer Coolidge, Jodie Comer, Jordana Brewster, Juno Temple, Jane Lynch, Janelle Monáe, Jean Harlow, Joey King, Jennifer Jason Leigh, Jennifer Hudson, Jacki Weaver, Julie Delpy, Juliette Binoche, Julianne Hough, January Jones, Jenny Slate, Jurnee Smollett, Jessica Tandy, Joan Fontaine, Jane Seymour, Jamie Chung, Jenna Dewan, Jennifer Love Hewitt, Jessica Henwick, Julia Garner, Jean Seberg, Joanne Woodward, Jane Russell, Jaime King, Jena Malone, Jennifer Tilly, Jennifer Grey, Jessica Lucas, Julia Fox
+Kate Winslet, Keira Knightley, Kristen Stewart, Kate Hudson, Kate Beckinsale, Kirsten Dunst, Kerry Washington, Kathy Bates, Kristen Bell, Kaley Cuoco, Katherine Heigl, Kat Dennings, Kate McKinnon, Kristen Wiig, Kim Basinger, Kim Novak, Katharine Hepburn, Kathryn Hahn, Kiernan Shipka, KiKi Layne, Kelly Reilly, Karen Gillan, Kate Bosworth, Kate Mara, Keke Palmer, Kerry Condon, Kathleen Turner, Kaitlyn Dever, Kristin Scott Thomas, Katie Holmes, Kate Capshaw, Krysten Ritter, Kelly Macdonald, Katherine Langford, Katherine Waterston, Kathy Najimy, Kaya Scodelario, Kristin Chenoweth, Kathryn Newton, Kelly Marie Tran, Kirsten Storms
+Lupita Nyong'o, Lily Collins, Lily James, Lucy Liu, Laura Dern, Lindsay Lohan, Liv Tyler, Lily-Rose Depp, Laura Linney, Lea Thompson, Lauren Bacall, Lana Turner, Lisa Kudrow, Lena Headey, Léa Seydoux, Lucy Hale, Lea Michele, Lily Tomlin, Linda Hamilton, Liza Minnelli, Leighton Meester, Lily Gladstone, Lucy Boynton, Lake Bell, Lena Dunham, Lizzy Caplan, Leslie Mann, Lauren Graham, Lupe Vélez, Lisa Bonet, Laura Harrier, Lily Rabe, Lucy Lawless, Lindsay Wagner, Linda Cardellini, Lynn Whitfield, Laverne Cox, Lili Reinhart, Laura Prepon, Liana Liberato
+Margot Robbie, Meryl Streep, Marilyn Monroe, Mila Kunis, Megan Fox, Michelle Pfeiffer, Michelle Williams, Melissa McCarthy, Millie Bobby Brown, Maya Hawke, Mia Goth, Margaret Qualley, Marion Cotillard, Maggie Smith, Mandy Moore, Mary-Kate Olsen, Michelle Yeoh, Mira Sorvino, Maggie Gyllenhaal, Meg Ryan, Minnie Driver, Monica Bellucci, Mindy Kaling, Mary Steenburgen, Melanie Griffith, Molly Ringwald, Michelle Rodríguez, Maria Bello, Mae West, Marlee Matlin, Melissa Benoist, Mckenna Grace, Madelaine Petsch, Mary Elizabeth Winstead, Morena Baccarin, Mia Wasikowska, Mia Farrow, Marisa Tomei, Madonna, Mariska Hargitay, Melissa Leo, Mary Tyler Moore, Megan Mullally, Mackenzie Foy, Malin Akerman, Marcia Gay Harden, Mena Suvari, Meg Tilly, Michelle Monaghan, Milla Jovovich, Molly Shannon, Mya Taylor, Maya Rudolph
+Natalie Portman, Nicole Kidman, Naomi Watts, Natalie Wood, Naomi Scott, Nina Dobrev, Natasha Lyonne, Nia Vardalos, Noomi Rapace, Nia Long, Naomie Harris, Natalie Dormer, Nathalie Emmanuel, Nikki Reed, Nicole Beharie, Nicola Coughlan, Nicole Scherzinger, Natasha Richardson, Nastassja Kinski, Neve Campbell, Nell Tiger Free, Noma Dumezweni
+Olivia Wilde, Olivia Colman, Octavia Spencer, Olivia Newton-John, Olivia de Havilland, Olivia Munn, Olivia Cooke, Olivia Rodrigo, Olga Kurylenko, Oprah Winfrey, Odette Annable, Olivia Holt, Olivia Hussey, Olivia Thirlby, Oona Chaplin
+Penélope Cruz, Phoebe Waller-Bridge, Patricia Arquette, Priyanka Chopra, Pamela Anderson, Paula Patton, Parker Posey, Patricia Clarkson, Phoebe Cates, Piper Perabo, Peyton List, Pom Klementieff, Penelope Ann Miller, Patty Duke, Phylicia Rashad, Paget Brewster, Paz Vega, Paula Beer, Phoebe Dynevor, Patricia Neal, Peggy Lipton
+Queen Latifah, Quvenzhané Wallis, Quinta Brunson
+Reese Witherspoon, Rachel McAdams, Rachel Weisz, Rooney Mara, Rita Hayworth, Rosamund Pike, Renée Zellweger, Rebel Wilson, Rose Byrne, Regina King, Rashida Jones, Rachel Zegler, Rita Moreno, Ruth Negga, Rosario Dawson, Rebecca Ferguson, Rebecca Hall, Robin Wright, Rose McGowan, Rosie Perez, Rachel Bilson, Rachel Brosnahan, Raquel Welch, Riley Keough, Rosie Huntington-Whiteley, Rachel Griffiths, Radha Mitchell, Regina Hall, Rosemarie DeWitt, Ruby Rose, Rebecca Romijn, Rose Leslie, Rachel Sennott, Rhea Perlman
+Scarlett Johansson, Sandra Bullock, Sydney Sweeney, Salma Hayek, Saoirse Ronan, Sarah Jessica Parker, Sigourney Weaver, Sophia Loren, Susan Sarandon, Sally Field, Sharon Stone, Selena Gomez, Sofía Vergara, Sophie Turner, Sarah Paulson, Shirley Temple, Sissy Spacek, Sarah Michelle Gellar, Shailene Woodley, Sienna Miller, Sophia Bush, Sadie Sink, Sophie Thatcher, Shannen Doherty, Sandra Oh, Samara Weaving, Shelley Duvall, Sharon Tate, Selma Blair, Sarah Silverman, Sasha Lane, Stockard Channing, Sela Ward, Sofia Boutella, Stephanie Hsu, Shirley MacLaine, Susan Hayward, Sarah Hyland, Sophie Okonedo, Sally Hawkins, Shelley Winters, Sarah Snook, Sarah Gadon, Sarita Choudhury, Simone Ashley
+Tilda Swinton, Taraji P. Henson, Thandiwe Newton, Teri Hatcher, Tessa Thompson, Tina Fey, Toni Collette, Taylor Russell, Tippi Hedren, Tatiana Maslany, Tracee Ellis Ross, Tiffany Haddish, Thora Birch, Téa Leoni, Taissa Farmiga, Talia Shire, Teresa Palmer, Tuppence Middleton, Thandie Newton, Tatum O'Neal, Taylor Schilling
+Uma Thurman, Ursula Andress, Uzo Aduba, Úrsula Corberó
+Viola Davis, Vanessa Hudgens, Vivien Leigh, Vanessa Kirby, Vera Farmiga, Victoria Justice, Vanessa Redgrave, Vanessa Williams, Vanessa Paradis, Virginia Madsen, Victoria Pedretti, Valerie Bertinelli, Vivica A. Fox, Vanessa Bayer, Vera Miles, Veronica Lake
+Whoopi Goldberg, Winona Ryder, Whitney Houston, Wendie Malick, Wallis Day, Willa Holland, Winnie Harlow
+Xóchitl Gómez, Xenia Seeberg
+Yvonne Strahovski, Yara Shahidi, Yalitza Aparicio, Yvette Nicole Brown, Yvonne De Carlo, Yeardley Smith
+Zendaya, Zoe Saldaña, Zooey Deschanel, Zoe Kravitz, Zoe Kazan, Zazie Beetz, Zelda Williams, Zoe Lister-Jones, Zoey Deutch, Zhang Ziyi
+
+=== paises (lista)
+Argentina, Alemania, Australia, Afganistán, Albania, Andorra, Angola, Antigua y Barbuda, Arabia Saudita/Arabia Saudí, Argelia, Armenia, Austria, Azerbaiyán
+Brasil, Bolivia, Bélgica, Bahamas, Bangladés/Bangladesh, Barbados, Baréin/Bahrein, Belice, Benín, Bielorrusia, Birmania, Bosnia/Bosnia y Herzegovina, Botsuana/Botswana, Brunéi, Bulgaria, Burkina Faso, Burundi, Bután
+Chile, Canadá, China, Colombia, Cuba, Costa Rica, Croacia, Corea del Sur/Corea, Corea del Norte, Cabo Verde, Camboya, Camerún, Catar, Chad, Chipre, Comoras, Congo, Costa de Marfil, Chequia
+Dinamarca, Dominica
+Ecuador, España, Estados Unidos/EEUU/EE UU, Egipto, El Salvador, Emiratos Árabes/Emiratos Árabes Unidos, Eritrea, Eslovaquia, Eslovenia, Estonia, Esuatini, Etiopía, Escocia
+Francia, Finlandia, Filipinas, Fiyi
+Grecia, Guatemala, Ghana, Gabón, Gambia, Georgia, Granada, Guinea, Guinea-Bisáu, Guinea Ecuatorial, Guyana, Gales, Groenlandia, Gran Bretaña
+Holanda, Honduras, Hungría, Haití
+Italia, India, Irlanda, Inglaterra, Indonesia, Irak, Irán, Islandia, Israel, Islas Marshall, Islas Salomón
+Japón, Jamaica, Jordania
+Kenia, Kazajistán, Kirguistán, Kiribati, Kosovo, Kuwait
+Líbano, Lituania, Luxemburgo, Laos, Lesoto, Letonia, Liberia, Libia, Liechtenstein
+México, Marruecos, Mónaco, Madagascar, Malasia, Malaui, Maldivas, Malí, Malta, Mauricio, Mauritania, Micronesia, Moldavia, Mongolia, Montenegro, Mozambique, Myanmar, Macedonia/Macedonia del Norte
+Noruega, Nueva Zelanda, Nigeria, Namibia, Nauru, Nepal, Nicaragua, Níger
+Omán
+Perú, Paraguay, Portugal, Polonia, Panamá, Países Bajos, Pakistán, Palaos, Palestina, Papúa Nueva Guinea, Puerto Rico
+Qatar
+Rusia, Rumania/Rumanía, Reino Unido, República Dominicana, República Checa, República Centroafricana, Ruanda
+Suiza, Suecia, Sudáfrica, Samoa, San Cristóbal y Nieves, San Marino, San Vicente y las Granadinas, Santa Lucía, Santo Tomé y Príncipe, Senegal, Serbia, Seychelles, Sierra Leona, Singapur, Siria, Somalia, Sri Lanka, Sudán, Sudán del Sur, Surinam, Suazilandia
+Turquía, Tailandia, Túnez, Taiwán, Tanzania, Tayikistán, Timor Oriental, Togo, Tonga, Trinidad y Tobago, Turkmenistán, Tuvalu
+Uruguay, Ucrania, Uganda, Uzbekistán, USA
+Venezuela, Vietnam, Vaticano, Vanuatu
+Yemen, Yibuti
+Zambia, Zimbabue/Zimbabwe
+
+=== animales (lista)
+Araña, Águila, Abeja, Alce, Alpaca, Anaconda, Anchoa, Anguila, Antílope, Ardilla, Armadillo, Avestruz, Avispa, Abejorro, Albatros, Alacrán, Almeja, Ajolote/Axolotl, Ánade
+Ballena, Búho, Burro, Búfalo, Babosa, Bagre, Bisonte, Boa, Buitre, Bacalao, Becerro, Benteveo
+Caballo, Cocodrilo, Canguro, Cabra, Cacatúa, Caimán, Calamar, Camaleón, Camello, Cangrejo, Caracol, Carpincho, Castor, Cebra, Cerdo, Chancho, Chimpancé, Ciervo, Cigüeña, Cisne, Cobra, Colibrí, Conejo, Coyote, Cuervo, Cuis, Cachalote, Carancho, Cardenal, Chinchilla, Chinche, Cigarra, Cóndor, Comadreja, Corzo, Cucaracha, Caballito de mar, Cordero, Ciempiés, Chita, Calandria, Cotorra, Canario
+Delfín, Dromedario, Dinosaurio, Dingo, Dragón de Komodo, Dorado
+Elefante, Erizo, Escarabajo, Emú, Escorpión, Estrella de mar, Esturión
+Foca, Flamenco, Faisán
+Gato, Gallina, Gorila, Gallo, Ganso, Gacela, Gaviota, Gorrión, Grillo, Guepardo, Gusano, Guanaco, Gamo, Garza, Gecko, Golondrina, Gorgojo, Gato montés
+Hipopótamo, Hormiga, Hámster, Halcón, Hiena, Hornero, Hurón, Hipocampo, Hormiga roja
+Iguana, Impala
+Jirafa, Jaguar, Jabalí, Jilguero, Jote
+Koala, Kiwi, Krill
+León, Lobo, Loro, Langosta, Langostino, Lagarto, Lagartija, Lechuza, Leopardo, Liebre, Lince, Llama, Lombriz, Luciérnaga, Lémur, Libélula, Lenguado, Lobo marino
+Mono, Mariposa, Murciélago, Mapache, Mariquita, Medusa, Mosca, Mosquito, Morsa, Mulita, Manatí, Mangosta, Mantis, Marmota, Merluza, Mofeta, Mula, Mamut, Mejillón
+Nutria, Narval, Ñandú, Ñu
+Oso, Oveja, Orca, Ornitorrinco, Ocelote, Oca, Oruga, Oso hormiguero, Oso polar, Ostra
+Pingüino, Perro, Pato, Pulpo, Paloma, Panda, Pavo, Pavo real, Pelícano, Pez, Pez espada, Piraña, Puma, Pulga, Puercoespín, Perezoso, Pez payaso, Pejerrey, Pájaro carpintero, Polilla, Pony/Poni, Pantera, Perdiz, Picaflor, Pollito/Pollo
+Quirquincho, Quetzal, Quebrantahuesos
+Rana, Ratón, Rinoceronte, Rata, Reno, Ruiseñor, Raya, Rémora
+Serpiente, Sapo, Salmón, Saltamontes, Sardina, Suricata, Salamandra, Sepia, Sanguijuela, Surubí
+Tigre, Tortuga, Tiburón, Tucán, Topo, Toro, Tapir, Tarántula, Tejón, Termita, Tero, Tití, Tordo, Trucha, Tatú, Ternero
+Unicornio, Urraca, Urogallo, Urubú
+Vaca, Víbora, Venado, Vicuña, Vizcacha, Vencejo, Vaquita de San Antonio
+Wombat, Walabí
+Xoloitzcuintle
+Yacaré, Yak, Yaguareté, Yegua, Yarará
+Zorro, Zorrino, Zarigüeya, Zángano, Zorzal, Zancudo, Zebra
+
+=== comidas (lista)
+Asado, Alfajor, Arroz con leche, Albóndigas, Arroz, Aceitunas, Arepas, Atún, Ananá, Ajo, Ambrosía
+Bondiola, Brownie, Budín, Bife, Berenjenas, Bizcochuelo, Buñuelos, Burrito, Bagel, Banana, Batata, Bombón, Bruschetta, Barra de cereal
+Canelones, Chocotorta, Choripán, Chipá, Croquetas, Cheesecake, Chocolate, Churros, Ceviche, Carbonada, Chorizo, Curry, Cupcake, Caramelos, Cebolla, Calabaza, Crepes, Cornalitos, Cuernitos
+Dulce de leche, Donas, Dulce de membrillo, Dátiles, Dulce de batata
+Empanadas, Ensalada, Estofado, Ensalada de frutas, Espinaca, Espárragos
+Fideos, Flan, Fainá, Facturas, Frutillas, Falafel, Frutos secos
+Guiso, Garrapiñada, Galletitas, Gnocchi, Garbanzos, Gelatina, Gomitas
+Helado, Hamburguesa, Humita, Huevo frito, Hot dog, Habas, Higos
+Jamón, Jalea, Jugo
+Kebab, Ketchup, Kiwi
+Lasaña, Locro, Lentejas, Lomito, Lemon pie, Lechuga, Langostinos, Limón, Lengua
+Milanesa, Medialunas, Matambre, Mollejas, Morcilla, Mondongo, Mandarina, Manzana, Mermelada, Merengue, Mayonesa, Macarrones, Muffin, Milanesa napolitana, Mozzarella, Maní
+Ñoquis, Nachos, Noodles, Naranja, Nuggets, Nueces
+Omelette, Osobuco, Orégano, Ostras
+Pizza, Panqueques, Pastafrola, Puré, Pancho, Papas fritas, Pollo, Provoleta, Pastel de papa, Polenta, Pan, Pochoclo, Pasta, Palta, Pera, Pepino, Pescado, Picada, Pionono, Paella, Panchos, Papas
+Queso, Quesadilla, Quiche, Quinoa
+Ravioles, Risotto, Rabas, Ramen, Rosca de Pascua, Remolacha, Rogel, Ricota
+Sushi, Sorrentinos, Sándwich/Sanguche, Salchicha, Sopa, Salpicón, Sandía, Salame, Strudel, Sopa paraguaya, Scones
+Tarta, Tacos, Tiramisú, Tortilla, Tallarines, Torta, Tostadas, Tamales, Tomate, Turrón, Tortitas negras, Tortas fritas
+Uvas
+Vitel toné, Vacío, Verduras, Vainillas
+Waffles, Wok, Wrap
+Yogur, Yerba
+Zapallo, Zanahoria, Zapallitos rellenos, Zucchini

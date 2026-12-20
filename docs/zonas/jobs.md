@@ -42,9 +42,17 @@ godot --path . res://escenas/pruebas/minijuegos.tscn -- --juego=letras
   Enter: si la inicial está libre, se tacha. Tiene 10 segundos (la barra se vacía y hace tic en los
   últimos 3). Oco piensa solo, escribe su nombre y tacha; cuantas menos letras quedan, más tarda y más
   fácil es que se trabe (*"Eeeh…"*). Al que se le acaba el tiempo pierde la ronda. 3 temas; la primera
-  ronda empieza con Oco diciendo *Jennifer Aniston*, como pasó. No se controla que el nombre sea de
-  verdad (como en la mesa: de palabra). Temas: *Actrices de Hollywood* (real) y 💡 *Películas* y
-  *Comidas* (inventados por mí hasta saber los otros).
+  ronda empieza como pasó: Oco dice *Jennifer Aniston* y el bot (cuando juega solo) *Florence Pugh*.
+  - **Se chequea** (Oco, 21/12: "listas grandes"): lo que escribe Rena se busca en la lista del tema,
+    `dialogos/jobs_letras.txt` (~1300 entradas: ~600 actrices, todos los países, ~270 animales, ~190
+    comidas). No importan mayúsculas ni tildes, se perdonan 1 o 2 letras mal ("Scarlet Johanson" vale y
+    se corrige), y los plurales ("gatos"). Las actrices valen sin el segundo nombre ("Chloe Moretz").
+    Si no está: Oco dice *"Mmm… ¿eso existe?"*, no se tacha y el reloj sigue. Si escribe sólo el nombre:
+    *"¿Jennifer qué?"*; sólo el apellido: *"¿Y el nombre?"*.
+  - Para sumar nombres: agregarlos al renglón de su letra. Los 3 primeros de cada renglón son los que
+    se le ocurren a Oco.
+  - Temas: *Actrices de Hollywood* siempre primero (real); después dos al azar entre 💡 *Países*,
+    *Animales* y *Comidas* (inventados por mí hasta saber los otros).
 - Oco juega solo en los tres (apunta al bolsillo, a la bola que mejor entra), con un poco de error.
 - Física común: `scripts/zonas/jobs/fisica_bolas.gd`. Textos (borrador): `dialogos/jobs.txt`.
 - El arte es dibujado por código (provisorio) hasta tener las fotos del lugar.

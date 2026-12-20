@@ -29,16 +29,20 @@ pool_gana: ¡Ganó %s!
 pool_sin_grupo: mesa abierta
 
 # Las letras (Oco, 21/12: sale un tema, cada uno dice un nombre y tacha la inicial; 10 segundos).
-# El tema 1 es real; el 2 y el 3 son ideas mías (💡) hasta saber cuáles jugaron.
+# Actrices es real; países, animales y comidas son ideas mías (💡). Las listas: jobs_letras.txt.
 letras_pista: Escribí un nombre con una letra libre y apretá Enter. ¡10 segundos!
 letras_escribi: Escribí acá…
 letras_tema: Tema: %s
-letras_tema_1: Actrices de Hollywood
-letras_tema_2: Películas
-letras_tema_3: Comidas
+letras_tema_actrices: Actrices de Hollywood
+letras_tema_paises: Países
+letras_tema_animales: Animales
+letras_tema_comidas: Comidas
 letras_ronda_n: Ronda %d de %d
 letras_empieza: Empieza %s
 letras_tachada: ¡La %s ya está tachada!
+letras_no_vale: Mmm… ¿eso existe?
+letras_falta_apellido: ¿%s qué?
+letras_falta_nombre: ¿Y el nombre?
 letras_duda: Eeeh…
 letras_duda_2: ¿Cómo era…?
 letras_sin_tiempo: ¡Se le acabó el tiempo a %s!
