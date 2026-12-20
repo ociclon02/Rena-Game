@@ -13,6 +13,7 @@ Genera:
   escenarios/chaco/preview_chaco_2.png         todo junto, x2
   personajes/gente/padre/padre_quieto_abajo.png      el cura, 2 cuadros de 24x48
   personajes/jesus/jesus_sentado_espaldas.png        2 cuadros de 24x48
+  personajes/jesus/jesus_sentado_mira.png            2 cuadros de 24x48 (la cabeza girada a la izquierda)
   personajes/jesus/jesus_quieto_abajo.png            2 cuadros de 24x48
   personajes/abrazados/mastil_abrazados.png          Rena y Oco sentados de espaldas, 2 cuadros de 48x48
 
@@ -838,8 +839,15 @@ def jesus_frente():
     return dos_cuadros(cuerpo, cab, 0, [(10, 6), (13, 6)], J_PIEL[0])
 
 
-def jesus_espaldas():
-    """Sentado de espaldas en un borde, como oco_chaco_sentado_espaldas: la cola en la fila 37."""
+# La cabeza de jesus_sentado_mira: girada a la izquierda de la imagen, casi de perfil. Va desde x=5, fila 9.
+J_CAB_MIRA = ["....hHHHHD...", "...hHHHHHHD..", "..hhHHHHHHHD.", ".sshhHHHHHDD.", ".sssshHHHDHD.",
+              ".sEEshHHHDHD.", "sssspsHHHDDD.", ".bbmsSHhHDHD.", ".BmbbBHhHDHD.", ".bBBBBHHDHDD.",
+              "..bBBSHHHDDD.", "...bB.HHDHDD.", "......hH.HD.."]
+
+
+def jesus_espaldas(mira=False):
+    """Sentado de espaldas en un borde, como oco_chaco_sentado_espaldas: la cola en la fila 37.
+    mira=True: el mismo cuerpo, con la cabeza girada a la izquierda (los mira irse)."""
     hl, hb, hd = J_PELO
     tl, tb, ts = J_TUN
     ml, mb, md = J_MAN
@@ -864,9 +872,13 @@ def jesus_espaldas():
         if arriba.getpixel((x, r)) == tb:
             P(arriba, x, r, ts)
     # el pelo: ondulado, hasta los hombros
-    grilla(arriba, 6, 9, ["...hHHHHD...", "..hHHHHHHD..", ".hHHHHHHHHD.", ".hHHhHHHDHD.", ".hHHhHHHDHD.",
-                          ".HHhHHHDHDD.", ".HHhHHHDHDD.", ".hHHhHHHDHD.", ".hHHhHHHDHD.", ".HHhHHHDHDD.",
-                          ".HhHHHDHHDD.", ".hHHhHHDHDD.", "..hH.HD.HD.."], pal)
+    if mira:
+        pal.update({"E": c("#3a2622"), "B": J_BARBA[1], "b": J_BARBA[0], "m": c("#a8605a"), "p": c("#d6927a")})
+        grilla(arriba, 5, 9, J_CAB_MIRA, pal)
+    else:
+        grilla(arriba, 6, 9, ["...hHHHHD...", "..hHHHHHHD..", ".hHHHHHHHHD.", ".hHHhHHHDHD.", ".hHHhHHHDHD.",
+                              ".HHhHHHDHDD.", ".HHhHHHDHDD.", ".hHHhHHHDHD.", ".hHHhHHHDHD.", ".HHhHHHDHDD.",
+                              ".HhHHHDHHDD.", ".hHHhHHDHDD.", "..hH.HD.HD.."], pal)
     abajo = capa(24, 48)                                              # la túnica sobre el borde
     grilla(abajo, 4, 34, [".tTTTTTTTTTTTU.", ".tTTTTTTTTTTMN.", "tTTTTUTTTTTTMNU", "TUUTUUUTUUUTNUU"][0:4], pal)
     cuadros = []
@@ -2060,6 +2072,7 @@ def main():
     pa.save(PERS / "gente" / "padre" / "padre_quieto_abajo.png")
     jf.save(PERS / "jesus" / "jesus_quieto_abajo.png")
     je.save(PERS / "jesus" / "jesus_sentado_espaldas.png")
+    jesus_espaldas(mira=True).save(PERS / "jesus" / "jesus_sentado_mira.png")
     ab.save(PERS / "abrazados" / "mastil_abrazados.png")
     s_rena, s_mano, s_chicos = senal_rena(), senal_mano(), senal_chicos()
     s_rena.save(SALIDA / "senal_rena.png")

@@ -10,8 +10,11 @@ extends Sala
 ##   2. Mantener apretado (click o Espacio) para quedarse: se quedan como abrazados, el cielo se va
 ##      llenando de estrellas y aparece Jesús, sentado al lado. Si se suelta, no pasa nada malo: sólo se
 ##      frena; se puede volver a apretar.
-##   3. Se levantan y van para adentro. Jesús se queda un momento solo con las estrellas.
-## Arte: mastil_noche.png (de espaldas, el cielo arriba), los dos abrazados y Jesús (arte/personajes).
+##   3. Tincho (el cura) los llama desde el colegio para poner las sillas del rosario. Se sueltan, se
+##      miran, "bueno, vamos", y se van caminando. Jesús los mira irse, con mucho amor, y se queda ahí
+##      sentado. Ahí termina el nivel (Oco, 20/12): sin cierre del narrador.
+## Arte: mastil_noche.png (de espaldas, el cielo arriba), los dos abrazados y Jesús (arte/personajes;
+## jesus_sentado_mira.png es Jesús de espaldas con la cabeza girada, mirándolos irse).
 
 const ARTE := "res://arte/escenarios/chaco/"
 const SEGUNDOS_PARA_QUEDARSE := 14.0
@@ -31,6 +34,7 @@ var _estrellas: Array = []               ## {p, brillo, fase, cuando (0..1)}
 var _t := 0.0
 var _oscuro := 0.0
 var _jesus_alfa := 0.0
+var _brillo_jesus := 1.0                 ## la luz de Jesús se entibia cuando los mira irse
 var _pista: Label
 var _tinte := Color.WHITE                ## los sprites son de día: de noche se tiñen (lo dice el arte)
 
@@ -254,19 +258,56 @@ func _terminar() -> void:
 	await _sacar_foto()
 	if zona.es_bot:
 		await zona.bot_foto("c2_07_mastil_estrellas")
-	await Guion.correr("chaco_2/mastil_quedarse", self)
-	# Se levantan y van para adentro; Jesús se queda un momento solo con las estrellas.
-	await zona.fundir(1.0, 1.2)
-	_abrazados.visible = false
-	zona.rena.visible = false
-	zona.oco.visible = false
-	await get_tree().create_timer(0.6).timeout
-	await zona.fundir(0.0, 1.5)
-	await get_tree().create_timer(2.5).timeout
+	# Tincho los llama desde el colegio; se miran, "bueno, vamos", y se van. Jesús se queda (Oco, 20/12).
+	await Guion.correr("chaco_2/mastil_tincho", self)
+	await _se_van()
+	await get_tree().create_timer(1.5).timeout
 	if zona.es_bot:
 		await zona.bot_foto("c2_08_jesus")
-	await Guion.correr("chaco_2/mastil_adentro", self)
+	await get_tree().create_timer(1.5).timeout
+	await zona.fundir(1.0, 2.5)
 	zona.cerrar_zona("cierre")
+
+
+## `[se_separan]`: se sueltan y se paran al lado del cantero, mirándose.
+func se_separan() -> void:
+	_abrazados.visible = false
+	for p in [zona.rena, zona.oco]:
+		p.visible = true
+		p.pose = ""
+		p.de_espaldas = false
+		p.direccion = "derecha"
+	zona.rena.position = marcas.asiento_rena + Vector2(-6, 18)
+	zona.oco.position = marcas.asiento_oco + Vector2(6, 18)
+	zona.rena.mirando = 1.0
+	zona.oco.mirando = -1.0
+	zona.rena.queue_redraw()
+	zona.oco.queue_redraw()
+	await get_tree().create_timer(1.0).timeout
+	if zona.es_bot:
+		await zona.bot_foto("c2_07b_se_miran")
+
+
+## Se van caminando para el colegio, por la izquierda. Jesús se da vuelta y los mira irse.
+func _se_van() -> void:
+	var afuera := Vector2(-30, marcas.entrada.y - 8)
+	for p in [zona.rena, zona.oco]:
+		p.limites = Rect2(-60, limites.position.y, 600, limites.size.y)
+		p.velocidad = 55.0
+	zona.rena.ir_a(afuera)
+	await get_tree().create_timer(0.35).timeout
+	zona.oco.ir_a(afuera + Vector2(14, -4))
+	await get_tree().create_timer(1.0).timeout
+	if zona.es_bot:
+		await zona.bot_foto("c2_07c_se_van")
+	if Personaje.hoja("jesus", "sentado", "mira") != null:
+		_jesus.pose = "sentado_mira"
+	var tw: Tween = create_tween()
+	tw.tween_property(self, "_brillo_jesus", 1.8, 2.5).set_trans(Tween.TRANS_SINE)
+	while is_inside_tree() and (zona.rena.moviendose or zona.oco.moviendose):
+		await get_tree().process_frame
+	zona.rena.visible = false
+	zona.oco.visible = false
 
 
 ## La foto de la pared: los dos abrazados, Jesús al lado y el cielo con estrellas.
@@ -317,7 +358,7 @@ func _draw() -> void:
 	if _jesus_alfa > 0.0:
 		var pj: Vector2 = marcas.asiento_jesus + Vector2(0, -22)
 		for r in [30.0, 20.0, 12.0]:
-			draw_circle(pj, r, Color(1, 0.92, 0.7, 0.035 * _jesus_alfa))
+			draw_circle(pj, r, Color(1, 0.92, 0.7, 0.035 * _jesus_alfa * _brillo_jesus))
 
 
 # --- Bot ---------------------------------------------------------------------------------------

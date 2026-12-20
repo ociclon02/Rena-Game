@@ -28,7 +28,7 @@ senal_amen_todos: ¡Amén!
 senal_amen_tarde: …¡amén!
 senal_pista: Frente, pecho, hombro izquierdo, hombro derecho.
 misa_silla: Tu silla
-padre: El padre
+padre: Tincho
 objetivo_misa: Sentarse para la misa
 versiculo: «Vengan a mí todos los que están afligidos y agobiados, y yo los aliviaré.»
 versiculo_cita: Mateo 11, 28
@@ -113,7 +113,7 @@ Narrador: La misa es en el patio. Ya está oscureciendo.
 
 
 === misa_empieza
-El padre: En el nombre del Padre, y del Hijo, y del Espíritu Santo.
+Tincho: En el nombre del Padre, y del Hijo, y del Espíritu Santo.
 Narrador: Se hace silencio.
 
 
@@ -136,7 +136,7 @@ Narrador: Rena mira para atrás. Oco está sentado en la última fila, solo. Mir
 
 
 === misa_fin
-El padre: Pueden ir en paz.
+Tincho: Pueden ir en paz.
 Narrador: Demos gracias a Dios.
 [oco_al_mastil]
 Narrador: La gente se levanta. Oco se va solo para el lado del mástil.
@@ -154,14 +154,11 @@ Rena: ¿Estás bien?
 Oco: …
 
 
-=== mastil_quedarse
-Narrador: Se quedaron así, un rato.
-
-
-=== mastil_adentro
-Narrador: Después se levantaron y fueron para adentro, a seguir ayudando con las cosas.
-
-
-# El cierre de Chaco 2 (después viene el pedazo de carta y la vuelta al cuarto).
-=== cierre
-Narrador: Esa noche, el rosario fue una ronda enorme en el patio. Después, la cena. Rezar. A dormir.
+# Lo real (Oco, 20/12): estaban abrazados, Tincho les pegó un grito para que fueran a ayudar, se miraron,
+# "bueno, vamos", y se fueron. Jesús se queda ahí sentado, mirándolos con mucho amor. Ahí termina el nivel.
+=== mastil_tincho
+[esperar 1.0]
+Tincho: ¡Chicos! ¿Me dan una mano con las sillas para el rosario?
+[se_separan]
+Rena: Bueno… vamos.
+Oco: Vamos.

@@ -170,9 +170,12 @@ En Chaco la jugadora **es** la Rena de esa época (sprite `rena_chaco`); el perr
 3. **El mástil** (`mastil.gd`, de espaldas, con el cielo): Rena se acerca: "¿Estás bien?". Él no contesta.
    Aparecen opciones de qué decir y se van borrando solas, hasta que sólo queda **sentarse al lado**. Después,
    mantener apretado para quedarse: se quedan como abrazados, el cielo se llena de estrellas y **Jesús está
-   sentado al lado de ellos** (ellos no lo ven). Si soltás, no pasa nada. Al final se levantan y van para
-   adentro a seguir ayudando.
-4. **Cierre:** el rosario, la cena y dormir, en una línea cada uno. Después, el pedazo de carta.
+   sentado al lado de ellos** (ellos no lo ven). Si soltás, no pasa nada.
+4. **El final** (Oco, 20/12): abrazados, **Tincho** (el cura) les pega un grito desde el colegio para que
+   vayan a ayudar con las sillas del rosario. Se sueltan, se miran, "bueno, vamos", y se van caminando.
+   **Jesús los mira irse con mucho amor** (gira la cabeza: `jesus_sentado_mira.png`) y se queda ahí
+   sentado. **Ahí termina el nivel**: sin cierre del narrador; fundido, el pedazo de carta y el cuarto.
+   El padre de la misa también es Tincho.
 
 **Hecho (20/12–21/12):** las tres salas jugables, de punta a punta, con arte de Fable
 (`arte/fuentes/escenario_chaco_2.py`): la misa (filas con la gente sentada de espaldas, el altar, focos y
