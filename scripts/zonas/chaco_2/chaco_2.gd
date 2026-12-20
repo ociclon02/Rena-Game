@@ -8,12 +8,14 @@ extends Zona
 ## preguntó "¿Estás bien?", y se quedaron como abrazados. Después se levantaron y fueron para adentro a
 ## seguir ayudando. Jesús, en el juego, está sentado al lado de ellos.
 ##
-## Salas: la colonia (`colonia.gd`, con `senal.gd` y la mancha), la misa (`misa.gd`) y el mástil
+## Salas: la colonia (`colonia.gd`, con `senal.gd`, las escondidas y la mancha), el cuarto de las
+## mujeres (`cuarto.gd`, sólo en las escondidas), la misa (`misa.gd`) y el mástil
 ## (`mastil.gd`). La jugadora es la Rena de esa época.
 
 const SalaColonia := preload("res://scripts/zonas/chaco_2/colonia.gd")
 const SalaMisa := preload("res://scripts/zonas/chaco_2/misa.gd")
 const SalaMastil := preload("res://scripts/zonas/chaco_2/mastil.gd")
+const SalaCuarto := preload("res://scripts/zonas/chaco_2/cuarto.gd")
 
 var _sala_guardada := ""
 
@@ -25,13 +27,14 @@ func _init() -> void:
 
 
 func crear_salas() -> Dictionary:
-	return {"colonia": SalaColonia.new(), "misa": SalaMisa.new(), "mastil": SalaMastil.new()}
+	return {"colonia": SalaColonia.new(), "cuarto": SalaCuarto.new(), "misa": SalaMisa.new(),
+		"mastil": SalaMastil.new()}
 
 
 func sala_inicial() -> String:
 	# Para probar: `-- --bot --sala=misa` arranca directo en esa sala.
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--sala=") and a.substr(7) in salas:
+		if a.begins_with("--sala=") and a.substr(7) in salas and a.substr(7) != "cuarto":
 			return a.substr(7)
 	return _sala_guardada if _sala_guardada in salas else "colonia"
 
@@ -48,7 +51,9 @@ func preparar() -> void:
 
 
 func progreso_extra() -> Dictionary:
-	return {"sala": salas.find_key(sala_actual) if sala_actual != null else ""}
+	# El cuarto sólo existe en medio de las escondidas: si se guarda ahí, se vuelve a la colonia.
+	var s = salas.find_key(sala_actual) if sala_actual != null else ""
+	return {"sala": "colonia" if s == "cuarto" else s}
 
 
 func restaurar_progreso(extra: Dictionary) -> void:

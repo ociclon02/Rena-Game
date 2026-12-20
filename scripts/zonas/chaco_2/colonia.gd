@@ -5,7 +5,8 @@ extends "res://scripts/zonas/chaco_2/sala_colegio.gd"
 ##
 ##   1. Los chicos llegan corriendo por el portón. Rena los junta en una ronda al lado del mástil.
 ##   2. La señal de la cruz (`senal.gd`).
-##   2b. Las escondidas (`escondidas.gd`): los chicos y Oco se esconden; Rena los busca.
+##   2b. Las escondidas (`escondidas.gd`): los chicos y Oco se esconden; Rena los busca, también en el
+##       cuarto de las mujeres (`cuarto.gd`).
 ##   3. La mancha, en dos rondas. Primero Rena la tiene y hay que tocar a todos (los más chiquitos son
 ##      lentos y los grandes se cansan). Después la tienen los chicos y Rena los esquiva 30 segundos
 ##      (Oco, 20/12). El que queda afuera se va gris a la fila de la galería. Nunca se pierde.
@@ -48,10 +49,17 @@ func construir() -> void:
 	_ronda.visible = false
 
 
-func al_entrar(_desde: String) -> void:
+func al_entrar(desde: String) -> void:
 	zona.rena.visible = true
 	zona.rena.pose = ""
 	zona.rena.velocidad = VEL_RENA
+	if estado == "escondidas":
+		# Vuelve del cuarto de las mujeres: los escondidos siguen escondidos; el perro la espera en la puerta.
+		zona.mover_a_sala(zona.duna, self)
+		zona.duna.visible = true
+		zona.duna.position = punto_entrada(desde) + Vector2(14, 8)
+		zona.duna.seguir_a = zona.rena
+		return
 	for p in [zona.duna, zona.oco]:
 		zona.mover_a_sala(p, self)
 		p.visible = true
@@ -66,7 +74,9 @@ func al_entrar(_desde: String) -> void:
 		_crear_chicos()
 
 
-func punto_entrada(_desde: String) -> Vector2:
+func punto_entrada(desde: String) -> Vector2:
+	if desde == "cuarto" and _escondidas:
+		return _escondidas.lugares.bano_mujeres.buscar + Vector2(0, 8)
 	return Vector2(170, 150)
 
 
@@ -151,7 +161,8 @@ func _a_la_ronda() -> void:
 	estado = "escondidas"
 	_escondidas = Escondidas.new()
 	_escondidas.sala = self
-	add_child(_escondidas)
+	_escondidas.cuarto = zona.salas.get("cuarto")
+	zona.add_child(_escondidas)                 # en la zona: sigue andando cuando Rena entra al cuarto
 	await _escondidas.jugar()
 	await Guion.correr("chaco_2/escondidas_fin", self)
 	_empezar_mancha()

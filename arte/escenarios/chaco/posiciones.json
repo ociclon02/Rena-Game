@@ -809,5 +809,145 @@
       "orden_y": null,
       "temblar_capa": null
     }
+  },
+  "escondidas_cuarto": {
+    "bolsa": {
+      "buscar": [
+        50,
+        186
+      ],
+      "zona": [
+        28,
+        159,
+        48,
+        20
+      ],
+      "sale": [
+        70,
+        188
+      ],
+      "pista": "escondidas/cuarto_bolsa.png",
+      "esquina": [
+        37,
+        160
+      ],
+      "cuadros": 10,
+      "orden_y": 160,
+      "temblar_capa": null
+    },
+    "escritorio": {
+      "buscar": [
+        266,
+        120
+      ],
+      "zona": [
+        195,
+        84,
+        66,
+        30
+      ],
+      "sale": [
+        256,
+        118
+      ],
+      "pista": "escondidas/cuarto_escritorio.png",
+      "esquina": [
+        252,
+        97
+      ],
+      "cuadros": 9,
+      "orden_y": 113,
+      "temblar_capa": null
+    },
+    "pupitres": {
+      "buscar": [
+        438,
+        120
+      ],
+      "zona": [
+        392,
+        56,
+        86,
+        58
+      ],
+      "sale": [
+        466,
+        118
+      ],
+      "pista": "escondidas/cuarto_pupitres.png",
+      "esquina": [
+        451,
+        65
+      ],
+      "cuadros": 9,
+      "orden_y": 113,
+      "temblar_capa": null
+    },
+    "ventana": {
+      "buscar": [
+        366,
+        116
+      ],
+      "zona": [
+        326,
+        16,
+        81,
+        58
+      ],
+      "sale": null,
+      "pista": null,
+      "esquina": null,
+      "cuadros": 0,
+      "orden_y": null,
+      "temblar_capa": null
+    },
+    "rincon": {
+      "buscar": [
+        68,
+        118
+      ],
+      "zona": [
+        56,
+        80,
+        26,
+        34
+      ],
+      "sale": null,
+      "pista": null,
+      "esquina": null,
+      "cuadros": 0,
+      "orden_y": null,
+      "temblar_capa": null
+    },
+    "mochilas": {
+      "buscar": [
+        452,
+        220
+      ],
+      "zona": [
+        460,
+        186,
+        14,
+        58
+      ],
+      "sale": null,
+      "pista": null,
+      "esquina": null,
+      "cuadros": 0,
+      "orden_y": null,
+      "temblar_capa": null
+    },
+    "puerta": {
+      "buscar": [
+        41,
+        254
+      ],
+      "zona": [
+        24,
+        248,
+        35,
+        22
+      ]
+    }
   }
 }

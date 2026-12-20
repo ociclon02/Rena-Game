@@ -165,10 +165,14 @@ En Chaco la jugadora **es** la Rena de esa época (sprite `rena_chaco`); el perr
      libre!", y se va a esperar al mástil. Lugares (arte de Fable, `arte/fuentes/escondidas_colegio.py`,
      clave "escondidas" de posiciones.json):
      - el árbol (se sacude, caen hojas, cuelga una zapatilla);
-     - la puerta de MUJERES (se abre una rendija y asoman unos ojitos) y la de VARONES (unos dedos la
-       cierran). En el arte son los cuartos-dormitorio, no baños: el botón dice "cuarto";
-     - debajo de la mesa del mantel, dos (asoman zapatillitas);
-     - atrás del tanque azul (se tambalea, asoma un mechón);
+     - la puerta de VARONES (unos dedos la cierran);
+     - la puerta de MUJERES (se abre una rendija y asoman unos ojitos) **lleva al cuarto de las mujeres**
+       (Oco, 21/12; el aula-dormitorio de Chaco 1, `cuarto.gd`), con tres nenas: una adentro de una bolsa
+       de dormir (se retuerce), una atrás del escritorio (asoma un rodete) y la chiquita atrás de los
+       pupitres apilados (uno se tambalea). Vacíos: la ventana, el rincón del balde, las mochilas. Arte:
+       `arte/fuentes/escondidas_cuarto.py`, clave "escondidas_cuarto";
+     - debajo de la mesa del mantel (asoman zapatillitas);
+     - atrás del tanque azul: quedó vacío (las nenas pasaron al cuarto); su pista dibujada no se usa;
      - atrás del cantero del mástil (asoma una cabecita);
      - la ventana de "Bienvenidos" (sube la persiana, asoma una carita);
      - Oco, mal escondido atrás de una columna (se le escapan el brazo y la panza);

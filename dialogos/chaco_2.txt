@@ -16,7 +16,14 @@ contador_mancha: CHICOS
 objetivo_escondidas: Encontrá a los chicos (y a Oco)
 contador_escondidas: ENCONTRADOS
 buscar_arbol: Buscar en el árbol
-buscar_bano_mujeres: Buscar en el cuarto de las mujeres
+buscar_bano_mujeres: Entrar al cuarto de las mujeres
+buscar_puerta: Volver al patio
+buscar_bolsa: Buscar en la bolsa de dormir
+buscar_escritorio: Buscar atrás del escritorio
+buscar_pupitres: Buscar atrás de los pupitres
+buscar_ventana: Buscar en la ventana
+buscar_rincon: Buscar en el rincón
+buscar_mochilas: Buscar entre las mochilas
 buscar_bano_varones: Buscar en el cuarto de los varones
 buscar_mesa: Buscar debajo de la mesa
 buscar_tanque: Buscar atrás del tanque
