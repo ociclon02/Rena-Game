@@ -119,7 +119,9 @@ En Chaco la jugadora **es** la Rena de esa época (sprite `rena_chaco`); el perr
    tiempo; todo a la mesada). Santi lleva los platos al comedor. Seis platos. Lo pasado se sirve igual
    ("¡Tostadito! Así me gustan"). 💡 A los dos platos, ella le pregunta si está bien porque está callado, y él
    lo esconde: "Concentrado en las papas". Las palabras son borrador.
-5. **Almuerzo y siesta:** cierre de Chaco 1 (❓ qué hacían en el rato de relax).
+5. **Almuerzo y siesta:** cierre de Chaco 1. **El rato de relax: jugaban al truco o dormían la siesta,
+   "nunca juntos"** (Oco, 19/12). ❓ Entiendo que Oco y Rena nunca pasaban ese rato juntos (uno en el truco,
+   el otro durmiendo): falta confirmarlo.
 
 - ❓ ¿Alguna persona o charla de las casas que se acuerden?
 - ❓ Cómo era Santi (para dibujarlo y para cómo habla).
