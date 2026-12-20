@@ -2,10 +2,17 @@
 
 **Entra** (Oco, 21/12). Va entre Chaco y Puerto Madero. Oco va a mandar fotos del lugar.
 
-## Lo real
+## Lo real (Oco, 21/12)
 
-- ⏳ Falta: qué pasó ese día, quién ganó, a qué jugaron, si hubo juego de mesa (¿cuál?), cómo era el
-  local (fotos).
+- Jugaron **primero al pool y después al bowling**. Quién ganó no se acuerda **y no importa**: los
+  juegos no se pierden (la zona sigue gane quien gane).
+- No pasó mucho más: se divirtieron, se dijeron chistes y jugaron **un par de juegos de mesa**.
+- Uno de esos: **el de las letras**. Sale un tema (por ejemplo, *actrices de Hollywood*) y están todas
+  las letras de la A a la Z. Por turnos, cada uno dice un nombre del tema y tacha su inicial; pierde
+  el que tarda más de 10 segundos. Después, otro tema. Ejemplo real: Oco dijo *Jennifer Aniston* (tachó
+  la J) y Rena dijo *Florence Pugh* (tachó la F).
+- ⏳ Falta: fotos del local; cuáles fueron los otros temas; en qué momento jugaron a las letras (¿después
+  del bowling?); los otros juegos de mesa (¿entran?).
 
 ## Los minijuegos (hechos el 21/12, antes de saber la historia)
 
@@ -14,6 +21,7 @@ Se prueban solos con la escena de prueba:
 ```
 godot --path . res://escenas/pruebas/minijuegos.tscn -- --juego=bowling
 godot --path . res://escenas/pruebas/minijuegos.tscn -- --juego=pool
+godot --path . res://escenas/pruebas/minijuegos.tscn -- --juego=letras
 ```
 
 (con `--bot` juegan solos, más rápido).
@@ -29,7 +37,15 @@ godot --path . res://escenas/pruebas/minijuegos.tscn -- --juego=pool
   para dónde sale la bola tocada y para dónde la blanca (o el rebote en la banda). A la bola 8, con
   reglas simples: rompe Rena; la primera que entra define lisas o rayadas; si metés una tuya, seguís;
   la blanca adentro pasa el turno; **la negra antes de tiempo no hace perder** (vuelve a la mesa).
-- Oco juega solo en los dos (apunta al bolsillo, a la bola que mejor entra), con un poco de error.
+- **Las letras** (`scripts/zonas/jobs/letras.gd`, `JuegoLetras.jugar(padre)`): las 26 letras en
+  fichas de cartón; arriba, el tema. En su turno Rena **escribe** un nombre con el teclado y aprieta
+  Enter: si la inicial está libre, se tacha. Tiene 10 segundos (la barra se vacía y hace tic en los
+  últimos 3). Oco piensa solo, escribe su nombre y tacha; cuantas menos letras quedan, más tarda y más
+  fácil es que se trabe (*"Eeeh…"*). Al que se le acaba el tiempo pierde la ronda. 3 temas; la primera
+  ronda empieza con Oco diciendo *Jennifer Aniston*, como pasó. No se controla que el nombre sea de
+  verdad (como en la mesa: de palabra). Temas: *Actrices de Hollywood* (real) y 💡 *Películas* y
+  *Comidas* (inventados por mí hasta saber los otros).
+- Oco juega solo en los tres (apunta al bolsillo, a la bola que mejor entra), con un poco de error.
 - Física común: `scripts/zonas/jobs/fisica_bolas.gd`. Textos (borrador): `dialogos/jobs.txt`.
 - El arte es dibujado por código (provisorio) hasta tener las fotos del lugar.
 

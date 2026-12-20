@@ -3,6 +3,7 @@ extends Node2D
 ##
 ##     godot --path . res://escenas/pruebas/minijuegos.tscn -- --juego=bowling
 ##     godot --path . res://escenas/pruebas/minijuegos.tscn -- --juego=pool
+##     godot --path . res://escenas/pruebas/minijuegos.tscn -- --juego=letras
 ##
 ## Con `--bot` juega solo (más rápido) y, si está la variable RENA_CAPTURAS, saca capturas.
 
@@ -22,6 +23,8 @@ func _ready() -> void:
 	var r: Dictionary
 	if juego == "pool":
 		r = await JuegoPool.jugar(self)
+	elif juego == "letras":
+		r = await JuegoLetras.jugar(self)
 	else:
 		r = await JuegoBowling.jugar(self)
 	print("[minijuegos] %s: %s" % [juego, r])

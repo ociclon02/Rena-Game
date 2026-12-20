@@ -1,6 +1,6 @@
 # Jobs (de las primeras salidas): un local de juegos. Ficha: docs/diseno.md (zona 6b) hasta que tenga la suya.
 # TODO esto es BORRADOR: todavía no sé qué pasó ese día (Oco manda fotos del lugar).
-# Por ahora, sólo los minijuegos: el bowling (`bowling.gd`) y el pool (`pool.gd`).
+# Por ahora, sólo los minijuegos: el bowling (`bowling.gd`), el pool (`pool.gd`) y las letras (`letras.gd`).
 
 === textos
 nombre_rena: Rena
@@ -27,3 +27,21 @@ pool_blanca: ¡La blanca no!
 pool_negra_temprano: La negra todavía no: vuelve a la mesa.
 pool_gana: ¡Ganó %s!
 pool_sin_grupo: mesa abierta
+
+# Las letras (Oco, 21/12: sale un tema, cada uno dice un nombre y tacha la inicial; 10 segundos).
+# El tema 1 es real; el 2 y el 3 son ideas mías (💡) hasta saber cuáles jugaron.
+letras_pista: Escribí un nombre con una letra libre y apretá Enter. ¡10 segundos!
+letras_escribi: Escribí acá…
+letras_tema: Tema: %s
+letras_tema_1: Actrices de Hollywood
+letras_tema_2: Películas
+letras_tema_3: Comidas
+letras_ronda_n: Ronda %d de %d
+letras_empieza: Empieza %s
+letras_tachada: ¡La %s ya está tachada!
+letras_duda: Eeeh…
+letras_duda_2: ¿Cómo era…?
+letras_sin_tiempo: ¡Se le acabó el tiempo a %s!
+letras_ronda: Ronda para %s
+letras_todas: ¡Tacharon todas las letras!
+letras_fin: Rena %d — Oco %d
