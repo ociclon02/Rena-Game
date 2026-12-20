@@ -97,7 +97,9 @@ Cada ítem es los pasos 1 a 4 de la receta (sección 4). Listo cuando: se juega 
   pregunta, frases, el jazmín), el cambio de silla y el chat con el juego de ritmo. Ficha: `docs/zonas/cena.md`.
 - [x] **B5 · El parque y el sueño** (18/12, falta que lo juegues): Parque Saavedra con las respuestas que se
   escapan, la noche, Cuenca llena de jazmines y el patio de Susana. Jesús pasa a la misión. Ficha: `docs/zonas/sueno.md`.
-- [ ] **B6 · Chaco** ("La cocina de la misión", la misa, el mástil)
+- [x] **B6 · Chaco** (21/12, falta que lo juegues): Chaco 1 (la cocina de la misión, la misa) y Chaco 2 (la
+      colonia: mancha en dos rondas, escondidas con el cuarto de las mujeres, el final en el mástil con Tincho
+      y Jesús). Ficha: `docs/zonas/chaco.md`.
 - [ ] **B7 · Puerto Madero** (el ensayo con "¿qué?", "Que nada arruine el momento")
 - [ ] **B8 · El presente** (la revelación)
 - [ ] **B9 · El futuro** (construir los planes, fin de la carta, el cordón)
@@ -107,7 +109,8 @@ Cada ítem es los pasos 1 a 4 de la receta (sección 4). Listo cuando: se juega 
       carta con los pedazos juntados, las velas (una por día; lo escrito no se guarda) y la ventana con el
       día del viaje. Antes del 13/01 está todo abierto, para probar. Falta: las postales y la carta (tuyas),
       el álbum de figuritas, y que lo juegues.
-- [ ] **B11 · Zonas de margen, si hay con qué:** Jobs (6b), Areco (8), Tres Arroyos (9). Ninguna toca el
+- [ ] **B11 · Zonas de margen, si hay con qué:** Jobs (6b: entra; los 3 minijuegos hechos, falta la zona con las
+      fotos), Areco (8), Tres Arroyos (9). Ninguna toca el
       hilo principal: se pueden sumar o sacar sin romper nada.
 
 Con B10 hecho, **el juego entero se puede jugar en cajas grises.**
