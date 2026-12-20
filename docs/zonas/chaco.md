@@ -103,8 +103,9 @@ palabras**: el final de Chaco 2 da vuelta la mecánica que se jugó todo el día
 
 En Chaco la jugadora **es** la Rena de esa época (sprite `rena_chaco`); el perro desconocido la sigue.
 
-1. **Despertar en el colegio:** el aula de las mujeres, colchonetas; desayuno y rezar como transiciones.
-   Ya están bien entre ellos: se saludan normal en el patio, al lado del mástil (queda plantado para Chaco 2).
+1. ~~Despertar en el colegio~~: **descartado (Oco, 20/12).** El día arranca directamente saliendo a misionar,
+   que era bastante temprano a la mañana; el diálogo de la salida empieza saludándose ("buen día", "¿cómo
+   dormiste?").
 2. **El pueblo** (`calle_1`, `calle_2`, …): sol, sombras que se achican hacia el mediodía, aguante y dos termos.
    Van los tres: Rena, Oco y Santi. Saliendo, ella cuenta lo del teatro y que deja el grupo; Oco dice "mirá,
    no sabía" y por dentro queda muy triste. 💡 Se ve sólo de reojo: después de esa charla Oco camina un

@@ -53,9 +53,15 @@ siesta_risa: (risas)
 # Sala: calle_1. Lugares: porton, salida, centro.
 # Lo de dejar el grupo y el teatro es real (Oco, 19/12). Las palabras exactas son borrador.
 # [oco_atras]: desde acá Oco camina un poquito más atrás.
+# Es temprano a la mañana: el día arranca directo saliendo a misionar (Oco, 20/12), saludándose.
 === salida
 [caminar Rena 130 200]
-Santi: Bueno, equipo. ¿Para qué lado arrancamos?
+Oco: ¡Buen día!
+Rena: Buen día.
+Oco: ¿Cómo dormiste?
+Rena: Bien. ¿Vos?
+Oco: Bien, bien.
+Santi: Buen día, equipo. ¿Para qué lado arrancamos?
 Oco: Para allá. Dicen que hay una señora con galería que siempre saca sillas.
 Rena: Che, les quería contar algo.
 Rena: Cuando termine la misión, dejo el grupo misionero.
