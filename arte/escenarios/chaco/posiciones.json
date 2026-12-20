@@ -161,5 +161,102 @@
         166
       ]
     }
+  },
+  "cocina": {
+    "capas": {
+      "cocina_mesa": {
+        "esquina": [
+          179,
+          195
+        ],
+        "orden_y": 246
+      },
+      "cocina_bolsa": {
+        "esquina": [
+          14,
+          145
+        ],
+        "orden_y": 180
+      },
+      "cocina_heladera": {
+        "esquina": [
+          446,
+          70
+        ],
+        "orden_y": 170
+      },
+      "cocina_ventilador": {
+        "esquina": [
+          437,
+          201
+        ],
+        "orden_y": 262
+      }
+    },
+    "limites": [
+      16,
+      150,
+      448,
+      100
+    ],
+    "puntos": {
+      "olla_esquina": [
+        293,
+        106
+      ],
+      "olla_centro": [
+        308,
+        114
+      ],
+      "bifes": [
+        [
+          385,
+          122
+        ],
+        [
+          420,
+          122
+        ]
+      ],
+      "bol": [
+        275,
+        205
+      ],
+      "tabla": [
+        229,
+        210
+      ],
+      "platos_pila": [
+        93,
+        108
+      ],
+      "platos_armado": [
+        [
+          128,
+          122
+        ],
+        [
+          150,
+          121
+        ]
+      ],
+      "pileta": [
+        220,
+        122
+      ],
+      "bolsa": [
+        36,
+        180
+      ]
+    },
+    "mesa": {
+      "tablero": [
+        180,
+        196,
+        300,
+        228
+      ],
+      "pie_y": 246
+    }
   }
 }

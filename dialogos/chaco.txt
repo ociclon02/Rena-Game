@@ -17,7 +17,7 @@ termo: Un trago de agua (T)
 silla_escuchaste: Te acordás de:
 silla_confianza: Confianza
 silla_pista: Tocá las palabras de color para acordarte. Números o click: responder.
-objetivo_cocina: Bifes con papitas para todos: papas a Oco, a freír; bifes a la plancha; todo a los platos
+objetivo_cocina: Bifes con papitas para todos
 cocina_contador: PLATOS
 cocina_platos: Platos
 cocina_olla: Olla con aceite

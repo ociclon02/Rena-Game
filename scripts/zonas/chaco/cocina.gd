@@ -39,6 +39,7 @@ var _mano: Node2D
 var _b := {}                             ## estación -> Bloque
 var _texturas := {}
 var _fondo: Texture2D = null
+var _encima: Node2D                      ## lo que va arriba de la mesa (el bol, la papa) y el plato de Santi
 
 
 func construir() -> void:
@@ -60,6 +61,10 @@ func construir() -> void:
 					s.position = Vector2(c.esquina[0], float(c.orden_y))
 					s.offset = Vector2(0, c.esquina[1] - float(c.orden_y))
 					mundo.add_child(s)
+	_encima = Node2D.new()
+	_encima.z_index = 1
+	_encima.draw.connect(_dibujar_encima)
+	add_child(_encima)
 	var t := func(k: String) -> String: return Guion.texto("chaco/textos", "cocina_" + k)
 	var invisible := Color(0, 0, 0, 0)
 	_b.platos = bloque(Vector2(125, 140), Vector2(90, 32), invisible, "", t.call("platos"), _en_platos)
@@ -72,7 +77,7 @@ func construir() -> void:
 	_b.mesa.punto_llegada_relativo = Vector2(0, 12)
 	_b.heladera.punto_llegada_relativo = Vector2(-14, 8)
 	_b.bolsa.punto_llegada_relativo = Vector2(14, 6)
-	marcas = {"puerta": Vector2(60, 240), "mesa": Vector2(240, 240), "oco": Vector2(240, 190),
+	marcas = {"puerta": Vector2(60, 240), "mesa": Vector2(240, 240), "oco": Vector2(236, 207),
 		"santi": Vector2(92, 236), "platos": Vector2(125, 156), "centro": Vector2(240, 200)}
 
 
@@ -374,27 +379,25 @@ func _draw() -> void:
 		draw_texture(_fondo, Vector2.ZERO)
 	else:
 		_dibujar_borrador()
-	# El bol de Oco.
-	var bol_tex := _tex("bol_lleno" if bol > 0 else "bol_vacio")
-	if bol_tex:
-		draw_texture(bol_tex, (Vector2(275, 205) - bol_tex.get_size() / 2.0).round())
-	elif bol > 0:
-		_cosa(self, "", Vector2(275, 205), COLORES.papitas)
-	if oco_cortando > 0.0:
-		_barra(Vector2(240, 150), 1.0 - oco_cortando / SEG_CORTAR, -1.0)
+	# El fluorescente que titila cada tanto (la cocina del comedor no tiene tanto amor ni plata).
+	var ciclo := fmod(_t, 7.0)
+	if ciclo > 6.3 and fmod(_t * 20.0, 2.0) < 1.0:
+		draw_rect(Rect2(396, 37, 45, 3), Color(0.25, 0.25, 0.22, 0.85))
 	# La olla.
-	var centro_olla := Vector2(320, 120)
+	var centro_olla := Vector2(308, 114)
+	var esquina_olla := Vector2(293, 106)
 	if olla.p >= 0.0:
 		var t := _tex("aceite_papas")
 		if t:
-			var n := 2
-			var w := t.get_width() / n
-			draw_texture_rect_region(t, Rect2((centro_olla - Vector2(w, t.get_height()) / 2.0).round(), Vector2(w, t.get_height())),
-				Rect2(w * (int(_t * 6.0) % n), 0, w, t.get_height()))
+			draw_texture_rect_region(t, Rect2(esquina_olla, Vector2(30, 22)), Rect2(30 * (int(_t * 6.0) % 2), 0, 30, 22))
 		else:
 			draw_circle(centro_olla, 10, COLORES.fritas.lerp(COLORES.quemadas, clampf(olla.p - LISTO, 0, 1)))
-		_vapor(centro_olla + Vector2(0, -10))
-		_barra(centro_olla + Vector2(0, -24), olla.p, LISTO)
+		_vapor(centro_olla + Vector2(0, -6))
+		_barra(centro_olla + Vector2(0, -22), olla.p, LISTO)
+	else:
+		var t := _tex("aceite")      # el aceite calentándose, sin nada
+		if t:
+			draw_texture_rect_region(t, Rect2(esquina_olla, Vector2(30, 22)), Rect2(30 * (1 + int(_t * 3.0) % 2), 0, 30, 22))
 	# La plancha.
 	for i in 2:
 		var s: Dictionary = plancha[i]
@@ -407,15 +410,23 @@ func _draw() -> void:
 		_cosa(self, nombre, c, COLORES.bife.lerp(COLORES.bife_listo, clampf(s.p, 0, 1)), Vector2(16, 10))
 		_vapor(c + Vector2(0, -8))
 		_barra(c + Vector2(0, -22), s.p, LISTO)
+	if oco_cortando > 0.0:
+		_barra(Vector2(236, 150), 1.0 - oco_cortando / SEG_CORTAR, -1.0)
 	# Los platos que esperan a Santi.
 	for k in _platos_en_mesada:
-		_cosa(self, "plato_lleno", Vector2(100 + 18 * (k % 4), 124 - 4 * int(k / 4.0)), Color(0.95, 0.95, 0.9), Vector2(16, 8))
-	if zona.santi.get_meta("lleva", false):
-		_cosa(self, "plato_lleno", zona.santi.position + Vector2(6, -24), Color(0.95, 0.95, 0.9), Vector2(16, 8))
-	# La papa en la mano de Oco mientras corta.
+		_cosa(self, "plato_lleno", Vector2(128 + 22 * (k % 2), 122 - 5 * int(k / 2.0)), Color(0.95, 0.95, 0.9), Vector2(16, 8))
+	_encima.queue_redraw()
+
+
+## Arriba de la capa de la mesa: el bol, la papa que corta Oco, y el plato que lleva Santi.
+func _dibujar_encima() -> void:
+	var c := _encima
+	_cosa(c, "bol_lleno" if bol > 0 else "bol_vacio", Vector2(275, 205), COLORES.papitas if bol > 0 else Color(0.9, 0.9, 0.85))
 	if oco_cortando > 0.0:
 		var bote := 2.0 if fmod(_t, 0.3) < 0.15 else 0.0
-		_cosa(self, "papa", Vector2(232, 202 - bote), COLORES.papas, Vector2(6, 5))
+		_cosa(c, "papa", Vector2(229, 206 - bote), COLORES.papas, Vector2(6, 5))
+	if zona.santi.get_meta("lleva", false):
+		_cosa(c, "plato_lleno", zona.santi.position + Vector2(6, -24), Color(0.95, 0.95, 0.9), Vector2(16, 8))
 
 
 ## Una barrita sobre la estación: se llena hasta LISTO, la parte dorada es "justo", y titila cuando ya

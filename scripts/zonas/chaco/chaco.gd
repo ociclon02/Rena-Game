@@ -49,6 +49,12 @@ func crear_salas() -> Dictionary:
 
 
 func sala_inicial() -> String:
+	# Para probar: `-- --bot --sala=cocina` arranca directo en esa sala.
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--sala=") and a.substr(7) in salas:
+			flags["salida"] = true
+			flags["casa_1"] = true
+			return a.substr(7)
 	return _sala_guardada if _sala_guardada in salas else "calle_1"
 
 
