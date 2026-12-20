@@ -134,3 +134,38 @@ En Chaco la jugadora **es** la Rena de esa época (sprite `rena_chaco`); el perr
 
 - ❓ ¿Alguna persona o charla de las casas que se acuerden?
 - ❓ Cómo era Santi (para dibujarlo y para cómo habla).
+
+## Chaco 2 (contado por Oco, 20/12)
+
+**El recuerdo:**
+- **La colonia:** había dos grupos: niños (de 2–3 a 10–11 años) y adolescentes (de 12–13 a 18). Oco estaba en
+  el de niños y Rena en el de adolescentes. **En el juego, los dos están con los niños** (lo propuso Oco
+  para simplificar).
+- El primer día les enseñaron cosas muy básicas, como **hacerse la señal de la cruz** (persignarse).
+  Después jugaban juegos de niños, como **la mancha**.
+- **La misa era en el patio del colegio**, a la tardecita: todavía no era de noche, pero ya oscurecía.
+- **El mástil:** Rena se acercó y le preguntó **"¿Estás bien?"**, nada más. Él no supo qué responder. Se
+  quedaron como abrazados y después **se levantaron y fueron para adentro a seguir ayudando con cosas.**
+- **El rosario** era una ronda enorme en el patio, donde se daba la misa. Oco duda de que entre en el juego
+  (tiene que ser un juego): queda como una línea de transición.
+- **La cena:** no se acuerdan qué comieron y no cocinaron ellos. **No pasó nada más entre ellos esa noche**:
+  lo del mástil fue muy íntimo.
+- **Jesús va en el mástil, al lado de ellos.**
+- La foto de la pared y el día del calendario no le importan (se ven después).
+
+**El nivel (20/12, Oco pidió armarlo de punta a punta):**
+1. **La colonia** (`chaco_2/colonia.gd`, el patio a la tarde): llegan los chicos del pueblo.
+   - **La señal de la cruz** (`senal.gd`): Rena la muestra tocando frente, pecho, hombro izquierdo y hombro
+     derecho mientras dice las palabras. 💡 Los chicos la copian como en un espejo (uno arranca por el hombro
+     que no es); se hace otra vez, despacito, todos juntos. No se puede hacer mal.
+   - **La mancha:** Rena es la mancha; tocar a los chicos corriendo por el patio. Los más chiquitos son lentos
+     y los grandes se cansan. 💡 Cuando están todos, los chicos la manchan a Oco entre todos.
+2. **La misa** (`misa.gd`, el patio a la tardecita): el juego "hace silencio". Rena se sienta, aparece un
+   versículo, y ve a Oco sentado atrás, solo. Al terminar, él se va a sentar al mástil.
+3. **El mástil** (`mastil.gd`, de espaldas, con el cielo): Rena se acerca: "¿Estás bien?". Él no contesta.
+   Aparecen opciones de qué decir y se van borrando solas, hasta que sólo queda **sentarse al lado**. Después,
+   mantener apretado para quedarse: se quedan como abrazados, el cielo se llena de estrellas y **Jesús está
+   sentado al lado de ellos** (ellos no lo ven). Si soltás, no pasa nada. Al final se levantan y van para
+   adentro a seguir ayudando.
+4. **Cierre:** el rosario, la cena y dormir, en una línea cada uno. Después, el pedazo de carta.
+

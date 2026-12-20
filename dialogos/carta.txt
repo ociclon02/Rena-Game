@@ -1,6 +1,6 @@
 # LA CARTA. La escribe Oco, con sus palabras.
 # Cada sección es el pedazo que el Oco de esa época le da a Rena al terminar la zona;
-# el nombre de la sección es la zona (facu, rifas, retiro, cena, sueno, chaco,
+# el nombre de la sección es la zona (facu, rifas, retiro, cena, sueno, chaco, chaco_2,
 # puerto_madero, areco, tres_arroyos, presente, futuro).
 # Cada línea es un párrafo. Conviene que no pase de 4 o 5 renglones por pedazo: entra en un papelito.
 
@@ -22,6 +22,9 @@ Por ejemplo: por qué tanto apuro con las veinte rifas, qué te pasaba cuando el
 
 === chaco (lista)
 [BORRADOR: lo que pensabas en Chaco cuando ella contó que dejaba el grupo, y no le dijiste. Lo escribís vos.]
+
+=== chaco_2 (lista)
+[BORRADOR: lo que pensabas esa noche en el mástil, cuando ella se sentó al lado tuyo. Lo escribís vos.]
 
 === prologo (lista)
 [BORRADOR: el principio de la carta (por ejemplo: "Rena:" y por qué armaste todo esto). Lo escribís vos.]

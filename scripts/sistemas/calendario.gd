@@ -16,6 +16,7 @@ const APERTURA_ZONAS := {
 	"cena": 9,
 	"sueno": 10,
 	"chaco": 13,
+	"chaco_2": 14,                         # provisorio: Oco dijo que el día se ve después
 	"puerto_madero": 16,
 	"areco": 19,
 	"tres_arroyos": 22,

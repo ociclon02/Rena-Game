@@ -1,0 +1,143 @@
+# Chaco 2: la tarde y la noche del mismo día de misión en Lote 20. Ficha: docs/zonas/chaco.md ("Chaco 2").
+# En Chaco la jugadora ES la Rena de esa época.
+#
+# Lo real (Oco, 19/12 y 20/12): la colonia (la señal de la cruz, la mancha), la misa en el patio a la
+# tardecita, y el mástil: ella le preguntó "¿Estás bien?", nada más; él no supo qué responder; se quedaron
+# como abrazados y después fueron para adentro a seguir ayudando. Jesús, en el juego, está al lado de ellos.
+# LAS PALABRAS SON BORRADOR, salvo "¿Estás bien?".
+
+=== textos
+perro: Perro desconocido
+olfato: Olfato del perro
+colonia_ronda: Hacer una ronda
+objetivo_ronda: Juntar a los chicos en ronda (al lado del mástil)
+objetivo_mancha: ¡Mancha! Tocá a todos los chicos
+contador_mancha: CHICOS
+oco_manchado: ¡Nooo! ¡Todos contra mí no vale!
+senal_rena_1: Miren bien. Así se hace la señal de la cruz.
+senal_padre: En el nombre del Padre,
+senal_hijo: y del Hijo,
+senal_espiritu: y del Espíritu
+senal_santo: Santo.
+senal_amen: Amén.
+senal_ahora_ustedes: ¡Ahora ustedes!
+senal_casi: ¡Casi! Ojo con el hombro: primero el izquierdo. Otra vez, despacito, todos juntos.
+senal_amen_todos: ¡Amén!
+senal_amen_tarde: …¡amén!
+senal_pista: Frente, pecho, hombro izquierdo, hombro derecho.
+misa_silla: Tu silla
+padre: El padre
+objetivo_misa: Sentarse para la misa
+versiculo: «Vengan a mí todos los que están afligidos y agobiados, y yo los aliviaré.»
+versiculo_cita: Mateo 11, 28
+objetivo_mastil: Oco
+mastil_op_1: ¿Querés hablar?
+mastil_op_2: ¿Pasó algo?
+mastil_op_3: Todo va a estar bien.
+mastil_op_4: Yo te escucho, eh.
+mastil_sentarse: Sentarse al lado
+mastil_pista: Mantené apretado para quedarte (click o Espacio)
+
+
+# Lo que dice un chico cuando lo manchan (rotando).
+=== mancha_tocado (lista)
+¡Uh!
+¡Me tocó!
+¡No vale!
+¡Ja, ja!
+¡Casi!
+
+
+# Click en Oco.
+=== oco
+Oco: Estos chicos tienen energía para rato.
+
+
+# --- La colonia (sala: colonia) ---------------------------------------------------------------------------
+# En la realidad Oco estaba con los niños y Rena con los adolescentes; en el juego, los dos con los niños
+# (lo propuso Oco).
+=== colonia_llegada
+Narrador: Después de la siesta, los chicos del pueblo vienen al colegio, como una colonia.
+Oco: ¡Ahí llegan!
+
+
+=== senal_antes
+Rena: Hoy vamos a aprender algo muy importante.
+
+
+=== senal_despues
+Oco: ¡Muy bien, chicos!
+Rena: ¡Y ahora, a la mancha! ¡La tengo yo!
+Narrador: Tocá a todos los chicos. Los más chiquitos corren despacito; los grandes ya se van a cansar.
+
+
+=== mancha_fin
+Rena: ¡Los manché a todos!
+Un nene: ¡Falta Oco!
+[manchan_a_oco]
+
+
+=== colonia_fin
+Narrador: A la tardecita, los chicos se vuelven a sus casas.
+[se_van_los_chicos]
+Narrador: En el patio arman las sillas para la misa.
+
+
+# --- La misa (sala: misa). El juego "hace silencio". -------------------------------------------------------
+=== misa_llegada
+Narrador: La misa es en el patio. Ya está oscureciendo.
+
+
+=== misa_empieza
+El padre: En el nombre del Padre, y del Hijo, y del Espíritu Santo.
+Narrador: Se hace silencio.
+
+
+# Rezar: Rena elige por quién.
+=== misa_rezar
+Narrador: Rena reza en silencio. ¿Por quién?
+? Por Oco
+    [marcar rezo_por_oco]
+    Narrador: Por Oco.
+? Por los chicos del pueblo
+    Narrador: Por los chicos del pueblo.
+? Por su familia
+    Narrador: Por su familia.
+? Por la otra Rena
+    Narrador: Por la otra Rena, la del sueño.
+
+
+=== misa_oco
+Narrador: Rena mira para atrás. Oco está sentado en la última fila, solo. Mira el piso.
+
+
+=== misa_fin
+El padre: Pueden ir en paz.
+Narrador: Demos gracias a Dios.
+[oco_al_mastil]
+Narrador: La gente se levanta. Oco se va solo para el lado del mástil.
+
+
+# --- El mástil (sala: mastil) ------------------------------------------------------------------------------
+=== mastil_llegada
+Narrador: Oco está sentado en el cantero del mástil. Solo.
+
+
+# "¿Estás bien?" es real: es lo único que ella le dijo.
+=== mastil_estas_bien
+Rena: ¿Estás bien?
+[esperar 1.5]
+Oco: …
+
+
+=== mastil_quedarse
+Narrador: Se quedaron así, un rato.
+
+
+=== mastil_adentro
+Narrador: Después se levantaron y fueron para adentro, a seguir ayudando con las cosas.
+
+
+# El cierre de Chaco 2 (después viene el pedazo de carta y la vuelta al cuarto).
+=== cierre
+Narrador: Esa noche, el rosario fue una ronda enorme en el patio. Después, la cena. Rezar. A dormir.

@@ -65,7 +65,8 @@ foto_rifas: Las rifas
 foto_retiro: El retiro
 foto_cena: La cena
 foto_sueno: El sueño
-foto_chaco: Chaco
+foto_chaco: Chaco: la mañana
+foto_chaco_2: Chaco: la tarde
 foto_puerto_madero: Puerto Madero
 foto_areco: San Antonio de Areco
 foto_tres_arroyos: Tres Arroyos
