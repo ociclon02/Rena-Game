@@ -427,7 +427,7 @@ const PECHO_OCO := Vector2(224, 142)       ## donde cae el tuco (el centro de la
 const MANCHA := Vector2(217, 136)
 const SERVILLETA := Vector2(196, 131)      ## servilleta_larga (la mano con el brazo hasta abajo)
 const VASO_OCO := Vector2(287, 192)
-const VASO_GLU := Vector2(226, 81)
+const VASO_GLU := Vector2(156, 62)
 const PARCHE_VASO := Vector2(275, 184)     ## tapa el vaso de mesa.png mientras toma
 const VELAS := [Vector2(158, 205), Vector2(330, 201)]                 ## las llamas
 const MANO_VELA := [Vector2(124, 192), Vector2(296, 188)]             ## mano_vela_larga
@@ -1021,7 +1021,9 @@ func _dibujar_oco(c: Control) -> void:
 		"trompita":
 			ojos = "sorpresa"
 			boca = "trompita" if _img.oco_boca_trompita else "aire"
-	if _susto > 0.0:
+	if crisis.get("tipo", "") == "hipo" and crisis.get("fase", "") == "salvada":
+		ojos = "cerrados"                       # tomando agua (el vaso le tapa la boca)
+	elif _susto > 0.0:
 		ojos = "sorpresa"
 		boca = "aire"
 	elif _riendo > 0.0 and _cara_oco != "trompita":
