@@ -9,6 +9,9 @@ extends CanvasLayer
 ## (oscurecen la noche, Oco transpira) y cuestan dos clicks.
 ## Reventar nubes carga la RISA de Rena; llena, Espacio (o click en cualquier lado) y su risa deshace todas.
 ## Rena también se ríe sola cada tanto y se lleva alguna: sin saberlo, ella lo tranquilizaba.
+## Y "que nada arruine el momento" 💡: cada tanto pasa algo que lo pondría peor (el mozo que tropieza con la
+## bandeja, Duna que va por el pan, el celular de Oco que vibra, el ramo que se le asoma por el hombro). Un
+## "!" con su reloj avisa; click a tiempo y se evita (Oco respira); si no, pasa, y le salen dos nubes más.
 ## El tiempo lo marcan los platos (ñoquis y fideos), que se van vaciando. No se pierde: al final el árbol
 ## queda lleno de luces, y dos fotos (una con sonrisa y otra con caras, como las que se sacaron).
 ##
@@ -21,7 +24,7 @@ extends CanvasLayer
 signal terminado(resultado: Dictionary)
 
 const ARTE := "res://arte/escenarios/puerto_madero/cena/"
-const DURACION := 70.0
+const DURACION := 95.0
 const TOPE := 34.0                         ## la nube que sube hasta acá se pone oscura
 const RISA_POR_NUBE := 0.2
 const FIGURAS := "res://arte/escenarios/cena/figuras/"
@@ -42,6 +45,15 @@ var ondas: Array = []                      ## ondas de risa: {centro, r}
 var risa := 0.0
 var nervios := 0.3
 var reventadas := 0
+var crisis := {}                           ## la que está pasando: {tipo, fase, t, x, y, giro}; vacío si ninguna
+var salvadas := 0
+var arruinadas := 0
+var flotantes: Array = []                  ## textos que suben y se van: {pos, texto, t, col}
+var _proxima_crisis := 0.0
+var _orden_crisis := ["mozo", "duna", "celular", "ramo"]
+var _ultima_crisis := ""
+var _susto := 0.0                          ## Oco se asusta (algo salió mal)
+var _celular_dado_vuelta := false
 var risas := 0
 var _proxima_nube := 1.2
 var _proxima_risa_sola := 9.0
@@ -132,6 +144,12 @@ func _cargar() -> void:
 			"nube_oscura", "nube_puf", "luz", "brillo", "fondo_luces", "halo"]:
 		var ruta: String = ARTE + n + ".png"
 		_img[n] = load(ruta) if ResourceLoader.exists(ruta) else null
+	# Lo que puede arruinar el momento: el mozo y Duna (los de la otra cena), y el ramo.
+	for par in [["mozo", "res://arte/escenarios/cena/figuras/mesa_mozo.png"],
+			["duna_corre", "res://arte/personajes/duna_grande/duna_grande_corre_derecha.png"],
+			["duna_sentada", "res://arte/personajes/duna_grande/duna_grande_sentada_abajo.png"],
+			["ramo", "res://arte/personajes/ramo/ramo_grande.png"]]:
+		_img[par[0]] = load(par[1]) if ResourceLoader.exists(par[1]) else null
 	# Oco, con las capas de la otra cena.
 	for n in ["cuerpo_madero", "cuerpo", "cabeza", "ojos_vos", "ojos_plato", "ojos_ventana", "ojos_mozo",
 			"ojos_cerrados", "ojos_sorpresa", "cejas", "cejas_pregunta", "boca_sonrisa", "boca_timida", "boca_risa",
@@ -174,7 +192,17 @@ func _jugando(delta: float) -> void:
 	_proxima_nube -= delta
 	if _proxima_nube <= 0.0 and avance < 0.94:
 		_proxima_nube = lerpf(2.1, 1.05, avance) * randf_range(0.8, 1.2)
+		if not crisis.is_empty():
+			_proxima_nube *= 1.6                 # con un lío en marcha, menos nubes
 		_nueva_nube()
+	# Que nada arruine el momento.
+	if _proxima_crisis == 0.0:
+		_proxima_crisis = _duracion() * 0.17
+	_proxima_crisis -= delta
+	if crisis.is_empty() and _proxima_crisis <= 0.0 and avance < 0.88:
+		_nueva_crisis()
+	if not crisis.is_empty():
+		_avanzar_crisis(delta)
 	# Rena se ríe sola cada tanto y se lleva la nube más cercana a Oco.
 	_proxima_risa_sola -= delta
 	if _proxima_risa_sola <= 0.0:
@@ -241,6 +269,12 @@ func _animar(delta: float) -> void:
 			ondas.erase(o)
 	# Oco parpadea, y nervioso no la mira a los ojos.
 	_riendo = maxf(0.0, _riendo - delta)
+	_susto = maxf(0.0, _susto - delta)
+	for fl in flotantes.duplicate():
+		fl.t += delta
+		fl.pos.y -= 14.0 * delta
+		if fl.t > 1.4:
+			flotantes.erase(fl)
 	_mirada_t += delta
 	_parpadeo_oco -= delta
 	if _parpadeo_oco < -0.13:
@@ -292,6 +326,8 @@ func _click(event: InputEvent) -> void:
 	if estado != "jugando":
 		return
 	var p: Vector2 = event.position
+	if _click_crisis(p):
+		return
 	for i in range(nubes.size() - 1, -1, -1):
 		var n: Dictionary = nubes[i]
 		if n.vida > 0 and Rect2(n.pos - _tam_nube(n) / 2.0, _tam_nube(n)).grow(3).has_point(p):
@@ -350,10 +386,211 @@ func _chispas(p: Vector2, cuantas: int, col: Color) -> void:
 			"col": col, "tam": randf_range(1.0, 2.0)})
 
 
+# --- Que nada arruine el momento 💡 ------------------------------------------------------------------------
+## Cada lío: "viene" (se acerca), "peligro" (corre el reloj: click para evitarlo), y después "salvada" o
+## "arruinada" (se termina de ver y se va).
+
+const PLAZO := {"mozo": 2.2, "duna": 2.2, "celular": 3.0, "ramo": 3.0}
+
+
+func _nueva_crisis() -> void:
+	var tipo: String
+	if not _orden_crisis.is_empty():
+		tipo = _orden_crisis.pop_front()
+	else:
+		var tipos := ["mozo", "duna", "celular", "ramo"]
+		tipos.erase(_ultima_crisis)
+		tipo = tipos.pick_random()
+	_ultima_crisis = tipo
+	crisis = {"tipo": tipo, "fase": "viene", "t": 0.0, "x": 0.0, "y": 0.0, "giro": 0.0}
+	match tipo:
+		"mozo": crisis.x = -60.0
+		"duna": crisis.x = -50.0
+		"celular":
+			crisis.fase = "peligro"
+			_celular_dado_vuelta = false
+			Sonido.efecto("shh", -6.0)
+		"ramo":
+			crisis.y = 160.0
+			crisis.fase = "peligro"
+	if salvadas + arruinadas == 0:
+		_cartelito(_texto("cena_crisis"), 1.6)
+
+
+func _avanzar_crisis(delta: float) -> void:
+	crisis.t += delta
+	var tipo: String = crisis.tipo
+	match crisis.fase:
+		"viene":
+			if tipo == "mozo":
+				crisis.x += 80.0 * delta
+				if crisis.x >= 372.0:
+					crisis.fase = "peligro"
+					crisis.t = 0.0
+					Sonido.efecto("golpe", -12.0)
+			elif tipo == "duna":
+				crisis.x += 55.0 * delta
+				if crisis.x >= 18.0:
+					crisis.fase = "peligro"
+					crisis.t = 0.0
+		"peligro":
+			var u: float = crisis.t / PLAZO[tipo]
+			match tipo:
+				"mozo": crisis.giro = sin(crisis.t * 14.0) * (0.05 + 0.2 * u)
+				"duna": crisis.x = lerpf(18.0, 46.0, u)
+				"ramo": crisis.y = lerpf(160.0, 98.0, u)
+			if u >= 1.0:
+				_arruinar()
+		"salvada":
+			match tipo:
+				"mozo":
+					crisis.giro = move_toward(crisis.giro, 0.0, delta)
+					crisis.x += 80.0 * delta
+				"duna":
+					if crisis.t > 1.0:
+						crisis.x -= 90.0 * delta
+				"ramo": crisis.y = move_toward(crisis.y, 170.0, 200.0 * delta)
+			if crisis.t > 2.6 or (tipo == "mozo" and crisis.x > 560.0):
+				_terminar_crisis()
+		"arruinada":
+			match tipo:
+				"mozo":
+					crisis.giro = minf(1.3, crisis.giro + delta * 3.0)
+					crisis.y += 120.0 * delta
+				"duna": crisis.x += 120.0 * delta
+				"ramo": crisis.y = move_toward(crisis.y, 170.0, 60.0 * delta)
+			if crisis.t > 2.2:
+				_terminar_crisis()
+
+
+func _terminar_crisis() -> void:
+	crisis = {}
+	_proxima_crisis = _duracion() * randf_range(0.11, 0.15)
+
+
+## Dónde se hace click para evitar el lío de ahora (también donde va el "!").
+func _punto_crisis() -> Vector2:
+	match crisis.get("tipo", ""):
+		"mozo": return Vector2(crisis.x + 6.0, 90.0)
+		"duna": return Vector2(crisis.x + 14.0, 196.0)
+		"celular": return Vector2(372, 222)
+		"ramo": return Vector2(306, crisis.y + 14.0)
+	return Vector2(-100, -100)
+
+
+func _click_crisis(p: Vector2) -> bool:
+	if crisis.is_empty() or crisis.fase != "peligro":
+		return false
+	var r: Rect2
+	match crisis.tipo:
+		"mozo": r = Rect2(crisis.x - 24.0, 60, 64, 90)
+		"duna": r = Rect2(crisis.x - 40.0, 190, 84, 80)
+		"celular": r = Rect2(356, 208, 32, 30)
+		"ramo": r = Rect2(288, crisis.y - 4.0, 36, 48)
+	if not r.has_point(p):
+		return false
+	_salvar()
+	return true
+
+
+func _salvar() -> void:
+	salvadas += 1
+	crisis.fase = "salvada"
+	crisis.t = 0.0
+	Sonido.efecto("ding")
+	var tipo: String = crisis.tipo
+	if tipo == "celular":
+		_celular_dado_vuelta = true
+	_flotante(_punto_crisis() + Vector2(0, -14), _texto("crisis_salvada_" + tipo), Color(0.75, 1.0, 0.7))
+	# Oco respira: se le va una nube y la risa de Rena sube un poco.
+	risa = minf(1.0, risa + 0.2)
+	var vivas := nubes.filter(func(n): return n.vida > 0)
+	if not vivas.is_empty():
+		_reventar(vivas[0], true)
+
+
+func _arruinar() -> void:
+	arruinadas += 1
+	crisis.fase = "arruinada"
+	crisis.t = 0.0
+	var tipo: String = crisis.tipo
+	Sonido.efecto("golpe")
+	if tipo == "mozo":
+		_chispas(Vector2(crisis.x + 20.0, 120.0), 14, Color(0.85, 0.92, 1.0))
+	if tipo == "celular":
+		_celular_dado_vuelta = true
+	_flotante(_punto_crisis() + Vector2(0, -14), _texto("crisis_arruinada_" + tipo), Color(1.0, 0.7, 0.6))
+	_flotante(_pos.cabeza_oco + Vector2(0, 30), _texto("crisis_oco_" + tipo), Color(1.0, 0.95, 0.85))
+	_susto = 1.6
+	for i in 2:
+		_nueva_nube()
+
+
+func _flotante(p: Vector2, tx: String, col: Color) -> void:
+	flotantes.append({"pos": p, "texto": tx, "t": 0.0, "col": col})
+
+
+func _dibujar_crisis(c: Control, _f: Font) -> void:
+	match crisis.tipo:
+		"mozo":
+			var tex: Texture2D = _img.mozo
+			var pie := Vector2(crisis.x + 6.0, 188.0 + crisis.y)
+			c.draw_set_transform(pie, crisis.giro, Vector2.ONE)
+			if tex:
+				var cuadro: int = int(crisis.x / 12.0) % 2 if crisis.fase != "peligro" else 0
+				c.draw_texture_rect_region(tex, Rect2(Vector2(-26, -124), Vector2(52, 124)), Rect2(cuadro * 52, 0, 52, 124),
+					Color(0.9, 0.85, 0.85))
+			else:
+				c.draw_rect(Rect2(-14, -120, 28, 120), Color(0.15, 0.12, 0.14))
+				c.draw_rect(Rect2(8, -86, 30, 4), Color(0.8, 0.8, 0.85))
+			c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		"ramo":
+			var tex: Texture2D = _img.ramo
+			if tex:
+				c.draw_texture(tex, Vector2(292, crisis.y))
+		"duna":
+			var base := Vector2(crisis.x, 290.0)
+			var tex: Texture2D = _img.duna_sentada if crisis.fase == "salvada" and crisis.t < 1.0 else _img.duna_corre
+			if tex:
+				var n: int = tex.get_width() / 48
+				var cuadro: int = int(crisis.t * 8.0) % n if tex == _img.duna_corre else 0
+				var espejo: bool = crisis.fase == "salvada" and crisis.t >= 1.0
+				var dest := Rect2(base + Vector2(-48, -96), Vector2(96, 96))
+				if espejo:
+					dest = Rect2(base + Vector2(48, -96), Vector2(-96, 96))
+				c.draw_texture_rect_region(tex, dest, Rect2(cuadro * 48, 0, 48, 48))
+			else:
+				c.draw_rect(Rect2(base + Vector2(-20, -40), Vector2(40, 40)), Color(0.62, 0.42, 0.24))
+		"celular":
+			var vibra: float = sin(crisis.t * 60.0) * 1.2 if crisis.fase == "peligro" else 0.0
+			_dibujar_celular(c, Vector2(372, 226), _celular_dado_vuelta, vibra)
+
+
+func _dibujar_celular(c: Control, p: Vector2, dado_vuelta: bool, vibra: float) -> void:
+	var q := p + Vector2(vibra, 0)
+	var forma := PackedVector2Array([q + Vector2(-9, -4), q + Vector2(7, -4), q + Vector2(10, 5), q + Vector2(-11, 5)])
+	c.draw_colored_polygon(forma, Color(0.12, 0.1, 0.14))
+	if not dado_vuelta:
+		var pantalla := PackedVector2Array([q + Vector2(-7, -3), q + Vector2(5, -3), q + Vector2(8, 4), q + Vector2(-9, 4)])
+		var luz := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 90.0)
+		c.draw_colored_polygon(pantalla, Color(0.55, 0.8, 1.0, luz))
+
+
+func _dibujar_aviso(c: Control, f: Font) -> void:
+	var p := _punto_crisis() + Vector2(0, -22)
+	var u: float = clampf(crisis.t / PLAZO[crisis.tipo], 0.0, 1.0)
+	var pulso := 1.0 + 0.12 * sin(Time.get_ticks_msec() / 70.0)
+	c.draw_circle(p, 9.0 * pulso, Color(0.25, 0.1, 0.1))
+	c.draw_circle(p, 8.0 * pulso, Color(1.0, 0.82, 0.25))
+	c.draw_arc(p, 11.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - u), 32, Color(1, 0.4, 0.35), 2.0)
+	c.draw_string(f, p + Vector2(-6, 4), "!", HORIZONTAL_ALIGNMENT_CENTER, 12, 12, Color(0.3, 0.1, 0.1))
+
+
 # --- El final: todas las luces, y las dos selfies -----------------------------------------------------------
 
 func _final() -> void:
 	estado = "final"
+	crisis = {}
 	_pista.modulate.a = 0.0
 	_riendo = 2.0
 	for n in nubes.duplicate():
@@ -373,7 +610,8 @@ func _final() -> void:
 	await _sacar_foto("normal")
 	await _cartelito(_texto("cena_otra"), 1.2)
 	await _sacar_foto("trompita")
-	terminado.emit({"nubes": reventadas, "risas": risas, "luces": luces.size()})
+	terminado.emit({"nubes": reventadas, "risas": risas, "luces": luces.size(), "salvadas": salvadas,
+		"arruinadas": arruinadas})
 
 
 func _sacar_foto(cara: String) -> void:
@@ -422,7 +660,9 @@ func _dibujar() -> void:
 	# Las luces del árbol.
 	for l in luces:
 		_dibujar_luz(c, l)
-	# Oco, enfrente.
+	# Oco, enfrente (el mozo pasa por atrás; el ramo se asoma detrás de su hombro).
+	if crisis.get("tipo", "") in ["mozo", "ramo"]:
+		_dibujar_crisis(c, f)
 	_dibujar_oco(c)
 	# La mesa y los platos.
 	if _img.mesa:
@@ -436,6 +676,12 @@ func _dibujar() -> void:
 	_dibujar_plato(c, "plato_fideos_%d" % plato, _pos.plato_oco, plato)
 	var cerca := "plato_noquis_cerca_%d" % plato
 	_dibujar_plato(c, cerca if _img.get(cerca) else "plato_noquis_%d" % plato, _pos.plato_rena, plato)
+	if crisis.get("tipo", "") in ["duna", "celular"]:
+		_dibujar_crisis(c, f)
+	elif _celular_dado_vuelta:
+		_dibujar_celular(c, Vector2(372, 226), true, 0.0)
+	if not crisis.is_empty() and crisis.fase == "peligro":
+		_dibujar_aviso(c, f)
 	# Las nubes.
 	for n in nubes:
 		_dibujar_nube(c, f, n)
@@ -453,6 +699,10 @@ func _dibujar() -> void:
 	for o in ondas:
 		c.draw_arc(o.centro, o.r, 0, TAU, 64, Color(1, 0.85, 0.45, clampf(1.0 - o.r / 560.0, 0, 1) * 0.8), 3.0)
 		c.draw_arc(o.centro, o.r * 0.92, 0, TAU, 64, Color(1, 0.95, 0.7, clampf(1.0 - o.r / 560.0, 0, 1) * 0.4), 2.0)
+	for fl in flotantes:
+		var a := clampf(1.4 - fl.t, 0.0, 1.0)
+		c.draw_string_outline(f, fl.pos - Vector2(60, 0), fl.texto, HORIZONTAL_ALIGNMENT_CENTER, 120, 10, 4, Color(0.2, 0.08, 0.1, a))
+		c.draw_string(f, fl.pos - Vector2(60, 0), fl.texto, HORIZONTAL_ALIGNMENT_CENTER, 120, 10, Color(fl.col, a))
 	# Barras: la risa de Rena y los nervios de Oco.
 	if estado == "jugando":
 		_barra(c, f, Rect2(14, 10, 90, 7), risa, Color(1.0, 0.78, 0.3), _texto("cena_risa"), risa >= 1.0)
@@ -533,7 +783,10 @@ func _dibujar_oco(c: Control) -> void:
 		"trompita":
 			ojos = "sorpresa"
 			boca = "trompita" if _img.oco_boca_trompita else "aire"
-	if _riendo > 0.0 and _cara_oco != "trompita":
+	if _susto > 0.0:
+		ojos = "sorpresa"
+		boca = "aire"
+	elif _riendo > 0.0 and _cara_oco != "trompita":
 		ojos = "cerrados"
 		boca = "risa"
 	elif _parpadeo_oco < 0.0 and ojos == "vos":
@@ -648,6 +901,18 @@ func _bot(delta: float) -> void:
 	if _bot_t > 0.0:
 		return
 	_bot_t = 0.35
+	# El bot salva todo menos el celular (para probar los dos caminos). Una foto de cada lío.
+	if not crisis.is_empty() and crisis.fase == "peligro":
+		if not crisis.has("foto"):
+			crisis["foto"] = true
+			var z = get_parent()
+			if z != null and z.has_method("bot_foto"):
+				z.bot_foto("madero_lio_" + String(crisis.tipo))
+			_bot_t = 0.5
+			return
+		if crisis.tipo != "celular":
+			_click_crisis(_punto_crisis())
+			return
 	if risa >= 1.0 and nubes.size() >= 3:
 		_reir()
 		return

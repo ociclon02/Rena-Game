@@ -41,7 +41,10 @@ Duna no va.
    click y cada una se vuelve una lucecita cálida que queda colgada en el árbol. Las que llegan arriba se
    ponen oscuras y Oco transpira (nervioso no la mira a los ojos). Reventar nubes carga la **risa de Rena**:
    con la barra llena, Espacio (o click) y se ríe, y la risa deshace todas las nubes de una. El tiempo lo marcan los platos (ñoquis y
-   fideos) que se van vaciando. No se pierde: al final el árbol queda lleno de luces. Cierra con dos fotos
+   fideos) que se van vaciando. **Que nada arruine el momento** 💡 (Oco, 21/12, lo pidió para alargarla): cada
+   tanto un lío, con un "!" y su reloj: el mozo que tropieza con la bandeja, Duna que va por el pan (Duna no
+   estaba: es chiste), el celular de Oco que vibra, el ramo que se le asoma por el hombro. Click a tiempo y se
+   evita; si no, pasa y a Oco le salen dos nubes más. La cena dura ≈ 95 s. No se pierde: al final el árbol queda lleno de luces. Cierra con dos fotos
    de Oco (sonrisa y trompita).
 3. **La costanera: la pregunta** (sala `costanera`). Caminan hasta la baranda; nubecitas de Oco 💡 ("Ahora.
    …No. …¡Ahora!"). Lo que le dijo, el ramo que sale de la espalda, y la pregunta, con dos respuestas: "Sí" y

@@ -75,6 +75,8 @@ func ir_a_la_cena() -> void:
 	await fundir(1.0, 0.6)
 	var r: Dictionary = await JuegoNervios.jugar(self, ropas(), func() -> void: fundir(0.0, 0.6))
 	flags["cena"] = true
+	if es_bot:
+		print("[bot] madero: cena %s" % r)
 	flags["nubes"] = int(r.get("nubes", 0))
 	guardar_progreso()
 	bloqueado = false

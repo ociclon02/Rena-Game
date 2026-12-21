@@ -31,6 +31,8 @@ Oco: ¿Caminamos un poquito más?
 Narrador: La Parolaccia. Una mesa afuera, abajo de un árbol enorme.
 Narrador: Ñoquis para ella. Fideos para él.
 Narrador: Y Oco, con el ramo escondido y la cabeza llena de nubes.
+# 💡 los líos de la cena (el mozo, Duna, el celular, el ramo) son juego: no pasaron. Duna ni estaba.
+Narrador: Que nada arruine el momento.
 
 
 === cena_despues
@@ -163,3 +165,17 @@ cena_risa: RISA
 cena_nervios: NERVIOS DE OCO
 cena_foto: ¡Foto!
 cena_otra: Otra, con caras.
+# 💡 Que nada arruine el momento (lo que sale cuando se evita, cuando pasa, y lo que dice Oco si pasa).
+cena_crisis: ¡Que nada arruine el momento!
+crisis_salvada_mozo: ¡Uf! Bandeja a salvo.
+crisis_salvada_duna: ¡Duna, no!
+crisis_salvada_celular: Silencio.
+crisis_salvada_ramo: ¡Escondido!
+crisis_arruinada_mozo: ¡CRASH!
+crisis_arruinada_duna: Ñam.
+crisis_arruinada_celular: ¡RIIING!
+crisis_arruinada_ramo: ¿Eso es…?
+crisis_oco_mozo: …¿Estás bien?
+crisis_oco_duna: ¿Duna? ¿Qué hacés acá?
+crisis_oco_celular: Perdón, perdón.
+crisis_oco_ramo: ¡Nada, nada!
