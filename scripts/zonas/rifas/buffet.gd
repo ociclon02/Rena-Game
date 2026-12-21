@@ -40,7 +40,8 @@ func construir() -> void:
 	salida = bloque(Vector2(240, 270), Vector2(70, 10), NADA, "", "Volver al patio", _salir)
 	salida.punto_llegada_relativo = Vector2(0, -16)
 	marcas = {"puerta": Vector2(240, 250), "mostrador": Vector2(240, 150)}
-
+	# Que el mundo se mueva (pulido, Oco 21/12).
+	Ambiente.poner(self, [{"tipo": "polvo", "rect": Rect2(20, 80, 120, 110)}, {"tipo": "humo", "punto": Vector2(342, 30)}])
 
 func punto_entrada(_desde: String) -> Vector2:
 	return Vector2(240, 246)

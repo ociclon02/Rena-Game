@@ -57,7 +57,8 @@ func construir() -> void:
 		"puerta": Vector2(240, 250),
 		"profe": Vector2(262, 100),
 	}
-
+	# Que el mundo se mueva (pulido, Oco 21/12).
+	Ambiente.poner(self, [{"tipo": "polvo", "rect": Rect2(140, 70, 170, 130)}])
 
 func punto_entrada(_desde: String) -> Vector2:
 	return Vector2(240, 246)

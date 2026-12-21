@@ -49,7 +49,8 @@ func construir() -> void:
 	var c := bloque(marcas.colchoneta_rena + Vector2(0, 4), Vector2(36, 16), Color(0, 0, 0, 0), "",
 		Guion.texto("chaco/textos", "aula_colchoneta"), _acostarse)
 	c.punto_llegada_relativo = Vector2(0, 8)
-
+	# Que el mundo se mueva (pulido, Oco 21/12).
+	Ambiente.poner(self, [{"tipo": "polvo", "rect": Rect2(300, 90, 90, 110)}])
 
 func al_entrar(_desde: String) -> void:
 	zona.rena.visible = true

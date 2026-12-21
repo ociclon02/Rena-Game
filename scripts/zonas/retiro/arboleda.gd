@@ -55,7 +55,8 @@ func construir() -> void:
 	capa("arboleda_arbol_2", Vector2(266, 57), 122.0)
 	capa("arboleda_arbol_3", Vector2(106, 177), 236.0)
 	capa("arboleda_arbol_4", Vector2(342, 155), 214.0)
-
+	# Que el mundo se mueva (pulido, Oco 21/12).
+	Ambiente.poner(self, [{"tipo": "agua", "rect": Rect2(150, 112, 80, 28), "cantidad": 14}, {"tipo": "pajaros", "rect": Rect2(0, 4, 480, 20)}, {"tipo": "hojas", "rect": Rect2(130, 40, 100, 30), "color": Color("#e8913a"), "cantidad": 3}, {"tipo": "hojas", "rect": Rect2(370, 40, 70, 30), "color": Color("#e8913a"), "cantidad": 3}])
 
 func objetivo_olfato() -> Variant:
 	return oco_pasado.position

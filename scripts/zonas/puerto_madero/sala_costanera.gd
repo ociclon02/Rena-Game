@@ -21,7 +21,8 @@ var _senor: Personaje
 func construir() -> void:
 	cargar("costanera", PROVISORIO)
 	_baranda = lugar(marcas.lugar + Vector2(0, -30), Vector2(60, 40), marcas.lugar, "boton_baranda", _preguntar)
-
+	# Que el mundo se mueva (pulido, Oco 21/12).
+	Ambiente.poner(self, [{"tipo": "agua", "rect": Rect2(0, 112, 480, 52), "cantidad": 44, "color": Color(1, 0.9, 0.7)}, {"tipo": "brillos", "rect": Rect2(0, 0, 480, 30), "cantidad": 10}])
 
 func al_entrar(desde: String) -> void:
 	zona.rena.visible = true

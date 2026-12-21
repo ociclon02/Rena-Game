@@ -35,7 +35,8 @@ func construir() -> void:
 	if Personaje.tiene_sprites("pintor"):
 		_pintor.aspecto = "pintor"
 	_pintor.velocidad = 70.0
-
+	# Que el mundo se mueva (pulido, Oco 21/12).
+	Ambiente.poner(self, [{"tipo": "polvo", "rect": Rect2(40, 40, 130, 110), "color": Color(1, 0.88, 0.6)}, {"tipo": "polvo", "rect": Rect2(330, 40, 110, 110), "color": Color(1, 0.88, 0.6)}])
 
 func _lugar_ancla(r: Array, llegada: Vector2, clave: String, al_click: Callable) -> Bloque:
 	var rect := Rect2(r[0], r[1], r[2], r[3])

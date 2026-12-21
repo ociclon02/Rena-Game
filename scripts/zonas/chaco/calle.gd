@@ -82,7 +82,8 @@ func construir() -> void:
 			spr.offset = Vector2(-12, -48)
 			vecina.add_child(spr)
 			vecina.self_modulate.a = 0.0     # la caja no se ve; sí el dibujo (que es hijo)
-
+	# Que el mundo se mueva (pulido, Oco 21/12).
+	Ambiente.poner(self, [{"tipo": "pajaros", "rect": Rect2(0, 6, 480, 40)}, {"tipo": "polvo", "rect": Rect2(0, 150, 480, 80), "cantidad": 10, "color": Color(0.95, 0.85, 0.65)}])
 
 func _capa(ruta: String, esquina: Vector2, orden_y: float) -> void:
 	var s := Sprite2D.new()

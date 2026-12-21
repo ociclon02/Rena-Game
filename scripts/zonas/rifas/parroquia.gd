@@ -25,7 +25,8 @@ func construir() -> void:
 		"mirador": Vector2(150, 214),
 		"centro": Vector2(240, 190),
 	}
-
+	# Que el mundo se mueva (pulido, Oco 21/12).
+	Ambiente.poner(self, [{"tipo": "polvo", "rect": Rect2(100, 60, 260, 150), "cantidad": 22, "color": Color(1, 0.92, 0.75)}])
 
 func punto_entrada(_desde: String) -> Vector2:
 	return Vector2(120, 214)

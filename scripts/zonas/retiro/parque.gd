@@ -55,3 +55,5 @@ func construir() -> void:
 	capa("parque_arbusto_4", Vector2(425, 191), 220.0)
 	capa("parque_arbol_1", Vector2(208, 102), 182.0)
 	capa("parque_arbol_2", Vector2(40, 61), 120.0)
+	# Que el mundo se mueva (pulido, Oco 21/12).
+	Ambiente.poner(self, [{"tipo": "nubes", "rect": Rect2(0, 2, 480, 22)}, {"tipo": "pajaros", "rect": Rect2(0, 6, 480, 22)}, {"tipo": "petalos", "rect": Rect2(0, 80, 480, 40), "color": Color("#e0503c"), "cantidad": 3}])

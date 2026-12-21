@@ -96,7 +96,8 @@ func construir() -> void:
 	etiqueta.add_theme_constant_override("outline_size", 4)
 	etiqueta.position = Vector2(0, -1)
 	_barra.add_child(etiqueta)
-
+	# Que el mundo se mueva (pulido, Oco 21/12).
+	Ambiente.poner(self, [{"tipo": "agua", "rect": Rect2(0, 124, 480, 46), "cantidad": 40, "color": Color(1, 0.9, 0.65)}, {"tipo": "brillos", "rect": Rect2(0, 0, 480, 40), "cantidad": 14}])
 
 func al_entrar(desde: String) -> void:
 	zona.rena.visible = true

@@ -340,7 +340,9 @@ El orden de trabajo (sin fechas) está en [plan.md](plan.md).
 - [ ] **Canciones** importantes para ustedes (para el karaoke o la música de fondo).
 - [ ] **La carta** (Oco).
 - [ ] **Las postales**: unas 30 líneas cortas (Oco, con ayuda).
-- [ ] **Pulido final: que el mundo se mueva** (Oco, 21/12). Hoy casi todos los fondos son PNG quietos; sólo
+- [ ] **Pulido final: que el mundo se mueva** (Oco, 21/12). **Primera pasada hecha (21/12):** `scripts/comun/ambiente.gd`
+      (polvito en la luz, pájaros, nubes, destellos en el agua, hojas y pétalos que caen, humo, brillos,
+      luciérnagas) en 15 salas. Falta lo que necesita arte animado (banderas, guirnaldas, telas, árboles). Hoy casi todos los fondos son PNG quietos; sólo
       algunos tienen vida (el ventilador del aula, la vecina que se abanica, el fluorescente de la cocina,
       las lucecitas y pétalos del sueño, las estrellas). Para el final: banderas, árboles y plantas con
       viento, nubes, humo, agua, pájaros, polvito en la luz, telas que se mueven, en todas las zonas.
