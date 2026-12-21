@@ -141,7 +141,7 @@ Tamaño: **C** = corta (~5 min), **M** = mediana (~8 min), **G** = grande (~12 m
 | 6b | Jobs (de las primeras salidas) | M | **Una cita con juegos dentro de un juego.** Un local de minijuegos: **bowling** (arrastrar y soltar, con pinos que vuelan exagerados), **pool** (apuntar con una guía larga, física de verdad) y un **juego de mesa** (¿cuál?). Ninguno se pierde. Idea: como ya pasó el sueño, la jugadora y la Rena del pasado juegan **en equipo contra Oco**. Chiste meta: *"¿Viste? Un juego adentro de un juego."* | | ⏳ **entra** (Oco, 21/12; ficha: [zonas/jobs.md](zonas/jobs.md)); el bowling y el pool ya están hechos. Falta qué pasó, quién ganó, qué juego de mesa, fotos |
 | 7 | Puerto Madero (lugar de pastas) | M | Oco ensaya con la jugadora, que le puede contestar "¿qué?". Después, **"Que nada arruine el momento":** micro-crisis (el mozo, el celular, Duna y el pan) | La otra Rena dice que sí; la jugadora mira desde la mesa de al lado | ✅ |
 | 8 | San Antonio de Areco. Ficha: [zonas/areco.md](zonas/areco.md) | G | Las baldosas pintadas de la vereda; **pintar el mural** que cuenta la historia de Areco; **pintar en el atril** (tres pinturas que quedan en el cuarto) mientras Oco dibuja al lado (mal) | El pintor les dibuja a Jesús | ✅ (21/12) |
-| 9 | Tres Arroyos (la prima, el marido, la nena de 5, el nene de 2) | G | La nena inventa reglas que cambian cada 10 segundos (*"¡Ahora sos un dinosaurio!"*) mientras el de 2 se escapa | | ⏳ falta qué pasó |
+| 9 | Tres Arroyos: Lu (la prima de Rena), Fran, Emi (5) y Pepi, que cumplía 2. Ficha: [zonas/tres_arroyos.md](zonas/tres_arroyos.md) | G (largo) | **Divertido y tierno con los chicos:** la fiesta de baile de Emi (*"¡ahora somos dinosaurios!"*), juegos de chicos y **el cumple de Pepi** | | ⏳ **entra sí o sí** (Oco, 21/12); falta elegir los juegos y qué pasó |
 | 10 | El presente | C | Casi pura escena | La revelación + "siempre te escuché" | ✅ |
 | 11 | El futuro | C | Arrastrar y colocar cosas para construir los planes | Fin de la carta, el cordón, "Nos vemos hoy" | ⏳ falta la lista de planes |
 
@@ -331,7 +331,7 @@ El orden de trabajo (sin fechas) está en [plan.md](plan.md).
 - [ ] **Cumple de Facu (la primera zona):** ver lo que falta en [zonas/cumple_facu.md](zonas/cumple_facu.md) (música y estudios de cada uno, integrantes del GM, Facu).
 - [ ] **Retiro:** qué lo hizo especial, qué canciones.
 - [ ] **Areco:** la historia del pintor.
-- [ ] **Tres Arroyos:** qué pasó, nombres de la prima, del marido y de los chicos.
+- [ ] **Tres Arroyos:** qué pasó con los chicos, cómo fue el cumple de Pepi, fotos (ver la ficha).
 - [ ] **La abuela:** cómo le decía a Rena, cómo hablaba, frases, costumbres, un lugar asociado, fotos.
 - [ ] **Jesús en el sueño:** qué imagen tomar como base.
 - [ ] **Duna:** fotos (color, orejas, cola) y manías.
