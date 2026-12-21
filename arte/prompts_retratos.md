@@ -104,3 +104,59 @@ Expression: a big warm open smile, friendly and a little goofy.
 
 [pegar acá el BLOQUE DE ESTILO]
 ```
+
+## Puerto Madero: la cena (bustos para el minijuego "Los nervios de Oco")
+
+Los dos sentados a la mesa de La Parolaccia, en primer plano. Los bustos en pixel art de Fable no se parecían
+(Oco, 21/12): se hacen acá, igual que los retratos. **Cada uno por separado** (después los recorto y los pongo
+sobre el fondo del restaurante). Guardar en `arte/retratos/originales/cena/<nombre>.jpg`:
+`rena_sonrisa`, `rena_risa`, `rena_trompita`, `oco_tranquilo`, `oco_nervioso`, `oco_trompita`.
+
+Referencias para Gemini (adjuntar en este orden):
+1. La foto de la terraza, recortada para que se vea sólo esa persona: `arte/referencias/puerto_madero/parolaccia_sonrisa.jpg`
+   (para `trompita`, `parolaccia_trompita.jpg`).
+2. Su retrato de diálogo aprobado (`arte/retratos/rena/neutral.png` u `oco/neutral.png`): la cara y el ESTILO.
+
+### Rena (primero `rena_sonrisa`; las otras, con esa aprobada como referencia)
+
+```
+Create a portrait of the young woman with copper-red hair in the first photo, in exactly the same
+art style as the second image (a portrait from the same video game: same line work, colors, shading
+and level of detail). Likeness matters most: she must be instantly recognizable as HER; copy her face
+from both images and correct the selfie wide-angle distortion.
+
+She is sitting at a restaurant table at night, seen from the chest up, her body and head turned and
+tilted slightly toward the RIGHT side of the image (toward the person sitting next to her, who is not
+in the picture). What she wears that night: an open burgundy suede jacket, a mustard-yellow V-neck
+top, a short pearl necklace and a thin necklace with a small pendant; long straight copper hair
+falling over her shoulders. No sunglasses. Warm restaurant light from the lower left (a candle on the
+table) and soft golden light from above.
+
+Expression: [EXPRESIÓN]
+
+[pegar acá el BLOQUE DE ESTILO, cambiando "facing the viewer straight on" por "turned slightly toward
+the right side of the image"]
+```
+
+### Oco (primero `oco_tranquilo`)
+
+Igual que el de Rena, cambiando el primer párrafo por "the young man with dark hair in the first
+photo", "toward the LEFT side of the image", y la ropa por:
+
+```
+What he wears that night: a cream-white button-up shirt, collar open, no jacket. Short very dark brown
+hair with a soft fringe to one side.
+```
+
+### Expresiones (reemplazar `[EXPRESIÓN]`)
+
+Para las que siguen a la primera, sumar arriba: "Using the attached portrait as the reference, create
+the exact same character, same face, same art style, same framing, same outfit, same lighting and the
+same flat background. Change ONLY the facial expression to:".
+
+- **rena_sonrisa:** a big happy open smile with teeth, cheeks raised, like in the first photo.
+- **rena_risa:** laughing out loud, eyes squeezed into happy crescents, nose slightly scrunched.
+- **rena_trompita:** a playful duck-face pout for a selfie, lips pushed forward, eyes wide open, eyebrows raised.
+- **oco_tranquilo:** a big relaxed open smile with teeth, like in the first photo.
+- **oco_nervioso:** a stiff, nervous smile with lips pressed together, eyebrows raised and worried, a tiny bead of sweat on his temple; he is hiding something and trying to look normal.
+- **oco_trompita:** a comic duck-face for a selfie, lips pushed forward and cheeks puffed, eyes wide open.

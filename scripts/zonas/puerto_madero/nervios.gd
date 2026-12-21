@@ -14,7 +14,9 @@ extends CanvasLayer
 ##     var r := await JuegoNervios.jugar(zona, zona.ropas(), al_mostrar)
 ##     # r = {"nubes": 23, "risas": 3, "luces": 40}
 ##
-## Arte: arte/escenarios/puerto_madero/cena/ (si falta algo, se dibuja provisorio).
+## Arte: arte/escenarios/puerto_madero/cena/ (si falta algo, se dibuja provisorio). Los bustos (rena_sonrisa,
+## rena_risa, rena_trompita, oco_tranquilo, oco_nervioso, oco_trompita) se hacen con Nano Banana (ver
+## arte/prompts_retratos.md); mientras no estén, van los sprites de cuerpo entero agrandados.
 
 signal terminado(resultado: Dictionary)
 
@@ -123,11 +125,11 @@ func _cargar() -> void:
 			puntos.append([30 + u * 420, 30 + fila * 26 + sin(u * PI * 3.0 + fila) * 10])
 	for p in puntos:
 		luces.append({"pos": Vector2(p[0], p[1]), "prendida": 0.0, "t": randf() * 3.0})
-	luces.shuffle()
+	# Vienen ordenadas para que el árbol se llene parejo: se prenden en ese orden.
 	for n in ["fondo", "mesa", "plato_noquis_0", "plato_noquis_1", "plato_noquis_2", "plato_fideos_0",
-			"plato_fideos_1", "plato_fideos_2", "rena_normal", "rena_risa", "rena_parpadeo", "rena_trompita",
+			"plato_fideos_1", "plato_fideos_2", "rena_sonrisa", "rena_risa", "rena_parpadeo", "rena_trompita",
 			"oco_nervioso", "oco_tranquilo", "oco_parpadeo", "oco_trompita", "nube_chica", "nube_grande",
-			"nube_oscura", "nube_puf", "luz", "brillo"]:
+			"nube_oscura", "nube_puf", "luz", "brillo", "fondo_luces", "halo"]:
 		var ruta: String = ARTE + n + ".png"
 		_img[n] = load(ruta) if ResourceLoader.exists(ruta) else null
 	# Sin bustos dibujados: los sprites de cuerpo entero, grandes.
@@ -328,7 +330,7 @@ func _reventar(n: Dictionary, por_risa: bool) -> void:
 	# Una lucecita vuela hasta el árbol.
 	for l in luces:
 		if l.prendida == 0.0 and not vuelos.any(func(v): return v.luz == l):
-			vuelos.append({"desde": n.pos, "hasta": l.pos, "t": 0.0, "luz": l})
+			vuelos.append({"desde": n.pos, "hasta": l.pos + Vector2(0, 5), "t": 0.0, "luz": l})
 			break
 
 
@@ -364,7 +366,6 @@ func _final() -> void:
 		_reventar(n, true)
 		await get_tree().create_timer(0.12).timeout
 	var apagadas := luces.filter(func(l): return l.prendida == 0.0 and not vuelos.any(func(v): return v.luz == l))
-	apagadas.sort_custom(func(a, b): return a.pos.x < b.pos.x)
 	for l in apagadas:
 		l.prendida = 0.05
 		_chispas(l.pos, 3, Color(1, 0.85, 0.5))
@@ -419,6 +420,9 @@ func _dibujar() -> void:
 		c.draw_texture(_img.fondo, Vector2.ZERO)
 	else:
 		_fondo_provisorio(c)
+	# La copa iluminada por la guirnalda, según cuántas luces hay prendidas.
+	if _img.fondo_luces and prendidas > 0:
+		c.draw_texture(_img.fondo_luces, Vector2.ZERO, Color(1, 1, 1, float(prendidas) / maxf(1.0, luces.size())))
 	# La noche se cierra con las nubes oscuras y se entibia con las luces.
 	c.draw_rect(Rect2(0, 0, 480, 270), Color(0.03, 0.0, 0.1, minf(0.35, 0.07 * oscuras)))
 	c.draw_rect(Rect2(0, 0, 480, 270), Color(1.0, 0.7, 0.35, 0.10 * prendidas / maxf(1.0, luces.size())))
@@ -481,24 +485,27 @@ func _dibujar() -> void:
 
 
 func _dibujar_luz(c: Control, l: Dictionary) -> void:
+	# `pos` es el centro de arriba de la lamparita (el cablecito); la bombita brilla unos 5 px más abajo.
 	var p: Vector2 = l.pos
+	var tex: Texture2D = _img.luz
 	if l.prendida <= 0.0:
-		if _img.luz:
-			var w: float = _img.luz.get_width() / 2.0
-			c.draw_texture_rect_region(_img.luz, Rect2(p - Vector2(w, _img.luz.get_height()) / 2.0, Vector2(w, _img.luz.get_height())),
-				Rect2(0, 0, w, _img.luz.get_height()), Color(0.45, 0.42, 0.5))
+		if tex:
+			c.draw_texture_rect_region(tex, Rect2(p + Vector2(-3, 0), Vector2(7, 9)), Rect2(0, 0, 7, 9), Color(0.4, 0.37, 0.45))
 		else:
-			c.draw_circle(p, 1.5, Color(0.35, 0.32, 0.4))
+			c.draw_circle(p + Vector2(0, 5), 1.5, Color(0.35, 0.32, 0.4))
 		return
 	var titila := 0.85 + 0.15 * sin(l.t * 3.0 + p.x)
-	_brillo(c, p, 9.0 * l.prendida * titila, Color(1, 0.78, 0.4))
-	if _img.luz:
-		var w: float = _img.luz.get_width() / 2.0
-		var cuadro := int(l.t * 2.0 + p.x) % 2
-		c.draw_texture_rect_region(_img.luz, Rect2(p - Vector2(w, _img.luz.get_height()) / 2.0, Vector2(w, _img.luz.get_height())),
-			Rect2(cuadro * w, 0, w, _img.luz.get_height()))
+	var centro := p + Vector2(0, 5)
+	if _img.halo:
+		var h: Texture2D = _img.halo
+		c.draw_texture(h, centro - h.get_size() / 2.0, Color(1, 1, 1, l.prendida * titila))
 	else:
-		c.draw_circle(p, 2.0, Color(1, 0.92, 0.7))
+		_brillo(c, centro, 9.0 * l.prendida * titila, Color(1, 0.78, 0.4))
+	if tex:
+		var cuadro := int(l.t * 2.0 + p.x) % 2
+		c.draw_texture_rect_region(tex, Rect2(p + Vector2(-3, 0), Vector2(7, 9)), Rect2(cuadro * 7, 0, 7, 9))
+	else:
+		c.draw_circle(centro, 2.0, Color(1, 0.92, 0.7))
 
 
 ## Un resplandor cálido hecho de círculos transparentes.
@@ -513,9 +520,11 @@ func _dibujar_busto(c: Control, quien: String, base: Vector2) -> void:
 	var parpadea := (_parpadeo_rena if quien == "rena" else _parpadeo_oco) < 0.0
 	if parpadea and cara in ["normal", "tranquilo"]:
 		cara = "parpadeo"
+	if cara == "normal":
+		cara = "sonrisa"
 	var tex: Texture2D = _img.get(quien + "_" + cara)
 	if tex == null:
-		tex = _img.get(quien + "_" + ("normal" if quien == "rena" else "tranquilo"))
+		tex = _img.get(quien + "_" + ("sonrisa" if quien == "rena" else "tranquilo"))
 	var inclina := 0.0
 	if estado == "fotos":
 		inclina = 6.0 if quien == "rena" else -6.0          # se juntan para la selfie

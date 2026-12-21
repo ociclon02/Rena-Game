@@ -1,0 +1,94 @@
+{
+  "dique": {
+    "limites": [
+      8,
+      184,
+      464,
+      78
+    ],
+    "marcas": {
+      "entrada": [
+        24,
+        226
+      ],
+      "puerta": [
+        452,
+        214
+      ],
+      "puente": [
+        130,
+        200
+      ],
+      "luna": [
+        330,
+        200
+      ],
+      "lancha_y": [
+        0,
+        150
+      ]
+    },
+    "capas": {
+      "dique_cantero_izq": {
+        "esquina": [
+          84,
+          242
+        ],
+        "orden_y": 270
+      },
+      "dique_cantero_der": {
+        "esquina": [
+          258,
+          244
+        ],
+        "orden_y": 270
+      }
+    },
+    "obstaculos": [
+      [
+        398,
+        184,
+        82,
+        24
+      ],
+      [
+        346,
+        184,
+        52,
+        19
+      ]
+    ]
+  },
+  "costanera": {
+    "limites": [
+      8,
+      197,
+      464,
+      65
+    ],
+    "marcas": {
+      "entrada": [
+        20,
+        236
+      ],
+      "lugar": [
+        300,
+        212
+      ],
+      "oco_lugar": [
+        276,
+        214
+      ],
+      "senor_entrada": [
+        474,
+        244
+      ],
+      "senor": [
+        350,
+        232
+      ]
+    },
+    "capas": {},
+    "obstaculos": []
+  }
+}

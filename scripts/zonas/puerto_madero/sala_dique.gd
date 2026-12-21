@@ -58,7 +58,7 @@ func construir() -> void:
 	_lancha.draw.connect(_dibujar_lancha)
 	add_child(_lancha)
 	move_child(_lancha, 0)                       # detrás de los personajes
-	_lancha.position = Vector2(-60, marcas.lancha_y.y)
+	_lancha.position = Vector2(-60, marcas.lancha_y.y - 8.0)   # el arte apoya la fila de abajo en lancha_y
 	_lancha_b = bloque(_lancha.position + Vector2(0, 9), Vector2(54, 20), Color(1, 1, 1, 0), "",
 		texto("boton_lancha"), _mirar.bind("lancha"))
 	_lancha_b.sin_caminar = true
@@ -69,7 +69,7 @@ func construir() -> void:
 	_barra_capa.visible = false
 	add_child(_barra_capa)
 	_barra = Control.new()
-	_barra.position = Vector2(170, 6)
+	_barra.position = Vector2(8, 6)                # arriba a la izquierda (al centro está el objetivo)
 	_barra.size = Vector2(140, 24)
 	_barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_barra.draw.connect(_dibujar_barra)
@@ -127,6 +127,8 @@ func _process(delta: float) -> void:
 	var oco: Personaje = zona.oco
 	if oco == null or oco.get_parent() != mundo:
 		return
+	_fuera_de_obstaculos(zona.rena)
+	_fuera_de_obstaculos(oco)
 	var ramo := ramo_de_oco()
 	if not activo:
 		# Fuera de la mecánica, Oco camina normal y el ramo sigue a donde mira.
@@ -177,6 +179,16 @@ func _process(delta: float) -> void:
 	_barra.queue_redraw()
 
 
+## La fachada del restaurante y la mesita de la terraza (`obstaculos` del arte): nadie se mete adentro.
+func _fuera_de_obstaculos(p: Personaje) -> void:
+	for o in plano.get("obstaculos", []):
+		var r := Rect2(o[0], o[1], o[2], o[3])
+		if r.has_point(p.position):
+			p.position.y = r.end.y + 0.5
+			if p.objetivo.y < p.position.y and r.has_point(Vector2(p.objetivo.x, r.end.y - 1.0)):
+				p.objetivo.y = p.position.y
+
+
 ## Oco se da cuenta de que Rena casi le ve el ramo.
 func _pescada() -> void:
 	pasos += 1
@@ -211,7 +223,7 @@ func _llena() -> void:
 
 ## Rena le señala algo lindo: Oco se queda mirando para allá.
 func _mirar(que: String) -> void:
-	if zona.bloqueado or Dialogo.activo:
+	if zona.bloqueado or Dialogo.activo or (que == "lancha" and _lancha.modulate.a < 0.5):
 		return
 	var rena: Personaje = zona.rena
 	var donde: Vector2
@@ -264,12 +276,14 @@ func _mover_lancha(delta: float) -> void:
 	if _lancha_t > 0.0:
 		_lancha_t -= delta
 		if _lancha_t <= 0.0:
-			_lancha.position.x = -40.0
+			_lancha.position.x = 200.0
 		return
 	_lancha.position.x += LANCHA_VEL * delta
 	if _lancha.position.x > 530.0:
 		_lancha_t = randf_range(3.0, 6.0)
 		_lancha.position.x = -60.0
+	# Sale de abajo del puente: aparece de a poco a la derecha.
+	_lancha.modulate.a = clampf((_lancha.position.x - 200.0) / 30.0, 0.0, 1.0)
 	_lancha_b.position = _lancha.position + Vector2(0, 9)
 	_lancha.queue_redraw()
 
@@ -330,7 +344,7 @@ func bot() -> void:
 		await zona.bot_esperar_libre()
 		var que: String = orden[i % orden.size()]
 		i += 1
-		if que == "lancha" and (_lancha.position.x < 20.0 or _lancha.position.x > 460.0):
+		if que == "lancha" and (_lancha.position.x < 230.0 or _lancha.position.x > 460.0):
 			continue
 		_mirar(que)
 		await get_tree().create_timer(0.3).timeout

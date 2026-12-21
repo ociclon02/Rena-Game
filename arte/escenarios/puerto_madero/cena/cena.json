@@ -1,0 +1,11 @@
+{
+ "luces": [[258, 64], [29, 31], [470, 100], [386, 37], [150, 20], [382, 99], [469, 57], [191, 56], [238, 24], [319, 38], [101, 46], [328, 75], [424, 82], [192, 20], [353, 53], [280, 34], [139, 50], [63, 36], [236, 79], [354, 85], [210, 43], [407, 97], [282, 66], [158, 41], [305, 73], [215, 26], [439, 71], [260, 27], [212, 60], [130, 16], [235, 66], [170, 18], [300, 34], [82, 39], [120, 48], [258, 76], [156, 55], [336, 48], [453, 95], [46, 37], [174, 57], [454, 67]],
+ "rena": [180, 206],
+ "oco": [300, 206],
+ "plato_rena": [176, 214],
+ "plato_oco": [304, 214],
+ "cabeza_oco": [296, 82],
+ "vela": [240, 236],
+ "tamanos": {"fondo": [480, 270], "fondo_luces": [480, 270], "mesa": [480, 270], "rena_normal": [104, 124], "rena_risa": [104, 124], "rena_parpadeo": [104, 124], "oco_nervioso": [116, 134], "oco_tranquilo": [116, 134], "oco_parpadeo": [116, 134], "rena_trompita": [104, 124], "oco_trompita": [116, 134], "nube_chica": [80, 34], "nube_grande": [110, 44], "nube_oscura": [80, 34], "nube_puf": [384, 50], "luz": [14, 9], "brillo": [9, 9], "halo": [33, 33], "plato_noquis_0": [60, 26], "plato_fideos_0": [60, 26], "plato_noquis_1": [60, 26], "plato_fideos_1": [60, 26], "plato_noquis_2": [60, 26], "plato_fideos_2": [60, 26]},
+ "notas": {"luces": "cada punto es el centro de arriba de luz.png (el cablecito): pegar en (x-3, y). Están ordenadas para que el árbol se llene parejo.", "rena_oco": "centro de la base del busto: pegar en (x - ancho/2, y - alto).", "platos": "centro del plato: pegar en (x - 30, y - 13).", "orden": "fondo, (fondo_luces fundido), halos y luces, bustos, mesa, platos, nubes, chispas.", "nube_puf": "4 cuadros de 96x50, la nube chica (80x34) va centrada en el cuadro.", "luz": "2 cuadros de 7x9: prendida y titilando.", "trompita": "rena_trompita y oco_trompita (la selfie del final): misma base y tamaño, más inclinados."}
+}
