@@ -34,3 +34,6 @@ Por ejemplo: por qué tanto apuro con las veinte rifas, qué te pasaba cuando el
 
 === puerto_madero (lista)
 [BORRADOR: lo que pensabas esa noche en Puerto Madero, con el ramo en la espalda, antes de preguntarle. Lo escribís vos.]
+
+=== areco (lista)
+[BORRADOR: lo que pensabas ese día en Areco, en el taller del pintor. Lo escribís vos.]

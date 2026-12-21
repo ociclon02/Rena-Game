@@ -1,0 +1,175 @@
+# San Antonio de Areco: el taller del pintor. Ficha: docs/zonas/areco.md.
+# Lo real (Oco, 21/12): caminando por una esquina vieron que la vereda tenía baldosas con dibujitos; desde una
+# puerta en la esquina un señor les dijo "pasen nomás, pasen". Era un pintor muy católico: les mostró primero
+# un mural suyo con la historia de Areco, después sus obras, una carta del Papa Francisco, y cuando le
+# contaron que eran católicos les dibujó a Jesús. (En el juego, además: Rena pinta y Oco dibuja al lado.)
+# 💡 = mío: lo que cuenta el pintor del mural y de sus obras, y sus comentarios, son juego.
+#    No sabemos su nombre: es "El pintor".
+
+# --- La calle ----------------------------------------------------------------------------------------------
+
+=== llegada
+Narrador: San Antonio de Areco.
+Narrador: Una esquina cualquiera. Pero la vereda tenía algo.
+
+
+=== pasen
+El pintor: ¡Pasen nomás, pasen!
+[aparecer El pintor puerta_taller]
+
+
+# --- El taller ---------------------------------------------------------------------------------------------
+
+=== bienvenida
+El pintor: Bienvenidos. Vengan, les muestro algo.
+# 💡
+El pintor: Esto lo pinté yo. Es la historia de Areco.
+
+
+# El mural: lo que cuenta el pintor de cada panel (💡: no sabemos qué tenía su mural de verdad).
+=== mural_1
+El pintor: Esto era el pago de Areco: el río, las estancias, un fortín en medio de la llanura.
+
+=== mural_2
+El pintor: Los pobladores le hicieron una promesa a San Antonio de Padua, para que los cuidara.
+El pintor: Y le levantaron una capilla. Por eso el pueblo se llama así.
+El pintor: La parroquia se creó el 23 de octubre de 1730. Ese es el cumpleaños del pueblo.
+
+=== mural_3
+El pintor: Alrededor de la capilla creció el pueblo: la plaza, las casas, las carretas.
+El pintor: Y el Puente Viejo, sobre el río.
+
+=== mural_4
+El pintor: Y esto es lo que somos: gauchos, mate, guitarra. La tradición.
+
+=== mural_fin
+Narrador: Era hermoso.
+
+
+=== obras_antes
+El pintor: Y estas son algunas de mis obras.
+
+
+# Lo que dice de cada obra (💡).
+=== obra_iglesia
+El pintor: La parroquia de San Antonio de Padua. La pinté mil veces y nunca me sale igual.
+
+=== obra_calle
+El pintor: Una calle de acá, a la hora en que se prenden los faroles.
+
+=== obra_jinete
+El pintor: Un jinete. Me gusta pintar el viento.
+
+=== obra_puente
+El pintor: El Puente Viejo. Si van, crúcenlo despacio.
+
+
+=== carta
+Narrador: En la pared, enmarcada, había una carta del Papa Francisco.
+Narrador: Era muy hermosa.
+
+
+=== catolicos
+Narrador: Le contaron que ellos también eran católicos.
+El pintor: ¿Sí? Esperen. Esperen un segundo.
+
+
+=== jesus_despues
+Narrador: Y les dibujó a Jesús.
+
+
+# 💡 la invitación a pintar.
+=== pintar_antes
+El pintor: ¿Y vos? ¿Te animás?
+El pintor: Ahí tenés el atril. Te voy a pedir tres cosas.
+
+
+# Mientras ella pinta, Oco dibuja al lado (Oco, 21/12).
+=== oco_dibujo_1
+Narrador: Mientras tanto, Oco la dibujaba a ella.
+Oco: Perdón, soy muy malo.
+Oco: Te prometo que sos más linda que esto.
+
+=== oco_dibujo_2
+Narrador: Y mientras ella pintaba a Duna, Oco dibujó a Kipper, su beagle.
+Oco: Kipper.
+
+=== oco_dibujo_3
+El pintor: ¿Y eso? ¿Ese es el escudo de San Lorenzo?
+Oco: ¡Sí!
+El pintor: ¿Sos cuervo? ¡Yo también!
+# 💡 la charla de San Lorenzo
+El pintor: Como el Papa, ¿eh?
+Oco: ¡Como el Papa!
+Narrador: Y se quedaron un ratito hablando de San Lorenzo.
+
+
+=== cierre
+Narrador: Un mural, una carta, un dibujo de Jesús.
+Narrador: Y tres pinturas de Rena, que todavía están en su cuarto.
+[desaparecer Oco]
+[oscurecer 1]
+
+
+=== oco
+Oco: ¿Viste los dibujitos de la vereda?
+
+
+=== pintor
+El pintor: Miren tranquilos, eh.
+
+
+# 💡 Lo que dice el pintor de cada pintura de Rena (una por vez).
+=== pintor_comenta (lista)
+¡Mirá esos colores! Tenés mano, eh.
+Eso va directo a una muestra.
+Lo firmaría yo.
+Ni el mural me salió tan lindo.
+Ese perro tiene alma.
+
+
+# --- Textos ---------------------------------------------------------------------------------------------
+
+=== textos
+nombre_pintor: El pintor
+objetivo_baldosas: Mirar los dibujitos de la vereda
+objetivo_entrar: Entrar al taller
+objetivo_mural: Mirar el mural
+objetivo_obras: Mirar las obras
+objetivo_carta: Mirar la carta enmarcada
+objetivo_pintar: Pintar en el atril
+boton_baldosa: Un dibujito
+boton_puerta: El taller
+boton_mural: El mural
+boton_obras: Las obras
+boton_carta: Una carta enmarcada
+boton_atril: El atril
+titulo_carta: Una carta del Papa Francisco
+titulo_jesus: Jesús, del pintor de Areco
+obra_iglesia: La parroquia
+obra_calle: Una calle de Areco
+obra_jinete: El jinete
+obra_puente: El Puente Viejo
+baldosa: Una baldosa pintada
+primero_mural: Primero, el mural.
+primero_obras: Antes, las obras.
+primero_carta: Antes, la carta.
+mural_pista: Pintá el mural con el mouse (mantené apretado). Un panel por vez.
+# El minijuego de pintar
+pintar_pista: Elegí un color de la paleta y pintá en el lienzo. Balde: rellena. Ctrl+Z: deshacer.
+pintar_pide_oco: Pintá a Oco.
+pintar_pide_duna: Ahora, a Duna.
+pintar_pide_libre: Y la última: lo que quieras.
+pintar_titulo_oco: Oco
+pintar_titulo_duna: Duna
+pintar_titulo_libre: Lo que quise
+pintar_de_rena: Lo de Rena
+pintar_de_oco: Lo de Oco
+pintar_vacio: ¿Ya está? ¡Pintá algo!
+pintar_guardadas: Llevátelas. Son tuyas.
+# El cuarto
+galeria: Las pinturas
+galeria_vacia: Todavía no pintaste nada.
+dibujo_oco_rena: Rena, por Oco
+dibujo_oco_kipper: Kipper, por Oco
+dibujo_oco_sanlorenzo: San Lorenzo, por Oco

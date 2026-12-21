@@ -23,7 +23,7 @@ volados, botas de lluvia verdes) con los anteojos de sol redondos SOBRE la
 cabeza, para que se le vean los ojos.
 
 Otras ropas (20/12/2026): las de "Ropa por época" de la ficha están en
-rena_ropas.py (chaco, madero, grupo, invierno, jobs). Este mismo archivo se vuelve
+rena_ropas.py (chaco, madero, grupo, invierno, jobs, areco). Este mismo archivo se vuelve
 a ejecutar una vez por ropa con la variable ROPA puesta (ver `hojas_de_ropa`):
 `_vestir` cambia las partes de ropa justo antes de armar los cuadros, y el
 cuerpo, la cabeza y las animaciones son los mismos. Salen en

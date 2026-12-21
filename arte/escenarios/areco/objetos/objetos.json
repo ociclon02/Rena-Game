@@ -1,0 +1,283 @@
+{
+  "atril_pantalla": [
+    226,
+    38
+  ],
+  "lienzo_pantalla": [
+    246,
+    56
+  ],
+  "lienzo_en_atril": [
+    20,
+    18
+  ],
+  "lienzo_tam": [
+    160,
+    112
+  ],
+  "lienzo_color": "#fffdf6",
+  "paleta_esquina": [
+    62,
+    104
+  ],
+  "paleta_pantalla": [
+    [
+      163,
+      181,
+      "#cf4a4a"
+    ],
+    [
+      143,
+      186,
+      "#ee8a4e"
+    ],
+    [
+      122,
+      186,
+      "#f2c14e"
+    ],
+    [
+      102,
+      180,
+      "#f7e08a"
+    ],
+    [
+      85,
+      167,
+      "#a8c483"
+    ],
+    [
+      81,
+      147,
+      "#6f9a5a"
+    ],
+    [
+      94,
+      131,
+      "#3f6b4a"
+    ],
+    [
+      113,
+      123,
+      "#9ccbdc"
+    ],
+    [
+      134,
+      121,
+      "#4a78b8"
+    ],
+    [
+      155,
+      123,
+      "#a98bd0"
+    ],
+    [
+      174,
+      132,
+      "#f09ab0"
+    ],
+    [
+      186,
+      149,
+      "#9c5b3a"
+    ],
+    [
+      114,
+      154,
+      "#fffdf6"
+    ],
+    [
+      140,
+      151,
+      "#2e1f1f"
+    ]
+  ],
+  "paleta_en_imagen": [
+    [
+      101,
+      77,
+      "#cf4a4a",
+      "rojo"
+    ],
+    [
+      81,
+      82,
+      "#ee8a4e",
+      "naranja"
+    ],
+    [
+      60,
+      82,
+      "#f2c14e",
+      "amarillo"
+    ],
+    [
+      40,
+      76,
+      "#f7e08a",
+      "manteca"
+    ],
+    [
+      23,
+      63,
+      "#a8c483",
+      "verde_claro"
+    ],
+    [
+      19,
+      43,
+      "#6f9a5a",
+      "verde"
+    ],
+    [
+      32,
+      27,
+      "#3f6b4a",
+      "verde_oscuro"
+    ],
+    [
+      51,
+      19,
+      "#9ccbdc",
+      "celeste"
+    ],
+    [
+      72,
+      17,
+      "#4a78b8",
+      "azul"
+    ],
+    [
+      93,
+      19,
+      "#a98bd0",
+      "lila"
+    ],
+    [
+      112,
+      28,
+      "#f09ab0",
+      "rosa"
+    ],
+    [
+      124,
+      45,
+      "#9c5b3a",
+      "marron"
+    ],
+    [
+      52,
+      50,
+      "#fffdf6",
+      "blanco"
+    ],
+    [
+      78,
+      47,
+      "#2e1f1f",
+      "negro"
+    ]
+  ],
+  "paleta_radio": 6,
+  "atril_cuarto": [
+    408,
+    148,
+    22,
+    28
+  ],
+  "marco_galeria_interior": [
+    10,
+    12
+  ],
+  "marco_galeria_tam": [
+    180,
+    134
+  ],
+  "cursor_punta": [
+    1,
+    10
+  ],
+  "oco_dibujos": [
+    "oco_dibuja_rena.png",
+    "oco_dibuja_kipper.png",
+    "oco_dibuja_sanlorenzo.png"
+  ],
+  "dibujo_jesus_fases": {
+    "contorno": 0,
+    "cara": 45,
+    "barba": 54,
+    "sombreado": 165,
+    "halo": 233,
+    "fin": 250
+  },
+  "tamanos": {
+    "dibujo_jesus": [
+      150,
+      190
+    ],
+    "carta_papa": [
+      200,
+      150
+    ],
+    "atril_lienzo": [
+      200,
+      196
+    ],
+    "paleta": [
+      144,
+      100
+    ],
+    "pincel_chico": [
+      22,
+      22
+    ],
+    "pincel_mediano": [
+      22,
+      22
+    ],
+    "pincel_grande": [
+      22,
+      22
+    ],
+    "balde": [
+      22,
+      22
+    ],
+    "goma": [
+      22,
+      22
+    ],
+    "deshacer": [
+      22,
+      22
+    ],
+    "listo": [
+      22,
+      22
+    ],
+    "cursor_pincel": [
+      12,
+      12
+    ],
+    "fondo_pintar": [
+      480,
+      270
+    ],
+    "oco_dibuja_rena": [
+      160,
+      112
+    ],
+    "oco_dibuja_kipper": [
+      160,
+      112
+    ],
+    "oco_dibuja_sanlorenzo": [
+      160,
+      112
+    ],
+    "marco_galeria": [
+      180,
+      134
+    ]
+  }
+}

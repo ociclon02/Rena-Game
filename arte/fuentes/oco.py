@@ -21,7 +21,7 @@ el bolsillo armaban una carita triste en el pecho: por eso ya no hay cordones
 y el bolsillo es una línea recta.)
 
 Otras ropas: las de "Ropa por época" de la ficha están en oco_ropas.py (chaco,
-madero, grupo, invierno), con el mismo mecanismo que Rena: este archivo se
+madero, grupo, invierno, areco), con el mismo mecanismo que Rena: este archivo se
 vuelve a ejecutar una vez por ropa con la variable ROPA puesta y `_vestir`
 cambia las partes de ropa justo antes de armar los cuadros. Salen en
 personajes/oco_<ropa>/oco_<ropa>_<animacion>_<direccion>.png.

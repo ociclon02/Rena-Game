@@ -20,6 +20,9 @@ Ropas (tabla "Ropa por época" de arte/referencias/fichas.md):
   jobs     top negro corto con florcitas blancas, anudado adelante; pollera blanca
            larga hasta los tobillos; cadenita con dije dorado; gomita negra en la
            muñeca; zapatillas blancas
+  areco    campera inflable azul casi negro de cuello alto (le tapa el mentón),
+           anteojos de sol negros sobre la cabeza, aros dorados; pantalón negro
+           y botas oscuras (inventados: en la foto no se ven)
 """
 from duna import cambiar
 
@@ -45,6 +48,8 @@ PALETA_ROPAS = {
     "Q": "#6a82b4", "U": "#8eaad6", "P": "#b6cbea",
     # marco blanco de los lentes
     "X": "#fff8e8",
+    # sombra profunda de la campera inflable (Areco); su base es la "A" y su luz la "v"
+    "I": "#1b1d33",
 }
 
 # Cómo se oscurece la pierna "de allá" (se suma al mapa de `lejana` de rena.py).
@@ -703,6 +708,104 @@ JOBS["PIERNA_P_EMPUJE"] = zapatillas(3)
 JOBS["PIERNA_SENTADA"] = zapatillas(tapada=True)
 JOBS["PIERNA_BANCO"] = zapatillas(tapada=True)
 
+# ======================================================================
+#  ARECO (día de invierno, en el taller del pintor; foto
+#  referencias/areco/taller_pintor.jpg): campera inflable azul casi negro,
+#  de cuello alto que le tapa el mentón; el pelo suelto por encima; anteojos
+#  de sol NEGROS apoyados en la cabeza; aros dorados. El pantalón negro y
+#  las botas oscuras son inventados (en la foto no se ven).
+#  Colores: I sombra (las costuras del acolchado), A base, v luz.
+# ======================================================================
+# marco negro en vez de carey, un aro dorado a cada lado de la cara y, en la
+# última fila, el cuello de la campera donde iba el mentón
+ARECO_CABEZA_F = g("""
+..hHHHHHHD..
+.hHfLjjfLHD.
+.hHLLHDLLHD.
+.hHHssssHHD.
+.HHssssssHD.
+.HssEssEssD.
+.HssEssEssD.
+.HspsssspsD.
+.HyssmmssyD.
+.HHvAAAAIHD.
+""")
+ARECO_CABEZA_P = g("""
+..hhHHHHHD..
+.hhHHHjjLLL.
+.hHHHHHHLfL.
+.hHHHHHHsss.
+.HHHHHHHses.
+.HHHHHHssEs.
+.HHHHDHssEs.
+.HHHHDHspsss
+.HHHHDHyssm.
+.HHHHDHvAAA.
+""")
+# gajos del acolchado: una costura oscura cada 3 filas y un toque de luz en
+# el borde de cada gajo
+ARECO_CUERPO_F = g("""
+..HHHvAAIHHD..
+.vHHAvAAAAHDI.
+vvHHAAAAAAHDII
+..HhIIIIIIHD..
+..HhvAAAAAHD..
+..HhAAAAAAHD..
+..HHIIIIIIHD..
+..HHvAAAAAHD..
+..DHAAAAAAID..
+...IIIIIIII...
+...vAAAAAAI...
+...vAAAAAAI...
+...IIIIIIII...
+""")
+ARECO_PASO_IZQ, ARECO_PASO_DER = pasos(ARECO_CUERPO_F, "I", "v")
+ARECO_BRAZO_F_IZQ = ["vv", "vA", "II", "vA", "vA", "II", "vA", "vA", "II", "ss", "sS"]
+ARECO_BRAZO_F_DER = ["II", "AI", "II", "AI", "AI", "II", "AI", "AI", "II", "sS", "SS"]
+ARECO_TORSO_P = g("""
+..vAAAI
+.vAAAAI
+vAAAAAI
+IIIIIII
+vAAAAAI
+AAAAAAI
+IIIIIII
+vAAAAAI
+AAAAAAI
+IIIIIII
+vAAAAAI
+vAAAAII
+IIIIIII
+""")
+_INFLABLE = {"u": "v", "t": "A", "T": "I"}
+
+
+def acolchado(base, sombra, cada=3, desde=2):
+    """Costuras de campera inflable: una fila de cada `cada` pasa a sombra."""
+    def f(grilla):
+        return [fila.replace(base, sombra) if i % cada == desde else fila
+                for i, fila in enumerate(grilla)]
+    return f
+
+
+ARECO = {
+    "CABEZA_F": ARECO_CABEZA_F,
+    "CABEZA_F_PARPADEO": cambiar(ARECO_CABEZA_F, {(4, 5): "s", (7, 5): "s"}),
+    "CABEZA_P": ARECO_CABEZA_P,
+    "CABEZA_P_PARPADEO": cambiar(ARECO_CABEZA_P, {(9, 5): "s"}),
+    "CUERPO_F": ARECO_CUERPO_F,
+    "CUERPO_F_PASO_IZQ": ARECO_PASO_IZQ,
+    "CUERPO_F_PASO_DER": ARECO_PASO_DER,
+    "BRAZO_F_IZQ": ARECO_BRAZO_F_IZQ, "BRAZO_F_DER": ARECO_BRAZO_F_DER,
+    "TORSO_E": tras(_INFLABLE, acolchado("A", "I", desde=0)),
+    "TORSO_P": ARECO_TORSO_P,
+}
+for _n in BRAZOS_P:
+    ARECO[_n] = tras(manga_larga("v", "A", "I"), acolchado("A", "I"))
+# pantalón negro (cálido, para que se despegue del azul de la campera) y
+# botas oscuras: inventados
+ARECO.update(pantalon_ancho("j", "j", "J", "i", "j"))
+
 ROPAS = {
     "diario": {},
     "chaco": CHACO,
@@ -710,4 +813,5 @@ ROPAS = {
     "grupo": GRUPO,
     "invierno": INVIERNO,
     "jobs": JOBS,
+    "areco": ARECO,
 }

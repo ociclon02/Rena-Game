@@ -28,6 +28,7 @@ const POR_DEFECTO := {
 	"postales_leidas": [],     # días de postal ya leídos
 	"contador_que": 0,         # cuántas veces Oco dijo "¿qué?"
 	"ayudas_de_oco": 0,        # cuántas veces tocó "Que lo haga Oco" (para los créditos)
+	"pinturas": [],            # lo que pintó Rena (Areco): [{titulo, zona, png (base64)}]; se ven en su cuarto
 }
 
 var datos := {}
@@ -145,3 +146,24 @@ func agregar_pedazo_de_carta(id_zona: String) -> void:
 func oco_dijo_que() -> void:
 	datos.contador_que += 1
 	guardar()
+
+
+# --- Las pinturas de Rena -----------------------------------------------------
+
+## Guarda una pintura (la imagen del lienzo) con su título. Va adentro de la partida, en PNG.
+func guardar_pintura(titulo: String, imagen: Image, zona := "") -> void:
+	var png := imagen.save_png_to_buffer()
+	datos.pinturas.append({"titulo": titulo, "zona": zona, "png": Marshalls.raw_to_base64(png)})
+	guardar()
+
+
+## Las pinturas guardadas: [{titulo, zona, textura}], de la más vieja a la más nueva.
+func pinturas() -> Array:
+	var lista := []
+	for p in datos.get("pinturas", []):
+		var img := Image.new()
+		if img.load_png_from_buffer(Marshalls.base64_to_raw(String(p.get("png", "")))) != OK:
+			continue
+		lista.append({"titulo": String(p.get("titulo", "")), "zona": String(p.get("zona", "")),
+			"textura": ImageTexture.create_from_image(img)})
+	return lista

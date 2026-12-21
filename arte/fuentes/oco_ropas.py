@@ -17,7 +17,10 @@ Ropas (tabla "Ropa por época" de arte/referencias/fichas.md):
   grupo    suéter negro, jean (el cargo de siempre)
   invierno campera de trabajo marrón clara abierta sobre buzo oliva con capucha,
            jean claro
-Donde la foto no muestra el calzado (chaco, grupo, invierno) quedan las
+  areco    campera inflable negra brillante abierta sobre el buzo crema con
+           capucha de siempre (con su dibujito en el pecho); jean azul oscuro
+           (inventado: en la foto no se ve)
+Donde la foto no muestra el calzado (chaco, grupo, invierno, areco) quedan las
 zapatillas blancas de siempre.
 """
 
@@ -38,6 +41,8 @@ PALETA_ROPAS = {
     "O": "#6e6a44", "f": "#8f8a5c", "F": "#aaa676",
     # jean claro: sombra, base, luz
     "X": "#8fa5cc", "z": "#b4c6e4", "Z": "#d6e0f2",
+    # brillo de la campera inflable negra (Areco); el negro es K k q
+    "B": "#a89aa6",
 }
 
 # Cómo se oscurece la pierna "de allá" (se suma al mapa de `lejana` de oco.py).
@@ -45,6 +50,7 @@ OSCURECER_ROPAS = {
     "q": "k", "k": "K",            # pantalón negro
     "i": "k",                      # zapatos oscuros
     "Z": "z", "z": "X",            # jean claro
+    "V": "n", "n": "N",            # jean azul oscuro
 }
 
 
@@ -316,10 +322,89 @@ def _torso_p_invierno(grilla):
 INVIERNO = _ropa(INVIERNO_CUERPO_F, INVIERNO_TORSO_E, _torso_p_invierno,
                  _CAMPERA, _JEAN_CLARO, cargo=False)
 
+# ======================================================================
+#  ARECO (día de invierno, en el taller del pintor; foto
+#  referencias/areco/taller_pintor.jpg): campera inflable negra brillante,
+#  abierta, sobre el buzo crema con capucha de siempre (el de "diario", con
+#  su dibujito chiquito en el pecho). El jean azul oscuro es inventado (en
+#  la foto no se ve); las zapatillas, las blancas de siempre.
+#  Campera: K sombra (costuras del acolchado), k base, q luz, B brillo.
+# ======================================================================
+ARECO_CUERPO_F = g("""
+.....SssS.....
+.qBkccSScckkK.
+qqkkkcccckkKKK
+...qkuttTkK...
+...KKuttTKK...
+...qkuEEtkK...
+...qBuEEtkK...
+...qkuttTkK...
+...KKuttTKK...
+...qkuttTkK...
+...qkuTTTkK...
+...qkuttTkK...
+...KKuttTKK...
+...qkuttTkK...
+...KKTTTTKK...
+""")
+# de atrás: la capucha crema colgando sobre la campera
+ARECO_TORSO_E = g("""
+.....SssS.....
+.qBkccccccKKK.
+qqqccccccccKKK
+...cuuuuuuc...
+...KcuuuucK...
+...qkkcckkK...
+...qBkkkkkK...
+...qkkkkkkK...
+...KKKKKKKK...
+...qkkkkkkK...
+...qBkkkkkK...
+...qkkkkkkK...
+...KKKKKKKK...
+...qkkkkkkK...
+...KKKKKKKK...
+""")
+ARECO_BRAZO_F_IZQ = ["qq", "qB", "qk", "KK", "qk", "qB", "qk", "KK", "qk", "qk", "KK", "KK", "ss", "sS"]
+ARECO_BRAZO_F_DER = ["KK", "kK", "kK", "KK", "kK", "kK", "kK", "KK", "kK", "kK", "KK", "KK", "sS", "SS"]
+_INFLABLE = {"u": "q", "t": "k", "T": "K"}
+
+
+def _torso_p_areco(grilla):
+    """Perfil: campera negra con costuras, la capucha crema atrás y en el
+    cuello, y el buzo asomando por la abertura de adelante."""
+    out = tr(grilla, _INFLABLE)                    # la "c" de la capucha queda crema
+    out = [f[:9] + "t" if 2 <= y <= 12 and f[9] != "." else f for y, f in enumerate(out)]
+    out[1] = out[1][:7] + "cc" + out[1][9:]        # el rollo de la capucha en el cuello
+    out = [f.replace("k", "K") if y in (4, 8, 12) else f for y, f in enumerate(out)]
+    out[2] = out[2].replace("kk", "Bk", 1)         # brillo en el hombro
+    return out
+
+
+def _brazo_inflable(grilla):
+    """Manga de la campera: recoloreada, con una costura cada 4 filas y dos
+    brillos (el puño y la mano no cambian de lugar)."""
+    out = tr(grilla, _INFLABLE)
+    for i, fila in enumerate(out):
+        if "s" in fila or "S" in fila:
+            continue
+        if i % 4 == 3:
+            out[i] = fila.replace("q", "K").replace("k", "K")
+        elif i in (1, 5):
+            out[i] = fila.replace("qq", "qB", 1)
+    return out
+
+
+ARECO = _ropa(ARECO_CUERPO_F, ARECO_TORSO_E, _torso_p_areco, _brazo_inflable,
+              {"l": "V", "j": "n", "J": "N"}, cargo=False)
+ARECO["BRAZO_F_IZQ"] = ARECO_BRAZO_F_IZQ
+ARECO["BRAZO_F_DER"] = ARECO_BRAZO_F_DER
+
 ROPAS = {
     "diario": {},
     "chaco": CHACO,
     "madero": MADERO,
     "grupo": GRUPO,
     "invierno": INVIERNO,
+    "areco": ARECO,
 }

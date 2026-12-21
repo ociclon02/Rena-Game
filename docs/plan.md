@@ -112,7 +112,8 @@ Cada ítem es los pasos 1 a 4 de la receta (sección 4). Listo cuando: se juega 
       día del viaje. Antes del 13/01 está todo abierto, para probar. Falta: las postales y la carta (tuyas),
       el álbum de figuritas, y que lo juegues.
 - [ ] **B11 · Zonas de margen, si hay con qué:** Jobs (6b: hecha el 21/12, con el pool, el bowling y las letras;
-      falta que la juegues), Areco (8), Tres Arroyos (9). Ninguna toca el
+      falta que la juegues), Areco (8: hecha el 21/12, el taller del pintor: las baldosas, el mural, las obras,
+      la carta del Papa, el dibujo de Jesús y el atril; las pinturas quedan en el cuarto), Tres Arroyos (9). Ninguna toca el
       hilo principal: se pueden sumar o sacar sin romper nada.
 
 Con B10 hecho, **el juego entero se puede jugar en cajas grises.**

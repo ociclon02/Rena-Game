@@ -36,6 +36,7 @@ Fotos: `rena/`, `oco/`, `otros/` y `lugares/` en esta misma carpeta.
 | **Puerto Madero** (se ponen de novios) | **Top amarillo**, campera de gamuza bordó, pollera blanca con volados, **borcegos negros** (`juntos_puerto_madero_noche`). |
 | Invierno | Campera de corderito azul, remera rayada, jean cargo celeste, lentes blancos (`juntos_pergola_invierno`). |
 | **Jobs** (pool y bowling) | **Top negro corto con florcitas blancas**, de mangas cortitas y anudado adelante (las tiras del nudo cuelgan); **pollera blanca larga** hasta los tobillos; collares finos, uno con dije dorado; gomita negra en la muñeca; zapatillas blancas (el calzado es inventado) (`rena_jobs`). |
+| **Areco** (taller del pintor, día de invierno) | **Campera inflable negra/azul muy oscuro, de cuello alto que le tapa el mentón**; pelo suelto por encima de la campera; **anteojos de sol negros** apoyados en la cabeza; **aros dorados**. *Inventado (no se ve en la foto):* pantalón negro y botas oscuras (`areco/taller_pintor.jpg`, `rena_areco`). |
 
 ---
 
@@ -66,6 +67,20 @@ Fotos: `rena/`, `oco/`, `otros/` y `lugares/` en esta misma carpeta.
 | **Chaco** | Remera gris cuello en V, pantalón negro (`juntos_chaco`). |
 | **Puerto Madero** | Camisa crema, saco/campera azul oscuro, pantalón negro, zapatos oscuros (`juntos_puerto_madero_noche`). |
 | Invierno | Campera de trabajo marrón clara sobre buzo con capucha, jean claro (`juntos_pergola_invierno`). |
+| **Areco** (taller del pintor, día de invierno) | **Campera inflable negra brillante, abierta**, sobre el **buzo crema con capucha** de siempre (con su dibujito chiquito oscuro en el pecho). *Inventado (no se ve en la foto):* jean azul oscuro; las zapatillas blancas de siempre (`areco/taller_pintor.jpg`, `oco_areco`). |
+
+---
+
+## El pintor (San Antonio de Areco)
+
+Señor mayor, dueño del taller. Se dibuja con dignidad y cariño, sin caricatura. Foto: `areco/taller_pintor.jpg`.
+
+- **Boina negra**, chata y ancha.
+- **Pelo blanco** corto (asoma en las sienes) y **barba candado blanca**; sonrisa a la vista.
+- **Bufanda color camello/mostaza claro con flecos**, una vuelta al cuello y las puntas colgando por el medio.
+- **Campera de cuero marrón** abierta sobre un **suéter marrón**.
+- *Inventado (no se ve en la foto):* pantalón oscuro y zapatos marrones.
+- Sprites en `personajes/pintor/` (fuente: `fuentes/areco_personajes.py`).
 
 ---
 
