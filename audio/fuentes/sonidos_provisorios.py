@@ -165,6 +165,13 @@ def efectos():
         b = tono(rng.uniform(2000, 3600), 0.06) * env(n(0.06), 0.001, 0.02)
         c[i:i + len(b)] += b[: len(c) - i]
     s["brillo"] = c
+    # (Los que siguen no usan `rng`: así los de arriba salen siempre iguales.)
+    # La bocina de una lancha (Puerto Madero): dos notas graves juntas, un poco desafinadas.
+    tt = t(0.7)
+    bb = sum(np.sign(np.sin(2 * np.pi * f * tt)) for f in (196, 247, 249))
+    s["bocina"] = filtro_pasabajos(bb, 1200) * env(len(tt), 0.03, None) * np.minimum(1, (0.7 - tt) / 0.12)
+    # Hipo: un "hip" corto que sube.
+    s["hipo"] = tono(np.linspace(520, 980, n(0.09)), 0.09, "triangulo") * env(n(0.09), 0.003, 0.03)
 
     for nombre, x in s.items():
         guardar_wav(SFX / f"{nombre}.wav", x, 0.7)

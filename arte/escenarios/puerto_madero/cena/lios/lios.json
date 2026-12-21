@@ -1,0 +1,16 @@
+{
+ "brazo_rallador": {"esquina": [201, 104], "punta_rallador": [207, 151], "cae_el_queso": [241, 153], "nota": "entra por la derecha: para animarlo, moverlo en x desde fuera de la pantalla."},
+ "queso": [{"archivo": "queso_0.png", "ancla": [14, 11], "base_en_pantalla": [240, 198]}, {"archivo": "queso_1.png", "ancla": [21, 22], "base_en_pantalla": [240, 202]}, {"archivo": "queso_2.png", "ancla": [28, 38], "base_en_pantalla": [240, 207]}, {"archivo": "queso_3.png", "ancla": [38, 68], "base_en_pantalla": [240, 214]}],
+ "mancha_tuco": {"esquina": [217, 136], "centro": [224, 142]},
+ "servilleta": {"esquina": [204, 131], "larga": {"archivo": "servilleta_larga.png", "esquina": [196, 131], "nota": "la misma mano con el brazo que baja hasta el borde de la pantalla: va por encima de la mesa y los platos."}},
+ "mano_vela": {"esquina_por_vela": [[128, 192], [300, 188]], "larga": {"archivo": "mano_vela_larga.png", "esquina_por_vela": [[124, 192], [296, 188]]}, "nota": "la mano hace pantalla a la izquierda de la llama (el viento viene de la izquierda), pegada a la vela y por delante de la mesa; para viento de la derecha, espejarla."},
+ "vaso_glu": {"esquina": [156, 62], "nota": "el brazo derecho de Oco sale del hombro (199, 115), el codo afuera (171, 156) y la mano lleva el vaso inclinado a la boca (240, 88): va entre las capas de Oco y mesa.png. Mientras toma, tapar el vaso de la mesa con parche_sin_vaso.png."},
+ "parche_sin_vaso": {"esquina": [275, 184]},
+ "vaso_oco": [287, 202],
+ "mesa_velas_apagadas": {"esquina": [0, 0], "mechas": [[158, 213], [330, 209]], "llamas": [[158, 205], [330, 201]]},
+ "viento": {"cuadros": 3, "tam_cuadro": [120, 28]},
+ "paloma": {"cuadros": 4, "tam_cuadro": [28, 24], "orden": ["camina_1", "camina_2", "picotea_1", "picotea_2"], "mira": "derecha", "pies": [12, 22], "picotea_en": [97, 248], "nota": "posición de los pies para que el pico llegue al borde de la panera (mirando a la izquierda: espejar y usar x = 35)."},
+ "panera": {"base": [66, 246], "caja": [42, 214, 48, 34]},
+ "gaviota": {"archivo": "../../gaviota.png", "cuadros": 3, "tam_cuadro": [14, 10], "orden": ["parada", "alas_medio", "volando"], "mira": "derecha", "patas": [7, 9]},
+ "tamanos": {"brazo_rallador": [290, 56], "gota_tuco": [6, 6], "mancha_tuco": [14, 12], "servilleta": [40, 34], "servilleta_larga": [56, 146], "mano_vela": [30, 26], "mano_vela_larga": [38, 82], "vaso_glu": [94, 106], "parche_sin_vaso": [26, 24], "mesa_velas_apagadas": [480, 270], "viento": [360, 28], "paloma": [112, 24], "queso_0": [28, 12], "queso_1": [42, 23], "queso_2": [56, 39], "queso_3": [76, 69]}
+}

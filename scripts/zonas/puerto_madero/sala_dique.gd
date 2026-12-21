@@ -8,6 +8,8 @@ extends "res://scripts/zonas/puerto_madero/sala_madero.gd"
 ##     da una excusa y por un rato gira más rápido.
 ##   - Para distraerlo, Rena le señala cosas lindas ("¡Mirá!"): el puente, la luna, una lancha que pasa.
 ##     Oco se queda mirando para allá un par de segundos. La misma cosa dos veces seguidas no sirve.
+##   - Cuando la lancha pasa por el medio, toca bocina: Oco salta del susto y mira para el agua (otra
+##     oportunidad de espiar). Y si Oco se queda quieto un rato, se le posa una gaviota en la cabeza 💡.
 ##   - Con la barra llena llegan al restaurante. La barra termina en "un poquito": sospechaba, pero no tanto.
 
 const PROVISORIO := {
@@ -42,6 +44,13 @@ var _lancha_tex: Texture2D
 var _lancha_t := 0.0
 var _barra_capa: CanvasLayer
 var _barra: Control
+var _bocino := false                ## la lancha de esta pasada ya tocó bocina
+var _gaviota: Node2D
+var _gaviota_tex: Texture2D
+var _gaviota_estado := "nada"       ## nada, baja, posada, se_va
+var _gaviota_t := 0.0
+var _gaviota_espera := 0.0          ## para que no vuelva enseguida
+var _quieto := 0.0                  ## segundos que Oco lleva sin moverse
 
 
 func construir() -> void:
@@ -63,6 +72,14 @@ func construir() -> void:
 		texto("boton_lancha"), _mirar.bind("lancha"))
 	_lancha_b.sin_caminar = true
 	_lancha_t = 4.0
+	# La gaviota que se le posa a Oco en la cabeza.
+	if ResourceLoader.exists(ARTE + "gaviota.png"):
+		_gaviota_tex = load(ARTE + "gaviota.png")
+	_gaviota = Node2D.new()
+	_gaviota.z_index = 40
+	_gaviota.visible = false
+	_gaviota.draw.connect(_dibujar_gaviota)
+	add_child(_gaviota)
 	# La barra de sospecha, arriba al centro.
 	_barra_capa = CanvasLayer.new()
 	_barra_capa.layer = 5
@@ -129,6 +146,7 @@ func _process(delta: float) -> void:
 		return
 	_fuera_de_obstaculos(zona.rena)
 	_fuera_de_obstaculos(oco)
+	_mover_gaviota(delta)
 	var ramo := ramo_de_oco()
 	if not activo:
 		# Fuera de la mecánica, Oco camina normal y el ramo sigue a donde mira.
@@ -198,6 +216,8 @@ func _pescada() -> void:
 	var oco: Personaje = zona.oco
 	mirada = (zona.rena.position - oco.position).normalized()
 	oco.saltar()
+	if _gaviota_estado in ["baja", "posada"]:
+		_se_va_la_gaviota()                       # con el salto, la gaviota se espanta
 	Sonido.efecto("shh")
 	Efectos.burbuja(oco, Guion.lista("puerto_madero/excusas")[mini(pasos - 1, 2)], 1.6, oco.tamano.y + 26.0)
 	_pensar_t = 2.0
@@ -282,10 +302,99 @@ func _mover_lancha(delta: float) -> void:
 	if _lancha.position.x > 530.0:
 		_lancha_t = randf_range(3.0, 6.0)
 		_lancha.position.x = -60.0
+		_bocino = false
+	# Por el medio, la bocina.
+	if not _bocino and _lancha.position.x > 300.0:
+		_bocino = true
+		_bocina()
 	# Sale de abajo del puente: aparece de a poco a la derecha.
 	_lancha.modulate.a = clampf((_lancha.position.x - 200.0) / 30.0, 0.0, 1.0)
 	_lancha_b.position = _lancha.position + Vector2(0, 9)
 	_lancha.queue_redraw()
+
+
+func _bocina() -> void:
+	Sonido.efecto("bocina", -4.0)
+	var oco: Personaje = zona.oco
+	if not activo or zona.bloqueado or Dialogo.activo or oco == null:
+		return
+	# Oco salta del susto y se queda mirando el agua: la espalda, a la vista.
+	oco.saltar()
+	if _gaviota_estado in ["baja", "posada"]:
+		_se_va_la_gaviota()
+	_poi = _lancha.position
+	_distraido = maxf(_distraido, 1.6)
+	_alerta = 0.0
+	_ultimo_poi = "lancha"
+	if zona.es_bot:
+		_foto_bot("madero_bocina")
+
+
+func _foto_bot(nombre: String) -> void:
+	await get_tree().create_timer(0.35).timeout
+	await zona.bot_foto(nombre)
+
+
+# --- La gaviota ---------------------------------------------------------------------------------------
+
+func _mover_gaviota(delta: float) -> void:
+	var oco: Personaje = zona.oco
+	_gaviota_espera = maxf(0.0, _gaviota_espera - delta)
+	_quieto = 0.0 if oco.moviendose else _quieto + delta
+	var cabeza := oco.position + Vector2(0, -47 + (0 if oco.direccion != "abajo" else 0))
+	_gaviota_t += delta
+	match _gaviota_estado:
+		"nada":
+			if _quieto > 1.6 and _gaviota_espera <= 0.0 and not zona.bloqueado and not Dialogo.activo:
+				_gaviota_estado = "baja"
+				_gaviota_t = 0.0
+				_gaviota.position = cabeza + Vector2(140, -120)
+				_gaviota.visible = true
+		"baja":
+			_gaviota.position = _gaviota.position.move_toward(cabeza, 220.0 * delta)
+			if _gaviota.position.distance_to(cabeza) < 1.0:
+				_gaviota_estado = "posada"
+				_gaviota_t = 0.0
+				if _pensar_t > 1.5:                # si recién lo pescaron, ya tiene bastante en la cabeza
+					piensa_oco(texto("gaviota"), 1.8)
+					_pensar_t = 4.0
+				if zona.es_bot:
+					_foto_bot("madero_gaviota")
+			elif oco.moviendose:
+				_se_va_la_gaviota()
+		"posada":
+			_gaviota.position = cabeza
+			if oco.moviendose:
+				_se_va_la_gaviota()
+		"se_va":
+			_gaviota.position += Vector2(-110, -90) * delta
+			if _gaviota_t > 1.6:
+				_gaviota_estado = "nada"
+				_gaviota.visible = false
+	_gaviota.queue_redraw()
+
+
+func _se_va_la_gaviota() -> void:
+	_gaviota_estado = "se_va"
+	_gaviota_t = 0.0
+	_gaviota_espera = 14.0
+
+
+func _dibujar_gaviota() -> void:
+	# 3 cuadros de 14x10 (parada, alas medio abiertas, volando), patas en (7, 9), mirando a la derecha.
+	var cuadro := 0
+	match _gaviota_estado:
+		"baja", "se_va": cuadro = 2 if int(_gaviota_t * 8.0) % 2 == 0 else 1
+		"posada": cuadro = 1 if _gaviota_t < 0.3 or fmod(_gaviota_t, 2.4) > 2.2 else 0
+	var mira_izq := _gaviota_estado == "se_va"
+	if _gaviota_tex:
+		var dest := Rect2(-7, -9, 14, 10)
+		if mira_izq:
+			dest = Rect2(7, -9, -14, 10)
+		_gaviota.draw_texture_rect_region(_gaviota_tex, dest, Rect2(cuadro * 14, 0, 14, 10))
+	else:
+		_gaviota.draw_rect(Rect2(-5, -6, 10, 5), Color(0.95, 0.95, 0.97))
+		_gaviota.draw_rect(Rect2(3, -8, 4, 3), Color(0.95, 0.95, 0.97))
 
 
 func _dibujar_lancha() -> void:

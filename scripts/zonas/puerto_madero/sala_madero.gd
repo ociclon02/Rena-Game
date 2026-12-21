@@ -64,7 +64,8 @@ func ramo_de_oco() -> Node2D:
 
 ## Una nubecita de pensamiento sobre Oco.
 func piensa_oco(t: String, segundos := 2.2) -> void:
-	Pensamiento.mostrar(zona.oco, t, segundos, zona.oco.tamano.y + 26.0)
+	# Más arriba que los globitos de lo que dice (que van justo arriba de la cabeza): no se pisan.
+	Pensamiento.mostrar(zona.oco, t, segundos, 84.0)
 
 
 func traer_a_oco(donde: Vector2) -> void:

@@ -10,7 +10,9 @@ extends CanvasLayer
 ## Reventar nubes carga la RISA de Rena; llena, Espacio (o click en cualquier lado) y su risa deshace todas.
 ## Rena también se ríe sola cada tanto y se lleva alguna: sin saberlo, ella lo tranquilizaba.
 ## Y "que nada arruine el momento" 💡: cada tanto pasa algo que lo pondría peor (el mozo que tropieza con la
-## bandeja, Duna que va por el pan, el celular de Oco que vibra, el ramo que se le asoma por el hombro). Un
+## bandeja, Duna que va por el pan, el celular de Oco que vibra, el ramo que se le asoma por el hombro, el
+## queso rallado que no para, el tuco que vuela a la camisa, el hipo, el viento que apaga la vela, una
+## paloma que va por el pan). Un
 ## "!" con su reloj avisa; click a tiempo y se evita (Oco respira); si no, pasa, y le salen dos nubes más.
 ## El tiempo lo marcan los platos (ñoquis y fideos), que se van vaciando. No se pierde: al final el árbol
 ## queda lleno de luces, y dos fotos (una con sonrisa y otra con caras, como las que se sacaron).
@@ -24,7 +26,7 @@ extends CanvasLayer
 signal terminado(resultado: Dictionary)
 
 const ARTE := "res://arte/escenarios/puerto_madero/cena/"
-const DURACION := 95.0
+const DURACION := 110.0
 const TOPE := 34.0                         ## la nube que sube hasta acá se pone oscura
 const RISA_POR_NUBE := 0.2
 const FIGURAS := "res://arte/escenarios/cena/figuras/"
@@ -50,7 +52,14 @@ var salvadas := 0
 var arruinadas := 0
 var flotantes: Array = []                  ## textos que suben y se van: {pos, texto, t, col}
 var _proxima_crisis := 0.0
-var _orden_crisis := ["mozo", "duna", "celular", "ramo"]
+var _orden_crisis := ["queso", "mozo", "tuco", "duna", "hipo", "celular", "vela", "ramo", "paloma"]
+## Lo que queda de los líos que salieron mal (o a medias).
+var _queso := 0.0                          ## montaña de queso sobre los fideos de Oco (0 a 3)
+var _mancha := false                       ## tuco en la camisa
+var _velas_apagadas := 0.0                 ## segundos que faltan para que el mozo las vuelva a prender
+var _hipo := 0.0                           ## segundos de hipo que quedan (si no tomó agua)
+var _hip_t := 0.0                          ## para el próximo "¡hip!"
+var _hip_salto := 0.0                      ## la cabeza que salta con el hipo
 var _ultima_crisis := ""
 var _susto := 0.0                          ## Oco se asusta (algo salió mal)
 var _celular_dado_vuelta := false
@@ -115,6 +124,10 @@ func _ready() -> void:
 	add_child(_pista)
 	_textos = Guion.lista("puerto_madero/nervios")
 	_textos.shuffle()
+	# Para probar: `-- --bot --lios=vela,paloma` elige qué líos salen primero.
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--lios="):
+			_orden_crisis = Array(a.substr(7).split(","))
 	_empezar()
 
 
@@ -150,6 +163,13 @@ func _cargar() -> void:
 			["duna_sentada", "res://arte/personajes/duna_grande/duna_grande_sentada_abajo.png"],
 			["ramo", "res://arte/personajes/ramo/ramo_grande.png"]]:
 		_img[par[0]] = load(par[1]) if ResourceLoader.exists(par[1]) else null
+	for n in ["brazo_rallador", "queso_0", "queso_1", "queso_2", "queso_3", "gota_tuco", "mancha_tuco",
+			"servilleta_larga", "vaso_glu", "parche_sin_vaso", "mesa_velas_apagadas", "mano_vela_larga", "viento",
+			"paloma"]:
+		var ruta: String = ARTE + "lios/" + n + ".png"
+		if n == "mesa_velas_apagadas" and not ResourceLoader.exists(ruta):
+			ruta = ARTE + n + ".png"
+		_img[n] = load(ruta) if ResourceLoader.exists(ruta) else null
 	# Oco, con las capas de la otra cena.
 	for n in ["cuerpo_madero", "cuerpo", "cabeza", "ojos_vos", "ojos_plato", "ojos_ventana", "ojos_mozo",
 			"ojos_cerrados", "ojos_sorpresa", "cejas", "cejas_pregunta", "boca_sonrisa", "boca_timida", "boca_risa",
@@ -197,7 +217,7 @@ func _jugando(delta: float) -> void:
 		_nueva_nube()
 	# Que nada arruine el momento.
 	if _proxima_crisis == 0.0:
-		_proxima_crisis = _duracion() * 0.17
+		_proxima_crisis = _duracion() * 0.1
 	_proxima_crisis -= delta
 	if crisis.is_empty() and _proxima_crisis <= 0.0 and avance < 0.88:
 		_nueva_crisis()
@@ -270,6 +290,14 @@ func _animar(delta: float) -> void:
 	# Oco parpadea, y nervioso no la mira a los ojos.
 	_riendo = maxf(0.0, _riendo - delta)
 	_susto = maxf(0.0, _susto - delta)
+	_hip_salto = maxf(0.0, _hip_salto - delta)
+	_velas_apagadas = maxf(0.0, _velas_apagadas - delta)
+	if _hipo > 0.0 and estado == "jugando":
+		_hipo -= delta
+		_hip_t -= delta
+		if _hip_t <= 0.0:
+			_hip_t = 0.9
+			_hip()
 	for fl in flotantes.duplicate():
 		fl.t += delta
 		fl.pos.y -= 14.0 * delta
@@ -390,7 +418,26 @@ func _chispas(p: Vector2, cuantas: int, col: Color) -> void:
 ## Cada lío: "viene" (se acerca), "peligro" (corre el reloj: click para evitarlo), y después "salvada" o
 ## "arruinada" (se termina de ver y se va).
 
-const PLAZO := {"mozo": 2.2, "duna": 2.2, "celular": 3.0, "ramo": 3.0}
+const PLAZO := {"mozo": 2.2, "duna": 2.2, "celular": 3.0, "ramo": 3.0, "queso": 3.4, "tuco": 2.0, "hipo": 3.6,
+	"vela": 2.6, "paloma": 2.4}
+const TIPOS := ["mozo", "duna", "celular", "ramo", "queso", "tuco", "hipo", "vela", "paloma"]
+## Dónde está cada cosa de la mesa (vista desde la silla de Rena).
+## (Las anclas salen de `cena/lios/lios.json`, del script del arte.)
+const PECHO_OCO := Vector2(224, 142)       ## donde cae el tuco (el centro de la mancha)
+const MANCHA := Vector2(217, 136)
+const SERVILLETA := Vector2(196, 131)      ## servilleta_larga (la mano con el brazo hasta abajo)
+const VASO_OCO := Vector2(287, 192)
+const VASO_GLU := Vector2(226, 81)
+const PARCHE_VASO := Vector2(275, 184)     ## tapa el vaso de mesa.png mientras toma
+const VELAS := [Vector2(158, 205), Vector2(330, 201)]                 ## las llamas
+const MANO_VELA := [Vector2(124, 192), Vector2(296, 188)]             ## mano_vela_larga
+const PANERA := Vector2(66, 246)
+const PALOMA_PICA := Vector2(97, 248)      ## los pies de la paloma picoteando la panera desde la derecha
+const BRAZO := Vector2(201, 104)           ## esquina del brazo del mozo con el rallador
+const PUNTA_RALLADOR := Vector2(241, 153)  ## de donde cae el queso
+## La montaña de queso: base en pantalla y ancla (centro de la base) en la imagen, por etapa.
+const QUESO := [[Vector2(240, 198), Vector2(14, 11)], [Vector2(240, 202), Vector2(21, 22)],
+	[Vector2(240, 207), Vector2(28, 38)], [Vector2(240, 214), Vector2(38, 68)]]
 
 
 func _nueva_crisis() -> void:
@@ -398,7 +445,7 @@ func _nueva_crisis() -> void:
 	if not _orden_crisis.is_empty():
 		tipo = _orden_crisis.pop_front()
 	else:
-		var tipos := ["mozo", "duna", "celular", "ramo"]
+		var tipos: Array = TIPOS.duplicate()
 		tipos.erase(_ultima_crisis)
 		tipo = tipos.pick_random()
 	_ultima_crisis = tipo
@@ -413,6 +460,22 @@ func _nueva_crisis() -> void:
 		"ramo":
 			crisis.y = 160.0
 			crisis.fase = "peligro"
+		"queso":
+			crisis.fase = "peligro"
+			crisis.x = 500.0                    # el brazo del mozo entra desde la derecha
+		"tuco":
+			crisis.fase = "peligro"
+			Sonido.efecto("pop", -6.0, 0.7)
+		"hipo":
+			crisis.fase = "peligro"
+			_hip_t = 0.0
+		"vela":
+			crisis.fase = "peligro"
+			crisis["vela"] = randi() % 2
+			Sonido.efecto("shh", -4.0, 0.6)
+		"paloma":
+			crisis.x = -30.0
+			crisis.y = 120.0
 	if salvadas + arruinadas == 0:
 		_cartelito(_texto("cena_crisis"), 1.6)
 
@@ -433,12 +496,40 @@ func _avanzar_crisis(delta: float) -> void:
 				if crisis.x >= 18.0:
 					crisis.fase = "peligro"
 					crisis.t = 0.0
+			elif tipo == "paloma":
+				# Baja volando hasta la mesa, al lado de la panera.
+				var meta := PALOMA_PICA + Vector2(28, 0)
+				var pos := Vector2(crisis.x, crisis.y).move_toward(meta, 140.0 * delta)
+				crisis.x = pos.x
+				crisis.y = pos.y
+				if pos.distance_to(meta) < 1.0:
+					crisis.fase = "peligro"
+					crisis.t = 0.0
 		"peligro":
 			var u: float = crisis.t / PLAZO[tipo]
 			match tipo:
 				"mozo": crisis.giro = sin(crisis.t * 14.0) * (0.05 + 0.2 * u)
 				"duna": crisis.x = lerpf(18.0, 46.0, u)
 				"ramo": crisis.y = lerpf(160.0, 98.0, u)
+				"queso":
+					crisis.x = move_toward(crisis.x, 0.0, 600.0 * delta)
+					if crisis.x <= 0.0:
+						_queso = minf(3.0, _queso + delta * 3.0 / (PLAZO.queso - 0.4))
+						if randf() < 0.6:
+							_chispas_queso()
+				"tuco":
+					# La gota vuela del plato a la camisa, en arco.
+					var a: Vector2 = _pos.plato_oco + Vector2(-4, -8)
+					var medio := (a + PECHO_OCO) / 2.0 + Vector2(-26, -40)
+					var q := a.lerp(medio, u).lerp(medio.lerp(PECHO_OCO, u), u)
+					crisis.x = q.x
+					crisis.y = q.y
+				"hipo":
+					_hip_t -= delta
+					if _hip_t <= 0.0:
+						_hip_t = 0.75
+						_hip()
+				"paloma": crisis.x = lerpf(PALOMA_PICA.x + 28.0, PALOMA_PICA.x, u)
 			if u >= 1.0:
 				_arruinar()
 		"salvada":
@@ -450,7 +541,11 @@ func _avanzar_crisis(delta: float) -> void:
 					if crisis.t > 1.0:
 						crisis.x -= 90.0 * delta
 				"ramo": crisis.y = move_toward(crisis.y, 170.0, 200.0 * delta)
-			if crisis.t > 2.6 or (tipo == "mozo" and crisis.x > 560.0):
+				"queso": crisis.x += 500.0 * delta
+				"paloma":
+					crisis.x -= 120.0 * delta
+					crisis.y -= 90.0 * delta
+			if crisis.t > 2.6 or (tipo == "mozo" and crisis.x > 560.0) or (tipo in ["tuco", "vela", "hipo"] and crisis.t > 1.3):
 				_terminar_crisis()
 		"arruinada":
 			match tipo:
@@ -459,13 +554,20 @@ func _avanzar_crisis(delta: float) -> void:
 					crisis.y += 120.0 * delta
 				"duna": crisis.x += 120.0 * delta
 				"ramo": crisis.y = move_toward(crisis.y, 170.0, 60.0 * delta)
+				"queso": crisis.x += 300.0 * delta
+				"paloma":
+					if crisis.t > 1.2:
+						crisis.x -= 130.0 * delta
+						crisis.y -= 100.0 * delta
+					elif randf() < 0.3:
+						_chispas(PANERA + Vector2(4, -6), 1, Color(0.9, 0.7, 0.4))
 			if crisis.t > 2.2:
 				_terminar_crisis()
 
 
 func _terminar_crisis() -> void:
 	crisis = {}
-	_proxima_crisis = _duracion() * randf_range(0.11, 0.15)
+	_proxima_crisis = _duracion() * randf_range(0.07, 0.09)
 
 
 ## Dónde se hace click para evitar el lío de ahora (también donde va el "!").
@@ -475,6 +577,11 @@ func _punto_crisis() -> Vector2:
 		"duna": return Vector2(crisis.x + 14.0, 196.0)
 		"celular": return Vector2(372, 222)
 		"ramo": return Vector2(306, crisis.y + 14.0)
+		"queso": return Vector2(320, 132)               # sobre el brazo del mozo
+		"tuco": return Vector2(crisis.x, crisis.y)
+		"hipo": return VASO_OCO + Vector2(0, -4)
+		"vela": return VELAS[crisis.get("vela", 0)]
+		"paloma": return Vector2(crisis.x, crisis.y - 6.0)
 	return Vector2(-100, -100)
 
 
@@ -487,6 +594,12 @@ func _click_crisis(p: Vector2) -> bool:
 		"duna": r = Rect2(crisis.x - 40.0, 190, 84, 80)
 		"celular": r = Rect2(356, 208, 32, 30)
 		"ramo": r = Rect2(288, crisis.y - 4.0, 36, 48)
+		"queso": r = Rect2(BRAZO + Vector2(crisis.x, 0), Vector2(290, 56)).merge(Rect2(PUNTA_RALLADOR - Vector2(30, 0), Vector2(60, 60)))
+		"tuco": r = Rect2(Vector2(crisis.x, crisis.y) - Vector2(16, 16), Vector2(32, 32)).merge(
+			Rect2(PECHO_OCO - Vector2(22, 16), Vector2(44, 32)))
+		"hipo": r = Rect2(VASO_OCO - Vector2(14, 18), Vector2(28, 34))
+		"vela": r = Rect2(VELAS[crisis.get("vela", 0)] - Vector2(16, 22), Vector2(32, 36))
+		"paloma": r = Rect2(Vector2(crisis.x, crisis.y) - Vector2(20, 22), Vector2(40, 30))
 	if not r.has_point(p):
 		return false
 	_salvar()
@@ -501,6 +614,9 @@ func _salvar() -> void:
 	var tipo: String = crisis.tipo
 	if tipo == "celular":
 		_celular_dado_vuelta = true
+	if tipo == "hipo":
+		_hipo = 0.0
+		Sonido.efecto("pop", -4.0, 0.6)
 	_flotante(_punto_crisis() + Vector2(0, -14), _texto("crisis_salvada_" + tipo), Color(0.75, 1.0, 0.7))
 	# Oco respira: se le va una nube y la risa de Rena sube un poco.
 	risa = minf(1.0, risa + 0.2)
@@ -519,11 +635,30 @@ func _arruinar() -> void:
 		_chispas(Vector2(crisis.x + 20.0, 120.0), 14, Color(0.85, 0.92, 1.0))
 	if tipo == "celular":
 		_celular_dado_vuelta = true
+	match tipo:
+		"queso": _queso = 3.0
+		"tuco":
+			_mancha = true
+			_chispas(PECHO_OCO, 6, Color(0.85, 0.2, 0.15))
+		"hipo": _hipo = 5.0
+		"vela": _velas_apagadas = 12.0
 	_flotante(_punto_crisis() + Vector2(0, -14), _texto("crisis_arruinada_" + tipo), Color(1.0, 0.7, 0.6))
 	_flotante(_pos.cabeza_oco + Vector2(0, 30), _texto("crisis_oco_" + tipo), Color(1.0, 0.95, 0.85))
 	_susto = 1.6
 	for i in 2:
 		_nueva_nube()
+
+
+## Un "¡hip!": la cabeza salta y le sale una nubecita.
+func _hip() -> void:
+	Sonido.efecto("hipo")
+	_hip_salto = 0.14
+	_flotante(_pos.cabeza_oco + Vector2(40, 40), _texto("crisis_hip"), Color(1, 0.95, 0.85))
+
+
+func _chispas_queso() -> void:
+	particulas.append({"pos": PUNTA_RALLADOR + Vector2(randf_range(-8, 8), 2), "vel": Vector2(randf_range(-6, 6), 40),
+		"vida": 0.5, "col": Color(1, 0.92, 0.55), "tam": 1.0})
 
 
 func _flotante(p: Vector2, tx: String, col: Color) -> void:
@@ -584,6 +719,98 @@ func _dibujar_aviso(c: Control, f: Font) -> void:
 	c.draw_circle(p, 8.0 * pulso, Color(1.0, 0.82, 0.25))
 	c.draw_arc(p, 11.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - u), 32, Color(1, 0.4, 0.35), 2.0)
 	c.draw_string(f, p + Vector2(-6, 4), "!", HORIZONTAL_ALIGNMENT_CENTER, 12, 12, Color(0.3, 0.1, 0.1))
+
+
+func _dibujar_mancha(c: Control) -> void:
+	var tex: Texture2D = _img.mancha_tuco
+	if tex:
+		c.draw_texture(tex, MANCHA)
+		return
+	c.draw_circle(PECHO_OCO, 4.0, Color(0.75, 0.18, 0.12))
+	c.draw_circle(PECHO_OCO + Vector2(4, 3), 2.0, Color(0.75, 0.18, 0.12))
+
+
+## La montaña de queso rallado sobre los fideos de Oco (crece mientras el mozo ralla).
+func _dibujar_queso(c: Control) -> void:
+	var etapa := clampi(int(_queso), 0, 3)
+	var tex: Texture2D = _img.get("queso_%d" % etapa)
+	var base: Vector2 = _pos.plato_oco + Vector2(0, 2)
+	if tex:
+		c.draw_texture(tex, QUESO[etapa][0] - QUESO[etapa][1])
+		return
+	var alto := 4.0 + _queso * 18.0
+	var ancho := 16.0 + _queso * 8.0
+	c.draw_colored_polygon(PackedVector2Array([base + Vector2(-ancho, 0), base + Vector2(ancho, 0), base + Vector2(0, -alto)]),
+		Color(1, 0.9, 0.55))
+	c.draw_colored_polygon(PackedVector2Array([base + Vector2(0, 0), base + Vector2(ancho, 0), base + Vector2(0, -alto)]),
+		Color(0.95, 0.8, 0.42))
+
+
+func _dibujar_lio(c: Control) -> void:
+	match crisis.tipo:
+		"queso":
+			var tex: Texture2D = _img.brazo_rallador
+			var desliz := Vector2(crisis.x, 0)
+			if tex:
+				# El rallador arriba del plato; el resto del brazo hacia la derecha.
+				c.draw_texture(tex, (BRAZO + desliz).round())
+			else:
+				c.draw_rect(Rect2(PUNTA_RALLADOR + desliz + Vector2(10, -10), Vector2(240, 12)), Color(0.12, 0.1, 0.12))
+				c.draw_rect(Rect2(PUNTA_RALLADOR + desliz + Vector2(8, -12), Vector2(6, 16)), Color(0.96, 0.95, 0.92))
+				c.draw_rect(Rect2(PUNTA_RALLADOR + desliz + Vector2(-8, -18), Vector2(14, 22)), Color(0.75, 0.77, 0.8))
+		"tuco":
+			if crisis.fase == "peligro":
+				var tex: Texture2D = _img.gota_tuco
+				var q := Vector2(crisis.x, crisis.y)
+				if tex:
+					c.draw_texture(tex, (q - tex.get_size() / 2.0).round())
+				else:
+					c.draw_circle(q, 3.0, Color(0.8, 0.18, 0.12))
+			elif crisis.fase == "salvada":
+				var tex: Texture2D = _img.servilleta_larga
+				if tex:
+					c.draw_texture(tex, SERVILLETA)
+				else:
+					c.draw_rect(Rect2(PECHO_OCO - Vector2(14, 12), Vector2(28, 24)), Color(0.98, 0.97, 0.95))
+		"hipo":
+			if crisis.fase == "salvada" and _img.parche_sin_vaso:
+				c.draw_texture(_img.parche_sin_vaso, PARCHE_VASO)       # el vaso lo tiene él
+		"vela":
+			var v: Vector2 = VELAS[crisis.get("vela", 0)]
+			if crisis.fase == "peligro":
+				# El viento: líneas que cruzan y la llama que se dobla.
+				var tex: Texture2D = _img.viento
+				var avance: float = fmod(crisis.t * 260.0, 620.0) - 70.0
+				if tex:
+					var w: float = tex.get_width() / 3.0
+					var cuadro := int(crisis.t * 8.0) % 3
+					c.draw_texture_rect_region(tex, Rect2(Vector2(avance, v.y - 40), Vector2(w, tex.get_height())),
+						Rect2(cuadro * w, 0, w, tex.get_height()), Color(1, 1, 1, 0.7))
+				else:
+					for i in 3:
+						c.draw_line(Vector2(avance + i * 30, v.y - 30 + i * 9), Vector2(avance + i * 30 + 40, v.y - 32 + i * 9),
+							Color(1, 1, 1, 0.5), 1.0)
+			elif crisis.fase == "salvada":
+				var tex: Texture2D = _img.mano_vela_larga
+				if tex:
+					c.draw_texture(tex, MANO_VELA[crisis.get("vela", 0)])
+				else:
+					c.draw_circle(v + Vector2(8, -4), 9.0, Color(0.96, 0.8, 0.68))
+		"paloma":
+			var tex: Texture2D = _img.paloma
+			var q := Vector2(crisis.x, crisis.y)
+			var vuela: bool = crisis.fase == "viene" or (crisis.fase != "peligro" and crisis.t > (0.0 if crisis.fase == "salvada" else 1.2))
+			if tex:
+				# Cuadros de 28x24 (camina, camina, picotea, picotea), pies en (12, 22), mirando a la derecha.
+				var cuadro: int = (int(crisis.t * 8.0) % 2) if vuela else (2 + int(crisis.t * 5.0) % 2)
+				var espejo: bool = crisis.fase != "viene"     # baja mirando a la derecha; después mira a la panera
+				var dest := Rect2(q - Vector2(12, 22), Vector2(28, 24))
+				if espejo:
+					dest = Rect2(q + Vector2(15, -22), Vector2(-28, 24))
+				c.draw_texture_rect_region(tex, dest, Rect2(cuadro * 28, 0, 28, 24))
+			else:
+				c.draw_circle(q + Vector2(0, -6), 6.0, Color(0.55, 0.56, 0.62))
+				c.draw_circle(q + Vector2(-5, -11), 3.0, Color(0.45, 0.5, 0.55))
 
 
 # --- El final: todas las luces, y las dos selfies -----------------------------------------------------------
@@ -655,7 +882,7 @@ func _dibujar() -> void:
 	if _img.fondo_luces and prendidas > 0:
 		c.draw_texture(_img.fondo_luces, Vector2.ZERO, Color(1, 1, 1, float(prendidas) / maxf(1.0, luces.size())))
 	# La noche se cierra con las nubes oscuras y se entibia con las luces.
-	c.draw_rect(Rect2(0, 0, 480, 270), Color(0.03, 0.0, 0.1, minf(0.35, 0.07 * oscuras)))
+	c.draw_rect(Rect2(0, 0, 480, 270), Color(0.03, 0.0, 0.1, minf(0.35, 0.07 * oscuras + (0.12 if _velas_apagadas > 0.0 else 0.0))))
 	c.draw_rect(Rect2(0, 0, 480, 270), Color(1.0, 0.7, 0.35, 0.10 * prendidas / maxf(1.0, luces.size())))
 	# Las luces del árbol.
 	for l in luces:
@@ -664,9 +891,16 @@ func _dibujar() -> void:
 	if crisis.get("tipo", "") in ["mozo", "ramo"]:
 		_dibujar_crisis(c, f)
 	_dibujar_oco(c)
+	if _mancha:
+		_dibujar_mancha(c)
+	if crisis.get("tipo", "") == "hipo" and crisis.fase == "salvada" and _img.vaso_glu:
+		c.draw_texture(_img.vaso_glu, VASO_GLU)
 	# La mesa y los platos.
-	if _img.mesa:
-		c.draw_texture(_img.mesa, Vector2.ZERO)
+	var mesa: Texture2D = _img.mesa
+	if _velas_apagadas > 0.0 and _img.get("mesa_velas_apagadas"):
+		mesa = _img.mesa_velas_apagadas
+	if mesa:
+		c.draw_texture(mesa, Vector2.ZERO)
 	else:
 		c.draw_rect(Rect2(0, 200, 480, 70), Color(0.92, 0.88, 0.8))
 		c.draw_rect(Rect2(0, 200, 480, 3), Color(1, 0.97, 0.9))
@@ -676,6 +910,10 @@ func _dibujar() -> void:
 	_dibujar_plato(c, "plato_fideos_%d" % plato, _pos.plato_oco, plato)
 	var cerca := "plato_noquis_cerca_%d" % plato
 	_dibujar_plato(c, cerca if _img.get(cerca) else "plato_noquis_%d" % plato, _pos.plato_rena, plato)
+	if _queso > 0.0:
+		_dibujar_queso(c)
+	if crisis.get("tipo", "") in ["queso", "tuco", "hipo", "vela", "paloma"]:
+		_dibujar_lio(c)
 	if crisis.get("tipo", "") in ["duna", "celular"]:
 		_dibujar_crisis(c, f)
 	elif _celular_dado_vuelta:
@@ -771,7 +1009,7 @@ func _dibujar_oco(c: Control) -> void:
 	var ojos := "vos"
 	var cejas := "cejas"
 	var boca := "sonrisa"
-	var cab := ESQUINA_OCO
+	var cab := ESQUINA_OCO + Vector2(0, -3 if _hip_salto > 0.0 else 0)
 	match _cara_oco:
 		"nervioso":
 			# No la mira: el plato, la ventana, el mozo… y la sonrisa tiesa.
@@ -901,7 +1139,12 @@ func _bot(delta: float) -> void:
 	if _bot_t > 0.0:
 		return
 	_bot_t = 0.35
-	# El bot salva todo menos el celular (para probar los dos caminos). Una foto de cada lío.
+	# El bot salva todo menos el celular (para probar los dos caminos). Una foto de cada lío (y de cómo se salvó).
+	if not crisis.is_empty() and crisis.fase == "salvada" and crisis.t > 0.3 and not crisis.has("foto2"):
+		crisis["foto2"] = true
+		var z2 = get_parent()
+		if z2 != null and z2.has_method("bot_foto"):
+			z2.bot_foto("madero_lio_" + String(crisis.tipo) + "_salvada")
 	if not crisis.is_empty() and crisis.fase == "peligro":
 		if not crisis.has("foto"):
 			crisis["foto"] = true

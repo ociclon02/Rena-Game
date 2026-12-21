@@ -8,6 +8,7 @@ const RELLENO := Color(0.97, 0.95, 1.0)
 const BORDE := Color(0.42, 0.36, 0.55)
 
 var texto := ""
+var cola := 16.0                          ## distancia de la nube a la cabeza (por dónde van las bolitas)
 var _etiqueta: Label
 var _tam := Vector2.ZERO
 
@@ -19,6 +20,7 @@ static func mostrar(sobre: Node2D, t: String, segundos := 2.2, alto := 70.0) -> 
 			h.queue_free()
 	var n: Node2D = load("res://scripts/zonas/puerto_madero/pensamiento.gd").new()
 	n.texto = t
+	n.cola = maxf(16.0, alto - 56.0)
 	n.z_index = 50
 	n.position = Vector2(0, -alto)
 	sobre.add_child(n)
@@ -52,11 +54,13 @@ func _draw() -> void:
 	var h := _tam.y
 	# Las bolitas que bajan hasta la cabeza (en coordenadas de la nube: la cabeza está abajo).
 	# La cabeza está justo abajo del punto original (x = 0 antes de correr la nube para que entre).
-	var base := Vector2(-position.x, h / 2.0 + 16.0)
-	for i in 2:
-		var b := Vector2(-position.x * 0.3, h / 2.0).lerp(base, 0.4 + i * 0.35)
-		draw_circle(b, 3.2 - i * 1.0, BORDE)
-		draw_circle(b, 2.2 - i * 1.0, RELLENO)
+	var base := Vector2(-position.x, h / 2.0 + cola)
+	var bolitas := 2 if cola < 24.0 else 3
+	for i in bolitas:
+		var b := Vector2(-position.x * 0.3, h / 2.0).lerp(base, 0.3 + i * 0.7 / bolitas)
+		var r := 3.4 - i * 0.9
+		draw_circle(b, r + 1.0, BORDE)
+		draw_circle(b, r, RELLENO)
 	# La nube: un óvalo con bollitos alrededor.
 	var bollos := []
 	var n := maxi(3, int(w / 14.0))

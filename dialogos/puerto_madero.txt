@@ -158,6 +158,7 @@ sospecha_0: nada
 sospecha_1: casi nada
 sospecha_2: poquita
 sospecha_3: un poquito
+gaviota: No te muevas. Normal.
 pista_espiar: Ponete detrás de Oco. Para distraerlo, tocá algo lindo (el puente, la luna, una lancha).
 # Cena
 cena_pista: Click en las nubes de Oco. Con la risa llena, Espacio: Rena se ríe.
@@ -179,3 +180,19 @@ crisis_oco_mozo: …¿Estás bien?
 crisis_oco_duna: ¿Duna? ¿Qué hacés acá?
 crisis_oco_celular: Perdón, perdón.
 crisis_oco_ramo: ¡Nada, nada!
+crisis_salvada_queso: ¡Basta, gracias!
+crisis_salvada_tuco: ¡Atajada!
+crisis_salvada_hipo: Glu, glu.
+crisis_salvada_vela: ¡Salvada!
+crisis_salvada_paloma: ¡Fuera!
+crisis_arruinada_queso: …
+crisis_arruinada_tuco: ¡Splash!
+crisis_arruinada_hipo: ¡hip! ¡hip!
+crisis_arruinada_vela: Fffff.
+crisis_arruinada_paloma: Pic, pic.
+crisis_oco_queso: …Gracias.
+crisis_oco_tuco: Es parte del diseño.
+crisis_oco_hipo: Perdón, es que… ¡hip!
+crisis_oco_vela: Bueno… más íntimo.
+crisis_oco_paloma: ¡Ese pan era nuestro!
+crisis_hip: ¡hip!

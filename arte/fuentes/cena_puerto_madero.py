@@ -17,6 +17,10 @@ Genera en arte/escenarios/puerto_madero/cena/:
   nube_chica.png, nube_grande.png, nube_oscura.png, nube_puf.png (4 cuadros de 96x50)
   luz.png (2 cuadros de 7x9), brillo.png (9x9), halo.png (extra, 33x33)
   cena.json              puntos de cuelgue de las luces y posiciones
+  lios/*.png, lios.json  "que nada arruine el momento": el brazo del mozo con el rallador y las montañas de
+                         queso, el tuco y la servilleta, la mano que tapa la vela, la mesa con las velas apagadas,
+                         el viento, la paloma... con sus anclas en lios/lios.json y lios/preview_lios.png
+  ../gaviota.png         la gaviota del dique (3 cuadros de 14x10), para los sprites de 24x48
   preview_cena_frente.png         el arranque, x2;  preview_cena_frente_final.png  con todas las luces, x2
 
 Las fotos de referencia (privadas) están en arte/referencias/puerto_madero/parolaccia_*.jpg.
@@ -49,6 +53,8 @@ PLATO_RENA = (240, 250)          # centro del plato de ñoquis de primer plano (
 MESA_E = (240, 286, 300, 98)     # elipse del tablero: cx, cy, rx, ry (el borde de enfrente queda en y = 188)
 VELA = (158, 216)
 VELA_2 = (330, 212)
+VASO_OCO = (287, 202)            # centro de la base del vaso de agua de Oco
+PANERA = (66, 246)               # centro de la base de la panera
 FAROL = (463, 128)
 TECHO = 108                      # la cornisa del galpón: arriba queda el cielo, detrás de la cabeza de Oco
 
@@ -597,12 +603,31 @@ def cubierto_cerca(M, tipo, a, b):
     M.alpha_composite(contornear(T, c("#4a3a44")))
 
 
-def vela(M, vx, vy, dentro):
-    """Un vasito ámbar con su llama y su charco de luz sobre el mármol."""
+def vela(M, vx, vy, dentro, prendida=True):
+    """Un vasito ámbar con su llama y su charco de luz sobre el mármol (o apagada, con un hilito de humo)."""
+    elipse(M, vx + .5, vy + 6, 9, 2.6, alfa(c("#6a4a58"), 110))
+    if not prendida:
+        rect(M, vx - 6, vy - 7, vx + 6, vy + 5, c("#4a2a24"))             # el vasito, sin fuego adentro
+        rect(M, vx - 5, vy - 7, vx + 5, vy + 4, c("#8a5230"))
+        rect(M, vx - 4, vy - 6, vx + 4, vy + 3, c("#a8683a"))
+        rect(M, vx - 3, vy - 1, vx + 3, vy + 3, c("#d8c8a8"))             # la cera
+        rect(M, vx - 3, vy - 1, vx + 3, vy - 1, c("#f0e4c8"))
+        rect(M, vx - 5, vy - 8, vx + 5, vy - 8, c("#c8a070"))
+        rect(M, vx - 4, vy + 5, vx + 4, vy + 5, c("#6a3a24"))
+        rect(M, vx - 4, vy - 5, vx - 4, vy + 1, c("#c89860"))
+        px(M, vx, vy, [(0, -2), (0, -3)], c("#2a1c1c"))                   # la mecha
+        P(M, vx, vy - 4, c("#d8502a"))                                    # todavía con una brasita
+        humo = [(0, -6), (1, -7), (1, -8), (0, -9), (-1, -10), (-1, -11), (0, -12), (1, -13), (2, -14), (2, -15),
+                (1, -16), (0, -17), (0, -18), (1, -19)]
+        for i, (dx, dy) in enumerate(humo):
+            P(M, vx + dx, vy + dy, alfa(c("#e8e4f0"), 200 - i * 11))
+            if i % 3 == 1:
+                P(M, vx + dx + 1, vy + dy, alfa(c("#e8e4f0"), 90 - i * 4))
+        return
     for r, al in ((30, 26), (20, 34), (11, 46)):
         m = dentro & (((XX - vx) / r) ** 2 + ((YY - vy - 2) / (r * 0.34)) ** 2 <= 1)
         M.paste(mezcla(M, m, (255, 226, 150), al / 255.0 * 1.6))
-    elipse(M, vx + .5, vy + 6, 9, 2.6, alfa(c("#6a4a58"), 110))
+    elipse(M, vx + .5, vy + 6, 9, 2.6, alfa(c("#6a4a58"), 60))
     rect(M, vx - 6, vy - 7, vx + 6, vy + 5, c("#7a3a24"))                 # el vasito ámbar
     rect(M, vx - 5, vy - 7, vx + 5, vy + 4, c("#e8902a"))
     rect(M, vx - 4, vy - 6, vx + 4, vy + 3, c("#ffb640"))
@@ -700,14 +725,15 @@ def aceitera(M, x, yb):
     rect(M, x - 4, yb + 1, x + 4, yb + 1, c("#4a2f2a"))
 
 
-def mesa():
+def mesa(prendidas=True, con_vaso=True):
     cx, cy, rx, ry = MESA_E
     dentro = ((XX + .5 - cx) / rx) ** 2 + ((YY + .5 - cy) / ry) ** 2 <= 1
     n1 = ruido(W, H * 3, 34, 11)[::3]
     n2 = ruido(W, H * 3, 10, 12)[::3]
     pozo = 1 - np.minimum(np.hypot((XX - VELA[0]) / 230.0, (YY - VELA[1]) / 60.0),
                           np.hypot((XX - VELA_2[0]) / 230.0, (YY - VELA_2[1]) / 60.0))
-    v = 0.60 + 0.26 * np.clip(pozo, -1.2, 1) + (n1 - 0.5) * 0.24 + (n2 - 0.5) * 0.12
+    v = (0.60 if prendidas else 0.50) + (0.26 if prendidas else 0.08) * np.clip(pozo, -1.2, 1) \
+        + (n1 - 0.5) * 0.24 + (n2 - 0.5) * 0.12
     a = degradado(np.clip(v, 0, 1), MARMOL)
     a[~dentro] = 0
     M = Image.fromarray(a, "RGBA")
@@ -741,15 +767,16 @@ def mesa():
     a[correr(filo, 0, 1) & dentro] = MARMOL[4]
     a[correr(filo, 0, -1) & ~dentro] = c("#4a2f2a")
     M = Image.fromarray(a, "RGBA")
-    vela(M, VELA[0], VELA[1], dentro)
-    vela(M, VELA_2[0], VELA_2[1], dentro)
+    vela(M, VELA[0], VELA[1], dentro, prendidas)
+    vela(M, VELA_2[0], VELA_2[1], dentro, prendidas)
     # del lado de Oco: su vaso y sus cubiertos, chicos
-    elipse(M, 290, 203.5, 6, 2, alfa(c("#5a4a70"), 90))
-    vaso(M, 287, 202)
+    if con_vaso:
+        elipse(M, VASO_OCO[0] + 3, VASO_OCO[1] + 1.5, 6, 2, alfa(c("#5a4a70"), 90))
+        vaso(M, *VASO_OCO)
     cubierto(M, 204, 195, 211, "tenedor", 1)
     cubierto(M, 276, 195, 211, "cuchillo", -1)
     # en el medio: la panera y la aceitera
-    panera(M, 66, 246)
+    panera(M, *PANERA)
     aceitera(M, 416, 238)
     # del lado de Rena, en primer plano: su vaso y sus cubiertos, grandes
     elipse(M, 398, 263, 13, 4, alfa(c("#5a4a70"), 90))
@@ -1141,6 +1168,489 @@ def halo():
     return Image.fromarray(a, "RGBA")
 
 
+# ============================================================================= LOS LÍOS
+# "Que nada arruine el momento": lo que hay que atajar durante la cena. Todo va en cena/lios/.
+LIOS = SALIDA / "lios"
+MOZO = tn("#1c161e", "#2e2630", "#463c48", "#625664")
+CROMO = tn("#5c5e6c", "#8e92a0", "#c2c6d0", "#f2f4f6")
+MANO = tn("#bf7f74", "#e3a88e", "#f6d0b0", "#ffe6c8")
+GAMUZA = tn("#5a2030", "#7c2e3a", "#9a4046", "#b85a54")
+TELA = tn("#b8a8b4", "#dcd0c8", "#f4ece0", "#fffaf0")
+QUESO = tn("#a8843c", "#d8b866", "#f0d890", "#fbeebc", "#fffbe8")
+TINTA_L = c("#4a2f2a")
+ESQ_BRAZO = (201, 104)           # dónde va la esquina de brazo_rallador.png
+MANCHA = (217, 136)              # esquina de mancha_tuco.png sobre la camisa
+
+
+def brazo_rallador():
+    """El brazo del mozo, que entra por la derecha con el rallador sobre el plato de Oco (290x56)."""
+    L = capa(290, 56)
+    # la manga negra
+    poli(L, [(289, 3), (289, 25), (112, 40), (110, 22)], MOZO[1])
+    poli(L, [(289, 3), (289, 8), (112, 26), (110, 22)], MOZO[2])
+    trazo(L, [(289, 5), (112, 23)], MOZO[3])
+    poli(L, [(289, 20), (289, 25), (112, 40), (112, 36)], MOZO[0])
+    for (x, y) in ((150, 26), (190, 20), (236, 14)):                      # arrugas del codo
+        trazo(L, [(x, y), (x + 6, y + 12)], MOZO[0])
+    # el puño blanco de la camisa
+    poli(L, [(112, 21), (113, 41), (102, 42), (101, 22)], TELA[3])
+    poli(L, [(113, 34), (113, 41), (102, 42), (102, 36)], TELA[1])
+    trazo(L, [(107, 23), (108, 41)], TELA[1])
+    P(L, 105, 37, TELA[0])
+    # el rallador: una chapa larga con agujeritos y el mango que se pierde en el puño
+    poli(L, [(84, 25), (86, 40), (9, 53), (5, 41)], CROMO[1])
+    poli(L, [(84, 25), (84, 28), (6, 44), (5, 41)], CROMO[3])
+    poli(L, [(86, 37), (86, 40), (9, 53), (8, 50)], CROMO[0])
+    poli(L, [(80, 28), (81, 37), (14, 49), (11, 42)], CROMO[2])
+    for i in range(11):
+        for j in range(2):
+            x = 16 + i * 6 + j * 3
+            y = 45 - i * 1.02 + j * 4 - (1 if j else 0)
+            P(L, x, y, CROMO[0])
+            P(L, x + 1, y, CROMO[0])
+            P(L, x, y + 1, CROMO[3])
+    # la mano que lo agarra
+    elipse(L, 93, 32.5, 10, 9.5, MANO[1])
+    elipse(L, 92, 31, 8.5, 7.5, MANO[2])
+    for x in (86, 90, 94, 98):                                            # los dedos cerrados sobre el mango
+        trazo(L, [(x, 27), (x + 1, 39)], MANO[0])
+    trazo(L, [(84, 26), (99, 24)], MANO[3])
+    poli(L, [(84, 23), (96, 21), (100, 24), (88, 27)], MANO[2])           # el pulgar por arriba
+    trazo(L, [(86, 26), (98, 24)], MANO[0])
+    px(L, 0, 0, [(85, 23), (86, 23)], MANO[3])
+    return contornear(L, TINTA_L)
+
+
+def queso(n):
+    """La montaña de queso rallado, de chiquita (0) a absurda (3). Ancla: el centro de la base."""
+    w, h = ((24, 9), (38, 20), (52, 36), (72, 66))[n]
+    L = capa(w + 4, h + 3)
+    R = np.random.RandomState(30 + n)
+    cx = (w + 4) / 2.0
+    yy, xx = np.mgrid[0:h + 3, 0:w + 4]
+    t = np.clip((yy - 1) / float(h), 0, 1)
+    medio = (w / 2.0) * (0.10 + 0.90 * t ** (0.62 if n < 3 else 0.80))    # el perfil del montón
+    inclin = (2.5 * (1 - t) * math.sin(n * 1.7)) if n == 3 else 0          # la última se va de costado
+    ondas = 1.2 * np.sin(yy * 0.9 + n) + 0.8 * np.sin(yy * 0.37 + 2 * n)
+    m = (np.abs(xx + .5 - cx - inclin - ondas * (0.3 + 0.7 * t)) <= medio) & (yy >= 1) & (yy <= h)
+    m &= ~((yy == h) & (np.abs(xx + .5 - cx) > w / 2.0 - 2))               # la base, redondeada
+    a = np.zeros((h + 3, w + 4, 4), np.uint8)
+    lado = (xx + .5 - cx - inclin) / np.maximum(medio, 1)
+    hh = ((xx // 2 * 73856093) ^ (yy * 19349663) ^ (n * 83492791)) & 1023
+    v = 0.62 - 0.30 * lado + (hh / 1023.0 - 0.5) * 0.5 + 0.12 * (1 - t)
+    idx = np.clip(np.round(v * 4), 1, 4).astype(int)
+    a[m] = np.array(QUESO, np.uint8)[idx[m]]
+    L = Image.fromarray(a, "RGBA")
+    for _ in range(int(w * h / 14)):                                      # las hebritas
+        x, y = R.randint(1, w + 3), R.randint(1, h + 1)
+        if m[y, x]:
+            col = QUESO[4] if R.rand() < .6 else QUESO[1]
+            dx, dy = ((1, 0), (1, 1), (1, -1), (0, 1))[R.randint(0, 4)]
+            for k in range(R.randint(2, 4)):
+                if 0 <= y + dy * k < h + 3 and 0 <= x + dx * k < w + 4 and m[y + dy * k, x + dx * k]:
+                    P(L, x + dx * k, y + dy * k, col)
+    L = contornear(L, QUESO[0])
+    if n == 3:                                                            # las hebras que se caen por los costados
+        for (x, y) in ((3, h - 8), (w + 1, h - 14), (1, h - 2), (w + 2, h - 4), (7, h - 22), (w - 4, h - 30)):
+            px(L, x, y, [(0, 0), (1, 0), (1, 1)], QUESO[3])
+            P(L, x, y + 1, QUESO[0])
+    return L
+
+
+def gota_tuco():
+    L = capa(6, 6)
+    g = [".rR...", "rRRr..", "rRLRr.", "rRRRr.", ".rRr..", "......"]
+    for j, f in enumerate(g):
+        for i, ch in enumerate(f):
+            if ch != ".":
+                P(L, i, j, {"r": SALSA[1], "R": SALSA[2], "L": SALSA[3]}[ch])
+    return L
+
+
+def mancha_tuco():
+    L = capa(14, 12)
+    elipse(L, 6.5, 5.5, 5, 4, SALSA[1])
+    elipse(L, 6, 5, 3.6, 2.8, SALSA[2])
+    elipse(L, 9.5, 7.5, 2.6, 2, SALSA[1])
+    px(L, 0, 0, [(5, 4), (6, 4)], SALSA[3])
+    px(L, 0, 0, [(1, 2), (12, 3), (11, 10), (2, 9), (13, 6), (7, 11), (7, 0)], SALSA[1])     # salpicaduras
+    px(L, 0, 0, [(6, 10), (6, 11)], SALSA[2])                                               # y un chorrito que baja
+    return L
+
+
+def manga_rena(L, x0, x1, y0, largo):
+    """La manga de gamuza bordó que baja de la muñeca hacia Rena (se ensancha: viene hacia la cámara)."""
+    for j in range(largo):
+        ens = j // 14
+        y = y0 + j
+        fila(L, 0, 0, x0 - ens, x1 + ens, y, GAMUZA[1])
+        fila(L, 0, 0, x0 - ens, x0 - ens + 2 + ens // 2, y, GAMUZA[0])
+        fila(L, 0, 0, x1 + ens - 3 - ens // 2, x1 + ens, y, GAMUZA[2])
+        if ((j * 7) % 11) == 0:
+            P(L, x0 - ens + 5 + (j * 3) % 7, y, GAMUZA[2])
+        if j > 8 and j % 23 in (0, 1, 2):                                 # un pliegue de la manga cada tanto
+            fila(L, 0, 0, x0 - ens + 3 + (j % 23) * 2, x0 - ens + 8 + (j % 23) * 2, y, GAMUZA[0])
+    fila(L, 0, 0, x0, x1, y0, GAMUZA[3])                                  # el borde del puño
+    fila(L, 0, 0, x0, x1, y0 + 1, GAMUZA[2])
+    fila(L, 0, 0, x0, x1, y0 + 4, GAMUZA[0])
+
+
+def anillo(L, x0, x1, y):
+    fila(L, 0, 0, x0, x1, y, ORO_L[1])
+    P(L, x0, y, ORO_L[2])
+    P(L, x1, y, ORO_L[0])
+
+
+ORO_L = tn("#a8742c", "#f2c14e", "#fff1c1")
+
+
+def servilleta(largo=0):
+    """La mano de Rena con la servilleta de tela (40x34; con `largo`, el brazo baja hasta donde haga falta)."""
+    L = capa(40 + (largo // 14) * 2, 34 + largo)
+    ox = (largo // 14)
+    T = capa(*L.size)
+    # la servilleta, hecha un bollo
+    poli(T, [(ox + 3, 11), (ox + 7, 4), (ox + 15, 1), (ox + 23, 4), (ox + 30, 1), (ox + 36, 6), (ox + 37, 14),
+             (ox + 33, 20), (ox + 26, 22), (ox + 11, 22), (ox + 4, 18)], TELA[3])
+    poli(T, [(ox + 4, 18), (ox + 11, 22), (ox + 26, 22), (ox + 33, 20), (ox + 37, 14), (ox + 30, 17), (ox + 12, 18)],
+         TELA[2])
+    for ln in ([(7, 5), (12, 9), (11, 15)], [(23, 4), (21, 9)], [(30, 2), (31, 8), (35, 12)], [(15, 2), (17, 7)]):
+        trazo(T, [(ox + x, y) for x, y in ln], TELA[1])
+    px(T, ox, 0, [(5, 16), (6, 17), (34, 17)], TELA[0])
+    L.alpha_composite(contornear(T, c("#7a6a70")))
+    Hd = capa(*L.size)
+    manga_rena(Hd, ox + 11, ox + 29, 29, 5 + largo)
+    rect(Hd, ox + 14, 26, ox + 26, 29, MANO[2])                           # la muñeca
+    rect(Hd, ox + 14, 26, ox + 15, 29, MANO[1])
+    elipse(Hd, ox + 20.5, 21.5, 9.5, 6.5, MANO[2])                        # el dorso
+    elipse(Hd, ox + 22, 22, 6, 4, MANO[3])
+    for i, (x, y0) in enumerate(((11, 11), (16, 8), (21, 8), (26, 10))):  # los cuatro dedos sobre la tela
+        rect(Hd, ox + x, y0 + 1, ox + x + 3, 20, MANO[2])
+        rect(Hd, ox + x + 1, y0, ox + x + 2, y0, MANO[2])
+        rect(Hd, ox + x, y0 + 1, ox + x, 20, MANO[1])
+        rect(Hd, ox + x + 1, y0, ox + x + 2, y0 + 1, c("#f8c4bc"))        # la uña
+        px(Hd, ox, 0, [(x + 1, y0 + 6), (x + 2, y0 + 6)], MANO[1])        # el nudillo
+        P(Hd, ox + x + 3, y0 + 3, MANO[3])
+    poli(Hd, [(ox + 8, 17), (ox + 11, 16), (ox + 13, 23), (ox + 10, 25)], MANO[2])     # el pulgar
+    P(Hd, ox + 9, 18, c("#f8c4bc"))
+    for x in (15, 20, 25):                                                # la separación de los dedos
+        rect(Hd, ox + x, 12, ox + x, 19, MANO[0])
+    anillo(Hd, ox + 16, ox + 19, 16)
+    anillo(Hd, ox + 26, ox + 29, 17)
+    rect(Hd, ox + 26, 18, ox + 29, 18, ORO_L[1])                          # el anillo ancho, el de las iniciales
+    L.alpha_composite(contornear(Hd, TINTA_L))
+    return L
+
+
+def mano_vela(largo=0):
+    """La mano de Rena levantada como pantalla, tapándole el viento a la vela (30x26). El pulgar (y la vela)
+    quedan a la derecha: el viento viene de la izquierda."""
+    L = capa(30 + (largo // 14) * 2, 26 + largo)
+    ox = (largo // 14)
+    Hd = capa(*L.size)
+    manga_rena(Hd, ox + 6, ox + 20, 21, 5 + largo)
+    rect(Hd, ox + 8, 18, ox + 17, 21, MANO[2])                            # la muñeca
+    poli(Hd, [(ox + 5, 20), (ox + 4, 8), (ox + 5, 3), (ox + 8, 0), (ox + 18, 0), (ox + 21, 2), (ox + 22, 6),
+              (ox + 20, 10), (ox + 19, 20)], MANO[2])                     # la palma y los dedos juntos
+    rect(Hd, ox + 4, 4, ox + 5, 20, MANO[1])
+    poli(Hd, [(ox + 10, 12), (ox + 17, 12), (ox + 17, 18), (ox + 10, 18)], MANO[3])
+    for x in (9, 13, 17):                                                 # la separación de los dedos
+        rect(Hd, ox + x, 1, ox + x, 11, MANO[0])
+    for x in (6, 10, 14, 18):                                             # las uñas
+        rect(Hd, ox + x, 1, ox + x + 1, 2, c("#f8c4bc"))
+    for x in (5, 10, 14, 18):                                             # nudillos
+        px(Hd, ox, 0, [(x + 1, 7), (x + 2, 7)], MANO[1])
+    poli(Hd, [(ox + 19, 12), (ox + 24, 7), (ox + 27, 8), (ox + 27, 12), (ox + 21, 19), (ox + 19, 19)], MANO[2])   # el pulgar
+    rect(Hd, ox + 25, 8, ox + 26, 9, c("#f8c4bc"))
+    trazo(Hd, [(ox + 20, 13), (ox + 24, 9)], MANO[3])
+    anillo(Hd, ox + 10, ox + 12, 9)
+    anillo(Hd, ox + 18, ox + 20, 8)
+    rect(Hd, ox + 18, 9, ox + 20, 9, ORO_L[1])
+    L.alpha_composite(contornear(Hd, TINTA_L))
+    return L
+
+
+ESQ_GLU = (156, 62)              # esquina de vaso_glu.png
+
+
+def banda(p, q, w0, w1):
+    """Cuadrilátero de p a q, de ancho w0 en p y w1 en q."""
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    n = math.hypot(dx, dy)
+    nx, ny = -dy / n, dx / n
+    return [(p[0] + nx * w0 / 2, p[1] + ny * w0 / 2), (q[0] + nx * w1 / 2, q[1] + ny * w1 / 2),
+            (q[0] - nx * w1 / 2, q[1] - ny * w1 / 2), (p[0] - nx * w0 / 2, p[1] - ny * w0 / 2)]
+
+
+def vaso_glu():
+    """Oco tomando agua para el hipo: su brazo derecho (a la izquierda de la pantalla) sale del hombro de la
+    camisa, el codo doblado hacia afuera y abajo, y la mano lleva el vaso inclinado a la boca (94x106).
+    Se dibuja en coordenadas de pantalla y se recorta con la esquina en ESQ_GLU."""
+    cam = tn("#d6c2a4", "#f6ecd8", "#fffaf0")
+    hombro, codo, muneca, mano = (199, 115), (171, 156), (218, 103), (229, 88)
+    borde_v, base_v = (239, 90), (221, 72)                                # el vaso: el borde en la boca, el fondo arriba
+    out = capa()
+    # el brazo, del hombro al codo
+    A = capa()
+    sombra = c("#c4ae94")
+    poli(A, banda(hombro, codo, 20, 17), cam[0])                          # queda detrás del antebrazo, a la sombra
+    elipse(A, hombro[0], hombro[1], 10, 9, cam[0])
+    elipse(A, codo[0] + .5, codo[1] + .5, 8.5, 8.5, cam[0])
+    poli(A, banda((hombro[0] + 5, hombro[1] + 4), (codo[0] + 6, codo[1] + 2), 5, 5), sombra)
+    poli(A, banda((hombro[0] - 6, hombro[1] - 2), (codo[0] - 5, codo[1] - 5), 5, 4), cam[1])     # el lomo del brazo, con luz
+    for t in (0.35, 0.6):                                                  # arrugas de la manga
+        x, y = hombro[0] + (codo[0] - hombro[0]) * t, hombro[1] + (codo[1] - hombro[1]) * t
+        trazo(A, [(x - 5, y - 1), (x + 4, y + 5)], sombra)
+    out.alpha_composite(contornear(A, TINTA_L))
+    # el antebrazo, del codo a la muñeca (viene hacia la boca)
+    B = capa()
+    poli(B, banda(codo, muneca, 16, 12), cam[1])
+    elipse(B, codo[0] + .5, codo[1] + .5, 8, 8, cam[1])
+    poli(B, banda((codo[0] + 4, codo[1] + 5), (muneca[0] + 3, muneca[1] + 4), 4, 3), cam[0])
+    trazo(B, [(codo[0] - 3, codo[1] - 6), (muneca[0] - 4, muneca[1] - 3)], cam[2])
+    for (dx, dy) in ((4, -3), (8, -1)):                                    # los pliegues del codo
+        trazo(B, [(codo[0] + dx, codo[1] + dy - 6), (codo[0] + dx + 4, codo[1] + dy + 2)], cam[0])
+    t = 0.55
+    x, y = codo[0] + (muneca[0] - codo[0]) * t, codo[1] + (muneca[1] - codo[1]) * t
+    trazo(B, [(x - 4, y - 4), (x + 3, y + 4)], cam[0])
+    out.alpha_composite(contornear(B, TINTA_L))
+    P_ = capa()                                                           # el puño de la camisa
+    poli(P_, banda((muneca[0] - 3, muneca[1] + 3), (muneca[0] + 3, muneca[1] - 4), 14, 13), cam[2])
+    trazo(P_, [(muneca[0] + 4, muneca[1] + 5), (muneca[0] + 9, muneca[1] - 1)], cam[0])
+    out.alpha_composite(contornear(P_, TINTA_L))
+    # el vaso inclinado: el agua se va para la boca
+    V = capa()
+    q = banda(base_v, borde_v, 10, 12)
+    poli(V, q, alfa(c("#dcecf0"), 200))
+    medio = ((base_v[0] + borde_v[0]) / 2.0, (base_v[1] + borde_v[1]) / 2.0)
+    poli(V, [q[1], q[2], (medio[0] - 3, medio[1] + 5), (medio[0] + 5, medio[1] - 1)], alfa(c("#8fb4c8"), 235))
+    trazo(V, [q[0], q[1]], c("#ffffff"))
+    trazo(V, [(base_v[0] + 3, base_v[1] - 1), (medio[0] + 4, medio[1] - 3)], c("#ffffff"))
+    out.alpha_composite(contornear(V, c("#5a7a94")))
+    # la mano, con los dedos alrededor del vaso
+    Hd = capa()
+    poli(Hd, banda((muneca[0] + 3, muneca[1] - 3), mano, 11, 12), MANO[2])
+    elipse(Hd, mano[0] + .5, mano[1] - 1.5, 7, 6.5, MANO[2])
+    elipse(Hd, mano[0] - 1, mano[1] - 3, 4, 3, MANO[3])
+    for k in range(4):                                                    # los cuatro dedos, cruzados sobre el vidrio
+        x, y = mano[0] - 6 + k * 3, mano[1] + 2 - k * 3
+        trazo(Hd, [(x, y), (x + 7, y + 4)], MANO[0])
+    trazo(Hd, [(mano[0] - 6, mano[1] + 4), (mano[0] - 2, mano[1] + 7)], MANO[1])
+    out.alpha_composite(contornear(Hd, TINTA_L))
+    return out.crop((ESQ_GLU[0], ESQ_GLU[1], ESQ_GLU[0] + 94, ESQ_GLU[1] + 106))
+
+
+def viento():
+    """Tres cuadros de 120x28: unas rayas de viento blancas, suaves, con su rulo."""
+    fw, fh = 120, 28
+    L = capa(fw * 3, fh)
+    for f in range(3):
+        ox = f * fw
+        for k, (y0, largo, x0) in enumerate(((6, 86, 4), (15, 64, 34), (22, 50, 10))):
+            x0 = x0 + f * 9 * (1 if k != 1 else -1)
+            pts = [(x0 + i, y0 + 2.2 * math.sin(i / 13.0 + f * 1.3 + k)) for i in range(0, largo)]
+            for i, (x, y) in enumerate(pts):
+                t = i / float(largo)
+                al = int(215 * math.sin(math.pi * t) ** 0.6)
+                if 0 <= x < fw:
+                    P(L, ox + x, y, (255, 255, 255, al))
+                    if k == 0 and 0.3 < t < 0.8:
+                        P(L, ox + x, y + 1, (232, 236, 255, al // 3))
+            ex, ey = pts[-1]                                              # el rulito del final
+            for j in range(14):
+                ang = -math.pi / 2 + j * 0.42
+                r = 3.4 - j * 0.16
+                x, y = ex + 1 + math.cos(ang) * r, ey - 3.4 + math.sin(ang) * r + 3.4 - r
+                if 0 <= x < fw and 0 <= y < fh:
+                    P(L, ox + x, y, (255, 255, 255, max(40, 200 - j * 13)))
+    return L
+
+
+def paloma():
+    """La paloma de plaza: 4 cuadros de 28x24 mirando a la derecha: camina (2) y picotea (2)."""
+    fw, fh = 28, 24
+    gris = tn("#4a4a5c", "#70728a", "#9496a8", "#b8bac8")
+    hoja_ = capa(fw * 4, fh)
+    poses = [  # cabeza (x, y), cuerpo dy, patas (x de atrás, largo), (x de adelante, largo), cola dy
+        ((21, 6), 0, (10, 4), (14, 4), 0),
+        ((22, 7), 0, (12, 3), (15, 4), 0),
+        ((23, 11), 1, (10, 4), (14, 4), -1),
+        ((23, 17), 1, (10, 4), (14, 4), -2),
+    ]
+    for f, ((hx, hy), dy, (pa, la), (pb, lb), dc) in enumerate(poses):
+        T = capa(fw, fh)
+        by = 13 + dy
+        for (x, largo) in ((pa, la), (pb, lb)):                           # las patas rosadas
+            rect(T, x, 19 - largo + 4 - (4 - largo), x, 21 - (4 - largo), c("#d8606a"))
+            px(T, x, 21 - (4 - largo), [(1, 0), (2, 0), (-1, 0)], c("#d8606a"))
+        poli(T, [(5, by - 2 + dc), (0, by + dc), (0, by + 3 + dc), (6, by + 2)], gris[0])       # la cola
+        px(T, 0, 0, [(1, by + 1 + dc), (2, by + 1 + dc)], gris[1])
+        elipse(T, 11.5, by + .5, 8, 5.2, gris[2])                         # el cuerpo
+        elipse(T, 14, by + 2, 5, 3.4, gris[3])                            # la panza, más clara
+        elipse(T, 9.5, by, 6, 3.6, gris[1])                               # el ala
+        trazo(T, [(7, by - 2), (10, by + 3)], gris[0])                    # las dos franjas oscuras
+        trazo(T, [(11, by - 2), (13, by + 3)], gris[0])
+        trazo(T, [(5, by - 3), (12, by - 4)], gris[3])
+        # el cuello tornasolado: verde y violeta
+        nx, ny = 17, by - 3
+        n_ = max(abs(hx - nx), abs(hy - ny), 1)
+        for i in range(n_ + 1):
+            x, y = nx + (hx - nx) * i / n_, ny + (hy - ny) * i / n_
+            elipse(T, x + .5, y + .5, 2.6, 2.6, (c("#3f8a6a"), c("#7a5aa8"), c("#4aa07a"))[i % 3])
+        px(T, 0, 0, [(nx, ny + 1), (nx + 1, ny), (nx + 2, ny + 2)], c("#a888d0"))
+        elipse(T, hx + .5, hy + .5, 2.6, 2.4, gris[1])                    # la cabeza
+        P(T, hx + 1, hy, c("#f08a2a"))                                    # el ojo naranja
+        if f < 3:
+            px(T, hx, hy, [(3, 1), (4, 1)], c("#3a3440"))                 # el pico
+            P(T, hx + 3, hy, c("#f4f0f0"))
+        else:                                                             # picoteando: el pico para abajo
+            px(T, hx, hy, [(2, 3), (3, 4)], c("#3a3440"))
+            P(T, hx + 2, hy + 2, c("#f4f0f0"))
+        hoja_.alpha_composite(contornear(T, c("#33283a")), (f * fw, 0))
+    return hoja_
+
+
+GAVIOTA_G = [
+    ["..........oo..", ".........owwo.", ".........owkwyy", "....ooooowwo..", "..oogggggwwo..", ".okggggggwwo..",
+     "..ookgggwwo...", "....oooooo....", "......r.r.....", ".....rr.rr...."],
+    ["...oo.........", "..oggo....oo..", "..ogggo..owwo.", "...ogggoowkwyy", "...oggggwwwo..", "..okgggwwwwo..",
+     "...oowwwwwo...", ".....ooooo....", "......r.r.....", ".....rr.rr...."],
+    [".oo.......oo..", "okgo.....ogko.", ".oggo...oggo..", "..oggooooggo..", "...ogwwwwkwyy.", "....owwwwwo...",
+     ".....ooooo....", "..............", "..............", ".............."],
+]
+GAVIOTA_PAL = {"o": c("#4a2f2a"), "w": c("#fff8e8"), "g": c("#a8b0c4"), "k": c("#2e1f1f"), "y": c("#f2a93b"),
+               "r": c("#e8902a")}
+
+
+def gaviota():
+    """La gaviota del dique, a escala de los sprites de 24x48: 3 cuadros de 14x10 mirando a la derecha
+    (parada, con las alas medio abiertas, volando)."""
+    L = capa(14 * 3, 10)
+    for f, g in enumerate(GAVIOTA_G):
+        for j, fl in enumerate(g):
+            for i, ch in enumerate(fl[:14]):
+                if ch != ".":
+                    L.putpixel((f * 14 + i, j), GAVIOTA_PAL[ch])
+    return L
+
+
+def lios(piezas):
+    """Genera cena/lios/*.png, la gaviota del dique, lios.json y la preview con todo puesto."""
+    LIOS.mkdir(parents=True, exist_ok=True)
+    apagada = mesa(prendidas=False)
+    sin_vaso = mesa(con_vaso=False)
+    parche = sin_vaso.crop((VASO_OCO[0] - 12, VASO_OCO[1] - 18, VASO_OCO[0] + 14, VASO_OCO[1] + 6))
+    L = {
+        "brazo_rallador": brazo_rallador(), "gota_tuco": gota_tuco(), "mancha_tuco": mancha_tuco(),
+        "servilleta": servilleta(), "servilleta_larga": servilleta(112), "mano_vela": mano_vela(),
+        "mano_vela_larga": mano_vela(56), "vaso_glu": vaso_glu(), "parche_sin_vaso": parche,
+        "mesa_velas_apagadas": apagada, "viento": viento(), "paloma": paloma(),
+    }
+    for n in range(4):
+        L["queso_%d" % n] = queso(n)
+    for nombre, im in L.items():
+        im.save(LIOS / (nombre + ".png"))
+    gav = gaviota()
+    gav.save(SALIDA.parent / "gaviota.png")
+    base_q = [(240, 198), (240, 202), (240, 207), (240, 214)]              # dónde apoya cada montaña (centro de la base)
+    mano_v = [[v[0] - 30, v[1] - 24] for v in (VELA, VELA_2)]
+    serv = [MANCHA[0] + 7 - 20, MANCHA[1] + 6 - 11]
+    datos = {
+        "brazo_rallador": {"esquina": list(ESQ_BRAZO), "punta_rallador": [ESQ_BRAZO[0] + 6, ESQ_BRAZO[1] + 47],
+                           "cae_el_queso": [ESQ_BRAZO[0] + 40, ESQ_BRAZO[1] + 49],
+                           "nota": "entra por la derecha: para animarlo, moverlo en x desde fuera de la pantalla."},
+        "queso": [{"archivo": "queso_%d.png" % n, "ancla": [L["queso_%d" % n].width // 2, L["queso_%d" % n].height - 1],
+                   "base_en_pantalla": list(base_q[n])} for n in range(4)],
+        "mancha_tuco": {"esquina": list(MANCHA), "centro": [MANCHA[0] + 7, MANCHA[1] + 6]},
+        "servilleta": {"esquina": serv,
+                       "larga": {"archivo": "servilleta_larga.png", "esquina": [serv[0] - 8, serv[1]],
+                                 "nota": "la misma mano con el brazo que baja hasta el borde de la pantalla: "
+                                         "va por encima de la mesa y los platos."}},
+        "mano_vela": {"esquina_por_vela": mano_v,
+                      "larga": {"archivo": "mano_vela_larga.png",
+                                "esquina_por_vela": [[x - 4, y] for x, y in mano_v]},
+                      "nota": "la mano hace pantalla a la izquierda de la llama (el viento viene de la izquierda), pegada "
+                              "a la vela y por delante de la mesa; para viento de la derecha, espejarla."},
+        "vaso_glu": {"esquina": list(ESQ_GLU), "nota": "el brazo derecho de Oco sale del hombro (199, 115), el codo afuera "
+                     "(171, 156) y la mano lleva el vaso inclinado a la boca (240, 88): va entre las capas de Oco "
+                     "y mesa.png. Mientras toma, "
+                     "tapar el vaso de la mesa con parche_sin_vaso.png."},
+        "parche_sin_vaso": {"esquina": [VASO_OCO[0] - 12, VASO_OCO[1] - 18]},
+        "vaso_oco": list(VASO_OCO),
+        "mesa_velas_apagadas": {"esquina": [0, 0], "mechas": [[VELA[0], VELA[1] - 3], [VELA_2[0], VELA_2[1] - 3]],
+                                "llamas": [[VELA[0], VELA[1] - 11], [VELA_2[0], VELA_2[1] - 11]]},
+        "viento": {"cuadros": 3, "tam_cuadro": [120, 28]},
+        "paloma": {"cuadros": 4, "tam_cuadro": [28, 24], "orden": ["camina_1", "camina_2", "picotea_1", "picotea_2"],
+                   "mira": "derecha", "pies": [12, 22],
+                   "picotea_en": [PANERA[0] + 31, PANERA[1] + 2],
+                   "nota": "posición de los pies para que el pico llegue al borde de la panera (mirando a la izquierda: "
+                           "espejar y usar x = %d)." % (PANERA[0] - 31)},
+        "panera": {"base": list(PANERA), "caja": [PANERA[0] - 24, PANERA[1] - 32, 48, 34]},
+        "gaviota": {"archivo": "../../gaviota.png", "cuadros": 3, "tam_cuadro": [14, 10],
+                    "orden": ["parada", "alas_medio", "volando"], "mira": "derecha", "patas": [7, 9]},
+        "tamanos": {k: list(v.size) for k, v in L.items()},
+    }
+    txt = "{\n" + ",\n".join(" %s: %s" % (json.dumps(k), json.dumps(v, ensure_ascii=False))
+                              for k, v in datos.items()) + "\n}\n"
+    (LIOS / "lios.json").write_text(txt, encoding="utf-8")
+    # --- la preview: la escena con todo puesto y, abajo, cada pieza suelta
+    esc = piezas["fondo"].copy()
+    pegar(esc, figura_oco(("cuerpo_madero", "cabeza", "ojos_sorpresa", "cejas_pregunta", "boca_timida", "gota")), *ESQ_OCO)
+    pegar(esc, L["mancha_tuco"], *MANCHA)
+    pegar(esc, piezas["mesa"])
+    poner_centro(esc, piezas["plato_fideos_0"], PLATO_OCO)
+    poner_centro(esc, piezas["plato_noquis_cerca_0"], PLATO_RENA)
+    q = L["queso_2"]
+    pegar(esc, q, base_q[2][0] - q.width // 2, base_q[2][1] - q.height + 1)
+    pegar(esc, L["brazo_rallador"], *ESQ_BRAZO)
+    pegar(esc, L["gota_tuco"], 204, 150)
+    pegar(esc, L["servilleta_larga"], serv[0] - 8 - 30, serv[1] + 12)
+    pegar(esc, L["mano_vela_larga"], mano_v[1][0] - 4, mano_v[1][1])
+    pal = L["paloma"].crop((56, 0, 84, 24)).transpose(Image.FLIP_LEFT_RIGHT)
+    pegar(esc, pal, PANERA[0] + 31 - (28 - 12), PANERA[1] + 2 - 22)
+    pegar(esc, L["viento"].crop((0, 0, 120, 28)), 10, 150)
+    pegar(esc, L["viento"].crop((120, 0, 240, 28)), 330, 60)
+    hoja_ = Image.new("RGBA", (W, H + 190), c("#3a3048"))
+    hoja_.alpha_composite(esc)
+    fondo2 = piezas["fondo"].copy()
+    pegar(fondo2, figura_oco(), *ESQ_OCO)
+    pegar(fondo2, apagada)
+    hoja_.alpha_composite(fondo2.crop((120, 150, 360, 270)), (236, H + 66))
+    f3 = piezas["fondo"].copy()                                           # el hipo y el tuco, cada cosa en su lugar
+    pegar(f3, figura_oco(("cuerpo_madero", "cabeza", "ojos_cerrados", "cejas")), *ESQ_OCO)
+    pegar(f3, L["vaso_glu"], *ESQ_GLU)
+    pegar(f3, piezas["mesa"])
+    pegar(f3, parche, VASO_OCO[0] - 12, VASO_OCO[1] - 18)
+    poner_centro(f3, piezas["plato_fideos_1"], PLATO_OCO)
+    pegar(f3, L["servilleta_larga"], serv[0] - 8, serv[1])
+    pegar(f3, L["mano_vela_larga"], mano_v[0][0] - 4, mano_v[0][1])
+    hoja_.alpha_composite(f3.crop((130, 20, 350, 270)).resize((110, 125), Image.NEAREST), (366, H + 2))
+    glu = piezas["fondo"].copy()                                          # el momento del hipo, solo
+    pegar(glu, figura_oco(("cuerpo_madero", "cabeza", "ojos_cerrados", "cejas")), *ESQ_OCO)
+    pegar(glu, L["vaso_glu"], *ESQ_GLU)
+    pegar(glu, piezas["mesa"])
+    pegar(glu, parche, VASO_OCO[0] - 12, VASO_OCO[1] - 18)
+    poner_centro(glu, piezas["plato_fideos_1"], PLATO_OCO)
+    poner_centro(glu, piezas["plato_noquis_cerca_1"], PLATO_RENA)
+    glu.resize((W * 2, H * 2), Image.NEAREST).save(LIOS / "preview_vaso_glu.png")
+    x = 4
+    for n in range(4):
+        hoja_.alpha_composite(L["queso_%d" % n], (x, H + 72 - L["queso_%d" % n].height))
+        x += L["queso_%d" % n].width + 4
+    hoja_.alpha_composite(L["servilleta"], (4, H + 78))
+    hoja_.alpha_composite(L["mano_vela"], (50, H + 82))
+    hoja_.alpha_composite(L["gota_tuco"], (88, H + 80))
+    hoja_.alpha_composite(L["mancha_tuco"], (98, H + 80))
+    hoja_.alpha_composite(L["paloma"], (4, H + 116))
+    hoja_.alpha_composite(L["vaso_glu"].crop((0, 0, 90, 62)), (150, H + 4))
+    hoja_.alpha_composite(L["viento"].crop((0, 0, 228, 28)), (4, H + 150))
+    hoja_.alpha_composite(gav, (124, H + 84))
+    hoja_.alpha_composite(gav.resize((gav.width * 2, gav.height * 2), Image.NEAREST), (120, H + 100))
+    hoja_.alpha_composite(L["brazo_rallador"].crop((0, 0, 126, 56)), (236, H + 4))
+    hoja_.resize((hoja_.width * 2, hoja_.height * 2), Image.NEAREST).save(LIOS / "preview_lios.png")
+    return datos
+
+
 # ============================================================================= SALIDA
 def poner_centro(img, s, pos):
     pegar(img, s, pos[0] - s.width // 2, pos[1] - s.height // 2)
@@ -1234,6 +1744,7 @@ def main():
     fin = componer(piezas["fondo_luces"], piezas, luces, [("nube_chica", "Y SI DICE|QUE NO", (336, 100))],
                    ("cuerpo_madero", "cabeza", "ojos_vos", "cejas", "boca_risa"), platos=1)
     fin.resize((W * 2, H * 2), Image.NEAREST).save(SALIDA / "preview_cena_frente_final.png")
+    lios(piezas)
     print("listo:", SALIDA, "-", len(luces), "luces, cabeza_oco", cabeza)
 
 
