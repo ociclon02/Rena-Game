@@ -77,7 +77,8 @@ func construir() -> void:
 	for i in MAX_CLIENTES:
 		_nuevo_cliente(false)
 	marcas = {"centro": Vector2(240, 190), "salida": Vector2(470, 196), "entrada": Vector2(240, 250)}
-
+	# Que el mundo se mueva (pulido, Oco 21/12).
+	Ambiente.poner(self, Ambiente.animadas("rifas/patio_fondo"))
 
 func punto_entrada(desde: String) -> Vector2:
 	match desde:

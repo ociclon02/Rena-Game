@@ -91,7 +91,7 @@ func construir() -> void:
 
 ## Le pone a un bloque su dibujo, con la esquina de arriba a la izquierda en `esquina` (coordenadas de la sala).
 	# Que el mundo se mueva (pulido, Oco 21/12).
-	Ambiente.poner(self, [{"tipo": "polvo", "rect": Rect2(30, 40, 110, 110), "color": Color(1, 0.95, 0.8)}])
+	Ambiente.poner(self, Ambiente.animadas("cuarto/capas/cuarto_base") + [{"tipo": "polvo", "rect": Rect2(30, 40, 110, 110), "color": Color(1, 0.95, 0.8)}])
 
 func _vestir(b: Bloque, img: Texture2D, esquina: Vector2) -> void:
 	b.imagen = img

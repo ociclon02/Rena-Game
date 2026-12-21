@@ -35,7 +35,7 @@ func construir() -> void:
 		_pintor.aspecto = "pintor"
 	_pintor.visible = false
 	# Que el mundo se mueva (pulido, Oco 21/12).
-	Ambiente.poner(self, [{"tipo": "pajaros", "rect": Rect2(0, 6, 480, 40)}, {"tipo": "nubes", "rect": Rect2(0, 4, 480, 30), "cantidad": 2}])
+	Ambiente.poner(self, Ambiente.animadas("areco/calle") + [{"tipo": "pajaros", "rect": Rect2(0, 6, 480, 40)}, {"tipo": "nubes", "rect": Rect2(0, 4, 480, 30), "cantidad": 2}])
 
 func al_entrar(desde: String) -> void:
 	zona.rena.visible = true

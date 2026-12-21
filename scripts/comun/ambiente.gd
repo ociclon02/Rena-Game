@@ -13,7 +13,12 @@ extends Node2D
 ##         {"tipo": "luciernagas", "rect": Rect2(0, 120, 480, 100)},
 ##         {"tipo": "petalos", "rect": Rect2(0, 0, 480, 60)},
 ##         {"tipo": "nubes", "rect": Rect2(0, 0, 480, 60)},                     # nubes finitas que pasan
+##         {"tipo": "animada", "img": "res://…/banderines.png", "esquina": Vector2(10, 4), "cuadros": 3, "fps": 3.0},
 ##     ])
+##
+## "animada": una tira de cuadros (lado a lado) que se pone justo encima de algo dibujado en el fondo
+## (banderines, cortinas, globos) para que se mueva; va y vuelve (0 1 2 1 0…). `adelante`: true si va
+## delante de los personajes.
 ##
 ## Las de atrás (agua, pájaros, nubes, humo, brillos) van detrás de los personajes; polvo, hojas, pétalos
 ## y luciérnagas, adelante. `cantidad` cambia cuántas hay; `color`, el color. Todo es dibujo: no hay arte.
@@ -30,7 +35,7 @@ static func poner(sala: Node2D, lista: Array) -> void:
 	var atras := []
 	var frente := []
 	for e in lista:
-		if String(e.tipo) in ["polvo", "hojas", "petalos", "luciernagas"]:
+		if String(e.tipo) in ["polvo", "hojas", "petalos", "luciernagas"] or e.get("adelante", false):
 			frente.append(e)
 		else:
 			atras.append(e)
@@ -47,6 +52,22 @@ static func poner(sala: Node2D, lista: Array) -> void:
 		f.adelante = true
 		f.z_index = 30
 		sala.add_child(f)
+
+
+## Las capas animadas de un fondo, según `arte/escenarios/animadas.json` (clave: "zona/archivo", sin
+## ".png"; por ejemplo "facu/living_fondo"). Devuelve la lista de efectos para pasarle a `poner`.
+static func animadas(fondo: String) -> Array:
+	var ruta := "res://arte/escenarios/animadas.json"
+	if not FileAccess.file_exists(ruta):
+		return []
+	var datos = JSON.parse_string(FileAccess.get_file_as_string(ruta))
+	if not (datos is Dictionary) or not datos.has(fondo):
+		return []
+	var lista := []
+	for a in datos[fondo]:
+		lista.append({"tipo": "animada", "img": String(a.img), "esquina": Vector2(a.esquina[0], a.esquina[1]),
+			"cuadros": int(a.get("cuadros", 3)), "fps": float(a.get("fps", 3.0)), "adelante": bool(a.get("adelante", false))})
+	return lista
 
 
 func _ready() -> void:
@@ -83,6 +104,9 @@ func _sembrar(i: int, e: Dictionary) -> void:
 		"nubes":
 			for k in int(e.get("cantidad", 3)):
 				_parts[i].append(_nube(r, true))
+		"animada":
+			var ruta: String = e.get("img", "")
+			_parts[i].append({"tex": load(ruta) if ResourceLoader.exists(ruta) else null, "fase": randf() * 10.0})
 
 
 func _al_azar(r: Rect2) -> Vector2:
@@ -218,6 +242,18 @@ func _draw() -> void:
 				for p in lista:
 					var a7 := clampf(0.35 - p.vida * 0.1, 0.0, 0.35)
 					draw_circle(p.p, 1.5 + p.vida * 1.3, Color(col7, a7))
+			"animada":
+				var tex: Texture2D = lista[0].tex if not lista.is_empty() else null
+				if tex:
+					var n: int = int(e.get("cuadros", 3))
+					var w := tex.get_width() / n
+					var paso := int((_t + lista[0].fase) * float(e.get("fps", 3.0)))
+					var ida := maxi(1, 2 * n - 2)
+					var k := paso % ida
+					if k >= n:
+						k = ida - k
+					draw_texture_rect_region(tex, Rect2(e.esquina, Vector2(w, tex.get_height())),
+						Rect2(k * w, 0, w, tex.get_height()))
 			"nubes":
 				var col8: Color = e.get("color", Color(1, 1, 1, 0.16))
 				for p in lista:

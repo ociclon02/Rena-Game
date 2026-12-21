@@ -1,0 +1,244 @@
+{
+ "facu/living_fondo": [
+  {
+   "img": "res://arte/escenarios/facu/animadas/banderines.png",
+   "esquina": [
+    6,
+    8
+   ],
+   "cuadros": 4,
+   "fps": 3.0,
+   "adelante": false
+  },
+  {
+   "img": "res://arte/escenarios/facu/animadas/globos_arco.png",
+   "esquina": [
+    313,
+    1
+   ],
+   "cuadros": 3,
+   "fps": 1.6,
+   "adelante": false
+  },
+  {
+   "img": "res://arte/escenarios/facu/animadas/globos_izq.png",
+   "esquina": [
+    287,
+    6
+   ],
+   "cuadros": 3,
+   "fps": 2.1,
+   "adelante": false
+  },
+  {
+   "img": "res://arte/escenarios/facu/animadas/globos_der.png",
+   "esquina": [
+    416,
+    6
+   ],
+   "cuadros": 3,
+   "fps": 1.3,
+   "adelante": false
+  },
+  {
+   "img": "res://arte/escenarios/facu/animadas/globos_piso.png",
+   "esquina": [
+    456,
+    242
+   ],
+   "cuadros": 4,
+   "fps": 1.8,
+   "adelante": false
+  }
+ ],
+ "rifas/patio_fondo": [
+  {
+   "img": "res://arte/escenarios/rifas/animadas/patio_banderines.png",
+   "esquina": [
+    8,
+    15
+   ],
+   "cuadros": 4,
+   "fps": 3.0,
+   "adelante": false
+  }
+ ],
+ "rifas/buffet_fondo": [
+  {
+   "img": "res://arte/escenarios/rifas/animadas/buffet_banderines.png",
+   "esquina": [
+    8,
+    5
+   ],
+   "cuadros": 4,
+   "fps": 2.6,
+   "adelante": false
+  }
+ ],
+ "chaco/cocina": [
+  {
+   "img": "res://arte/escenarios/chaco/animadas/cocina_banderines.png",
+   "esquina": [
+    14,
+    11
+   ],
+   "cuadros": 4,
+   "fps": 2.6,
+   "adelante": false
+  }
+ ],
+ "cuarto/cuarto_fondo": [
+  {
+   "img": "res://arte/escenarios/cuarto/animadas/cortinas.png",
+   "esquina": [
+    29,
+    27
+   ],
+   "cuadros": 4,
+   "fps": 2.2,
+   "adelante": false
+  },
+  {
+   "img": "res://arte/escenarios/cuarto/animadas/lucecitas.png",
+   "esquina": [
+    5,
+    6
+   ],
+   "cuadros": 4,
+   "fps": 2.0,
+   "adelante": false
+  }
+ ],
+ "cuarto/capas/cuarto_base": [
+  {
+   "img": "res://arte/escenarios/cuarto/animadas/cortinas.png",
+   "esquina": [
+    29,
+    27
+   ],
+   "cuadros": 4,
+   "fps": 2.2,
+   "adelante": false
+  },
+  {
+   "img": "res://arte/escenarios/cuarto/animadas/lucecitas.png",
+   "esquina": [
+    5,
+    6
+   ],
+   "cuadros": 4,
+   "fps": 2.0,
+   "adelante": false
+  }
+ ],
+ "areco/calle": [
+  {
+   "img": "res://arte/escenarios/areco/animadas/caballo_cola.png",
+   "esquina": [
+    236,
+    147
+   ],
+   "cuadros": 6,
+   "fps": 6.0,
+   "adelante": false
+  },
+  {
+   "img": "res://arte/escenarios/areco/animadas/caballo_cabeza.png",
+   "esquina": [
+    185,
+    117
+   ],
+   "cuadros": 9,
+   "fps": 2.5,
+   "adelante": false
+  },
+  {
+   "img": "res://arte/escenarios/areco/animadas/ramas.png",
+   "esquina": [
+    23,
+    25
+   ],
+   "cuadros": 3,
+   "fps": 1.6,
+   "adelante": false
+  }
+ ],
+ "chaco/calle_1": [
+  {
+   "img": "res://arte/escenarios/chaco/animadas/calle_1_ropa.png",
+   "esquina": [
+    397,
+    114
+   ],
+   "cuadros": 4,
+   "fps": 3.0,
+   "adelante": false
+  }
+ ],
+ "chaco/calle_2": [
+  {
+   "img": "res://arte/escenarios/chaco/animadas/calle_2_cortina.png",
+   "esquina": [
+    350,
+    99
+   ],
+   "cuadros": 3,
+   "fps": 2.2,
+   "adelante": false
+  }
+ ],
+ "retiro/arboleda_fondo": [
+  {
+   "img": "res://arte/escenarios/retiro/animadas/arboleda_copas_1.png",
+   "esquina": [
+    17,
+    41
+   ],
+   "cuadros": 3,
+   "fps": 1.4,
+   "adelante": false
+  },
+  {
+   "img": "res://arte/escenarios/retiro/animadas/arboleda_copas_2.png",
+   "esquina": [
+    207,
+    44
+   ],
+   "cuadros": 3,
+   "fps": 1.1,
+   "adelante": false
+  },
+  {
+   "img": "res://arte/escenarios/retiro/animadas/arboleda_copas_3.png",
+   "esquina": [
+    324,
+    42
+   ],
+   "cuadros": 3,
+   "fps": 1.7,
+   "adelante": false
+  }
+ ],
+ "retiro/parque_fondo": [
+  {
+   "img": "res://arte/escenarios/retiro/animadas/parque_flores_1.png",
+   "esquina": [
+    23,
+    72
+   ],
+   "cuadros": 3,
+   "fps": 1.8,
+   "adelante": false
+  },
+  {
+   "img": "res://arte/escenarios/retiro/animadas/parque_flores_2.png",
+   "esquina": [
+    239,
+    73
+   ],
+   "cuadros": 3,
+   "fps": 1.5,
+   "adelante": false
+  }
+ ]
+}

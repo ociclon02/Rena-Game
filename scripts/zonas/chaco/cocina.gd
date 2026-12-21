@@ -81,7 +81,7 @@ func construir() -> void:
 	marcas = {"puerta": Vector2(60, 240), "mesa": Vector2(240, 240), "oco": Vector2(236, 207),
 		"santi": Vector2(92, 236), "platos": Vector2(125, 156), "centro": Vector2(240, 200)}
 	# Que el mundo se mueva (pulido, Oco 21/12).
-	Ambiente.poner(self, [{"tipo": "humo", "punto": Vector2(308, 100)}, {"tipo": "polvo", "rect": Rect2(180, 40, 80, 110)}])
+	Ambiente.poner(self, Ambiente.animadas("chaco/cocina") + [{"tipo": "humo", "punto": Vector2(308, 100)}, {"tipo": "polvo", "rect": Rect2(180, 40, 80, 110)}])
 
 func al_entrar(_desde: String) -> void:
 	zona.rena.visible = true

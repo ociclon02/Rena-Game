@@ -200,7 +200,7 @@ func construir() -> void:
 	marcas = {"escondite": ESCONDITE_OCO, "tele": FRENTE_TELE, "puerta": Vector2(440, 180),
 			"sillon": Vector2(84, 190), "mesa": Vector2(364, 186)}
 	# Que el mundo se mueva (pulido, Oco 21/12).
-	Ambiente.poner(self, [{"tipo": "polvo", "rect": Rect2(115, 30, 70, 100)}])
+	Ambiente.poner(self, Ambiente.animadas("facu/living_fondo") + [{"tipo": "polvo", "rect": Rect2(115, 30, 70, 100)}])
 
 func punto_entrada(_desde: String) -> Vector2:
 	return Vector2(432, 214)
