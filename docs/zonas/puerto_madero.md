@@ -35,13 +35,14 @@ Duna no va.
    sube; Oco se da vuelta enseguida. Para distraerlo, Rena le señala cosas ("¡Mirá!"): el Puente de la Mujer,
    la luna, una lancha que pasa. Mientras Oco mira para allá, la espalda queda a la vista. Con la barra llena
    llegan al restaurante, y la barra termina en "un poquito" (sospechaba, pero no tanto).
-2. **La cena: los nervios de Oco** (minijuego `nervios.gd`, en primer plano como las fotos de la terraza).
+2. **La cena: los nervios de Oco** (minijuego `nervios.gd`, en primera persona como la otra cena: Rena
+   sentada, Oco enfrente con las mismas caras de la otra cena y la camisa de esa noche; Oco, 21/12).
    De la cabeza de Oco salen nubecitas con sus miedos 💡 ("¿Y si dice que no?"). La jugadora las revienta con
    click y cada una se vuelve una lucecita cálida que queda colgada en el árbol. Las que llegan arriba se
-   ponen oscuras y Oco transpira. Reventar nubes carga la **risa de Rena**: con la barra llena, click en Rena
-   (o Espacio) y se ríe, y la risa deshace todas las nubes de una. El tiempo lo marcan los platos (ñoquis y
-   fideos) que se van vaciando. No se pierde: al final el árbol queda lleno de luces. Cierra con las dos
-   selfies (sonrisa y trompita).
+   ponen oscuras y Oco transpira (nervioso no la mira a los ojos). Reventar nubes carga la **risa de Rena**:
+   con la barra llena, Espacio (o click) y se ríe, y la risa deshace todas las nubes de una. El tiempo lo marcan los platos (ñoquis y
+   fideos) que se van vaciando. No se pierde: al final el árbol queda lleno de luces. Cierra con dos fotos
+   de Oco (sonrisa y trompita).
 3. **La costanera: la pregunta** (sala `costanera`). Caminan hasta la baranda; nubecitas de Oco 💡 ("Ahora.
    …No. …¡Ahora!"). Lo que le dijo, el ramo que sale de la espalda, y la pregunta, con dos respuestas: "Sí" y
    "Ay callate, nono basta callate". Después, abrazados; el señor del rosario; rezan los tres.

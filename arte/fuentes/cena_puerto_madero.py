@@ -1,19 +1,26 @@
 #!/usr/bin/env python3
-"""La cena en La Parolaccia de Puerto Madero: el minijuego "Los nervios de Oco" (primer plano, 480x270).
+"""La cena en La Parolaccia de Puerto Madero: el minijuego "Los nervios de Oco" (480x270).
+
+EN PRIMERA PERSONA, como la otra cena (scripts/zonas/cena/mesa.gd): la jugadora es Rena, sentada, y enfrente
+está Oco mirándola. Oco NO se dibuja acá: son las capas de arte/escenarios/cena/figuras/mesa_oco_*.png
+(figuras_grandes.py), con el cuerpo `mesa_oco_cuerpo_madero.png` (camisa crema), esquina en (140, 0).
 
 Genera en arte/escenarios/puerto_madero/cena/:
-  fondo.png              la terraza de noche: el árbol oscuro, la sombrilla crema, el galpón de ladrillo
+  fondo.png              la terraza de noche: el árbol oscuro haciendo arco sobre Oco, la sombrilla crema a la
+                         izquierda, las torres de Puerto Madero y el galpón de ladrillo fuera de foco
   fondo_luces.png        (extra) el mismo fondo con la copa iluminada por la guirnalda: para fundir al final
-  mesa.png               el borde de la mesa redonda de mármol (tapa a los dos de la cintura para abajo)
-  plato_noquis_0/1/2.png, plato_fideos_0/1/2.png    60x26: lleno, a la mitad, vacío con restos
-  rena_normal/risa/parpadeo/trompita.png, oco_nervioso/tranquilo/parpadeo/trompita.png    los bustos
+  mesa.png               la mesa redonda de mármol vista desde la silla de Rena (el borde de enfrente le tapa
+                         la cintura a Oco), con velas, vasos, cubiertos, panera y aceitera
+  plato_fideos_0/1/2.png          60x26: el plato de Oco, del otro lado (lleno, a la mitad, vacío con restos)
+  plato_noquis_cerca_0/1/2.png    170x70: el plato de Rena, en primer plano
+  plato_noquis_0/1/2.png          60x26: (extra) los ñoquis en chico, por si hacen falta
   nube_chica.png, nube_grande.png, nube_oscura.png, nube_puf.png (4 cuadros de 96x50)
   luz.png (2 cuadros de 7x9), brillo.png (9x9), halo.png (extra, 33x33)
   cena.json              puntos de cuelgue de las luces y posiciones
-  preview_cena.png       el final (todas las luces) x2;  preview_cena_inicio.png  el arranque x2
+  preview_cena_frente.png         el arranque, x2;  preview_cena_frente_final.png  con todas las luces, x2
 
 Las fotos de referencia (privadas) están en arte/referencias/puerto_madero/parolaccia_*.jpg.
-Luz: ámbar desde abajo (la vela de la mesa) y del costado; sombras azuladas/violáceas.
+Luz: ámbar desde abajo (las velas de la mesa) y del costado; sombras azuladas/violáceas.
 
 Uso:  python3 arte/fuentes/cena_puerto_madero.py
 """
@@ -34,13 +41,16 @@ SALIDA = RAIZ / "escenarios" / "puerto_madero" / "cena"
 W, H = 480, 270
 
 # ----------------------------------------------------------------------------- posiciones
-POS_RENA = (180, 206)            # centro de la base del busto (la fila de abajo queda en y-1)
-POS_OCO = (300, 206)
-PLATO_RENA = (176, 214)          # centro del plato
-PLATO_OCO = (304, 214)
-MESA_E = (240, 296, 340, 100)    # elipse del tablero: cx, cy, rx, ry
-VELA = (240, 236)
-FAROL = (463, 104)
+FIGURAS = RAIZ / "escenarios" / "cena" / "figuras"
+ESQ_OCO = (140, 0)               # esquina de las capas mesa_oco_*.png (200x210); la cabeza queda en (240, 74)
+CAPAS_OCO = ("cuerpo_madero", "cabeza", "ojos_vos", "cejas", "boca_sonrisa")
+PLATO_OCO = (240, 203)           # centro del plato de fideos (60x26), del otro lado de la mesa
+PLATO_RENA = (240, 250)          # centro del plato de ñoquis de primer plano (170x70; se corta abajo)
+MESA_E = (240, 286, 300, 98)     # elipse del tablero: cx, cy, rx, ry (el borde de enfrente queda en y = 188)
+VELA = (158, 216)
+VELA_2 = (330, 212)
+FAROL = (463, 128)
+TECHO = 108                      # la cornisa del galpón: arriba queda el cielo, detrás de la cabeza de Oco
 
 # ----------------------------------------------------------------------------- paletas
 CIELO = tn("#0c1030", "#11173a", "#182046", "#202a54", "#2a3462", "#363c6c")
@@ -61,22 +71,9 @@ PASTA = tn("#b08030", "#dcb458", "#f2d484", "#fff0b8")
 ALBA = tn("#2f5240", "#4f8a4a", "#86b85e")
 OSC = c("#2e1f1f")
 CONT = c("#3a2226")
-# piel, pelo y ropa (los de los sprites y de figuras_grandes.py)
-PIEL0, PIEL1, PIEL2, PIEL3 = c("#ffe6c8"), c("#f6d0b0"), c("#e3a88e"), c("#bf7f74")
-PIELF = c("#c9989c")                                                               # sombra fría de la piel
-PECA, RUBOR, RUBOR2 = c("#dc9a7a"), c("#f4a898"), c("#ee8f88")
-LAB0, LAB1, LAB2 = c("#7a3a3c"), c("#a04c4a"), c("#d47a74")
-DIENTE, DIENTE2 = c("#fff8e8"), c("#dcd0c4")
-PEST = c("#3a2420")
-RP = tn("#5e2a1c", "#8a3c22", "#b85a2c", "#d87c40", "#f0a45c", "#ffc884")         # cobrizo de Rena
-OP = tn("#1e1416", "#33201e", "#4c2e24", "#6e442e", "#96643c")                     # castaño oscuro de Oco
-IRIS_R, IRIS_O = c("#8a5a2c"), c("#5a3a20")
-CEJA_R, CEJA_O = c("#8a5030"), c("#33201e")
-BO = tn("#3c1830", "#5a2030", "#7c2e3a", "#9a4046", "#b85a54", "#d47c62")         # gamuza bordó
-AM = tn("#8f6420", "#bf8a26", "#e0aa34", "#f6c850", "#ffe08a")                     # top mostaza
-CAM = tn("#7e7694", "#aaa0b0", "#d4c8bc", "#efe6d2", "#fffaea", "#ffe9b0")        # camisa crema
-ORO = tn("#a8742c", "#f2c14e", "#fff1c1")
-PERLA = tn("#b8a8b0", "#efe6dc", "#ffffff")
+PIEL2 = c("#e3a88e")
+DIENTE = c("#fff8e8")
+OP = tn("#1e1416", "#33201e", "#4c2e24", "#6e442e", "#96643c")                     # castaños de la gente de lejos
 NUBE = tn("#6a6090", "#bdb4d6", "#dcd5ec", "#efeaf8", "#fbf9ff")
 NUBE_O = tn("#2c2a40", "#4a4862", "#62607c", "#7c7a96", "#9a98b2")
 LUZ = tn("#c9742a", "#e8902a", "#f5b040", "#ffd35e", "#fff8dc")
@@ -196,27 +193,38 @@ def ancho_texto(txt):
 # ============================================================================= EL ÁRBOL
 # Ramas: (puntos, grosor al nacer, grosor en la punta). El tronco sube por la derecha y abre hacia la izquierda.
 RAMAS = [
-    ([(396, 104), (340, 74), (270, 60), (200, 54), (130, 46), (72, 32), (20, 24), (-6, 19)], 10, 3),
-    ([(393, 104), (362, 52), (310, 30), (250, 20), (180, 14), (120, 10), (70, 4)], 9, 2.5),
+    ([(396, 104), (340, 70), (290, 40), (240, 26), (190, 30), (130, 40), (72, 32), (20, 24), (-6, 19)], 10, 3),
+    ([(393, 104), (362, 48), (310, 22), (250, 10), (180, 8), (120, 8), (70, 4)], 9, 2.5),
     ([(398, 104), (432, 70), (476, 48), (486, 44)], 8, 3.5),
-    ([(300, 65), (262, 70), (232, 72)], 4, 2),
-    ([(310, 30), (292, 12), (282, -2)], 4, 2),
+    ([(318, 55), (303, 68), (294, 80)], 4, 2),                 # dos ramitas que bajan a los lados de la cabeza de Oco
+    ([(180, 31), (175, 50), (184, 63)], 4, 2),
+    ([(310, 22), (292, 8), (282, -2)], 4, 2),
     ([(432, 70), (452, 88), (474, 95)], 4.5, 2),
-    ([(250, 20), (226, 33), (204, 37)], 3.5, 2),
-    ([(200, 54), (172, 40), (150, 31)], 3.5, 2),
-    ([(362, 52), (384, 30), (398, 8)], 5, 2.5),
-    ([(340, 74), (322, 50), (318, 42)], 3.5, 2),
+    ([(362, 48), (384, 28), (398, 8)], 5, 2.5),
     ([(72, 32), (48, 44), (30, 47)], 3, 2),
 ]
 # Guirnaldas: cables que cuelgan de rama a rama (A, B, panza, cuántas luces).
 GUIRNALDAS = [
-    ((20, 24), (72, 32), 8, 3), ((72, 32), (130, 46), 6, 3), ((130, 46), (200, 54), 5, 4),
-    ((200, 54), (270, 60), 8, 3), ((270, 60), (340, 74), 5, 3), ((340, 74), (396, 101), 5, 2),
-    ((120, 10), (180, 14), 7, 3), ((180, 14), (250, 20), 8, 3), ((250, 20), (310, 30), 8, 3),
-    ((310, 30), (362, 52), 6, 3), ((399, 100), (432, 70), 5, 2), ((432, 70), (476, 48), 7, 3),
+    ((20, 24), (72, 32), 8, 3), ((72, 32), (130, 40), 7, 3), ((130, 40), (190, 30), 9, 3),
+    ((190, 30), (240, 26), 5, 2), ((240, 26), (290, 40), 5, 2), ((290, 40), (340, 70), 6, 3),
+    ((340, 70), (396, 101), 5, 2),
+    ((120, 8), (180, 8), 7, 3), ((180, 8), (250, 10), 7, 3), ((250, 10), (310, 22), 7, 3),
+    ((310, 22), (362, 48), 6, 3), ((399, 100), (432, 70), 5, 2), ((432, 70), (476, 48), 7, 3),
 ]
 # Luces que cuelgan derecho de una ramita: (x, y de la rama, largo del cablecito)
-COLGANTES = [(258, 71, 4), (236, 73, 5), (453, 90, 4), (470, 96, 3), (210, 37, 5), (158, 35, 5), (386, 30, 6)]
+COLGANTES = [(302, 69, 5), (294, 81, 4), (175, 51, 5), (184, 64, 4), (453, 90, 4), (470, 96, 3), (386, 28, 6),
+             (40, 46, 4)]
+
+
+def tapa_oco():
+    """Máscara de lo que tapa la figura de Oco (cuerpo + cabeza), para no colgarle luces atrás."""
+    m = np.zeros((H, W), bool)
+    for k in ("cuerpo_madero", "cabeza"):
+        f = FIGURAS / ("mesa_oco_%s.png" % k)
+        if f.exists():
+            a = np.array(Image.open(f).convert("RGBA"))[:, :, 3] > 0
+            m[ESQ_OCO[1]:ESQ_OCO[1] + a.shape[0], ESQ_OCO[0]:ESQ_OCO[0] + a.shape[1]] |= a
+    return m
 
 
 def puntos_de_luz():
@@ -235,8 +243,10 @@ def puntos_de_luz():
     for (x, y, largo) in COLGANTES:
         cables.append([(x, y), (x, y + largo)])
         luces.append([x, y + largo + 1])
+    tapa = tapa_oco()                                                # las que quedarían detrás de la cabeza, afuera
+    luces = [q for q in luces if not tapa[max(0, q[1] - 2):q[1] + 12, max(0, q[0] - 6):q[0] + 7].any()]
     # orden: cada luz nueva es la más lejana de las ya prendidas, así el árbol se llena parejo
-    orden = [min(range(len(luces)), key=lambda i: abs(luces[i][0] - 250) + abs(luces[i][1] - 60))]
+    orden = [min(range(len(luces)), key=lambda i: abs(luces[i][0] - 300) + abs(luces[i][1] - 70))]
     while len(orden) < len(luces):
         resto = [i for i in range(len(luces)) if i not in orden]
         orden.append(max(resto, key=lambda i: min(math.hypot(luces[i][0] - luces[j][0],
@@ -279,6 +289,7 @@ def capa_hojas(img, sem, umbral, tonos, cerca_rama, luz, fuerza=1.0, evitar=None
     campo = 0.5 * ruido(W, H, 28, sem) + 0.32 * ruido(W, H, 11, sem + 1) + 0.18 * ruido(W, H, 4, sem + 2)
     # hasta dónde cuelga la copa: corta arriba de las cabezas y baja a la derecha, alrededor del tronco
     fondo_copa = 88 + 26 * np.clip((XX - 345) / 60.0, 0, 1) - 6 * np.clip((XX - 440) / 40.0, 0, 1)
+    fondo_copa = fondo_copa - 50 * np.exp(-((XX - 240) / 62.0) ** 2)      # el arco sobre la cabeza de Oco
     cubre = np.clip((fondo_copa - YY) / 20.0, 0, 1)
     v = campo + 0.5 * (cubre - 1) + 0.14 * cerca_rama * fuerza
     if evitar is not None:
@@ -319,11 +330,29 @@ def arbol(img, encendido):
 
 # ============================================================================= EL FONDO
 def cielo():
-    img = de_arr(degradado(np.clip(YY / 120.0, 0, 1), CIELO))
+    img = de_arr(degradado(np.clip(YY / 125.0, 0, 1), CIELO))
     R = np.random.RandomState(3)
-    for _ in range(70):
-        x, y = R.randint(0, W), R.randint(0, 110)
+    for _ in range(90):
+        x, y = R.randint(0, W), R.randint(0, 104)
         P(img, x, y, ESTRELLA[min(2, int(R.rand() ** 2 * 3))])
+    for (x, y) in ((206, 50), (284, 58), (196, 84), (300, 92), (160, 70)):     # las que se ven al lado de Oco
+        P(img, x, y, ESTRELLA[2])
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            P(img, x + dx, y + dy, ESTRELLA[0])
+    # las torres de Puerto Madero, lejos, con las ventanitas prendidas
+    torre = tn("#141a3c", "#1b2248", "#262e58")
+    for i, (x0, x1, y0) in enumerate(((120, 142, 70), (150, 176, 52), (182, 204, 66), (268, 290, 48), (296, 326, 72),
+                                      (340, 360, 58), (420, 446, 64), (30, 58, 74), (66, 84, 60))):
+        rect(img, x0, y0, x1, TECHO, torre[i % 2])
+        rect(img, x1 - 3, y0, x1, TECHO, torre[2])
+        rect(img, x0 + 3, y0 - 4, x0 + 8, y0, torre[i % 2])
+        for y in range(y0 + 4, TECHO - 2, 4):
+            for x in range(x0 + 2, x1 - 1, 3):
+                r = R.rand()
+                if r < 0.30:
+                    P(img, x, y, VENT[2] if r < 0.2 else c("#8a7a6a"))
+                    if r < 0.07:
+                        P(img, x, y + 1, VENT[1])
     return img
 
 
@@ -359,26 +388,26 @@ def lejos():
     """Todo lo que queda fuera de foco: el galpón de ladrillo, las otras mesas, la gente. Se dibuja nítido,
     se desenfoca y se vuelve a reducir a pocos tonos planos."""
     F = cielo()
-    pared = degradado(np.clip((YY - 78) / 110.0 + 0.16 + 0.22 * np.exp(-np.hypot(XX - 430, YY - 150) / 90.0)
+    pared = degradado(np.clip((YY - TECHO + 6) / 100.0 + 0.16 + 0.22 * np.exp(-np.hypot(XX - 430, YY - 150) / 90.0)
                               + (ruido(W, H, 14, 5) - 0.5) * 0.2, 0, 1), LAD)
     a = np.array(F)
-    m = YY >= 84
+    m = YY >= TECHO
     a[m] = pared[m]
     F = Image.fromarray(a, "RGBA")
-    rect(F, 0, 84, W - 1, 86, LAD[4])                                     # cornisa
-    rect(F, 0, 87, W - 1, 88, LAD[0])
+    rect(F, 0, TECHO, W - 1, TECHO + 2, LAD[4])                           # cornisa
+    rect(F, 0, TECHO + 3, W - 1, TECHO + 4, LAD[0])
     for x in (336, 398, 474):                                             # pilastras
-        rect(F, x, 89, x + 7, 176, LAD[2])
-    ventana_arco(F, 240, 102, 146, 13, 1.0)
-    ventana_arco(F, 366, 100, 142, 13, 0.9)
-    ventana_arco(F, 436, 100, 142, 13, 1.0)
-    ventana_arco(F, 60, 100, 142, 13, 0.6)
-    ventana_arco(F, 150, 100, 142, 13, 0.0)
+        rect(F, x, TECHO + 5, x + 7, 176, LAD[2])
+    ventana_arco(F, 312, 118, 150, 11, 1.0)
+    ventana_arco(F, 366, 118, 150, 11, 0.9)
+    ventana_arco(F, 436, 118, 150, 11, 1.0)
+    ventana_arco(F, 30, 118, 150, 11, 0.6)
+    ventana_arco(F, 160, 118, 150, 11, 0.0)
     # el toldo del restaurante con su fila de lucecitas
-    poli(F, [(344, 146), (W, 146), (W, 156), (344, 154)], c("#1c3a34"))
-    rect(F, 344, 146, W - 1, 147, c("#2f5a4a"))
-    for x in range(348, W, 7):
-        rect(F, x, 157, x + 1, 158, VENT[3])
+    poli(F, [(296, 154), (W, 154), (W, 163), (296, 161)], c("#1c3a34"))
+    rect(F, 296, 154, W - 1, 155, c("#2f5a4a"))
+    for x in range(300, W, 7):
+        rect(F, x, 164, x + 1, 165, VENT[3])
     # el piso de la terraza
     piso = degradado(np.clip((YY - 168) / 110.0 + 0.25 * np.exp(-np.hypot(XX - 240, (YY - 220) * 2) / 160.0), 0, 1), PISO)
     a = np.array(F)
@@ -396,20 +425,20 @@ def lejos():
     persona_lejos(F, 424, 188, OP[2], c("#3a4468"))
     persona_lejos(F, 456, 190, c("#c9a060"), c("#a84a50"))
     mesa_lejos(F, 440, 190, 20)
-    persona_lejos(F, 232, 178, OP[1], c("#e8dcc0"))
-    persona_lejos(F, 250, 178, c("#7a4a30"), c("#3f5a4a"))
-    mesa_lejos(F, 241, 181, 15)
+    persona_lejos(F, 322, 180, OP[1], c("#e8dcc0"))
+    persona_lejos(F, 346, 180, c("#7a4a30"), c("#3f5a4a"))
+    mesa_lejos(F, 334, 183, 15)
     persona_lejos(F, 36, 186, c("#5a3a2a"), c("#7a5a8a"))
     persona_lejos(F, 84, 188, OP[1], c("#d8c8b0"))
     mesa_lejos(F, 60, 190, 22)
-    persona_lejos(F, 118, 172, c("#2a2026"), c("#fff4e0"))                # un mozo de camisa blanca
+    persona_lejos(F, 150, 176, c("#2a2026"), c("#fff4e0"))                # un mozo de camisa blanca
     # el farol de pared
     rect(F, FAROL[0] - 1, FAROL[1] - 14, FAROL[0] + 1, FAROL[1] - 6, c("#1e1620"))
     rect(F, FAROL[0] - 4, FAROL[1] - 6, FAROL[0] + 4, FAROL[1] + 6, VENT[3])
     rect(F, FAROL[0] - 5, FAROL[1] - 7, FAROL[0] + 5, FAROL[1] - 6, c("#1e1620"))
     F = F.filter(ImageFilter.GaussianBlur(1.5))
     F = F.convert("RGB").quantize(56, dither=Image.Dither.NONE).convert("RGBA")
-    F.paste(cielo().crop((0, 0, W, 81)), (0, 0))
+    F.paste(cielo().crop((0, 0, W, TECHO - 2)), (0, 0))
     return F
 
 
@@ -419,8 +448,8 @@ def bokeh(img):
     R = np.random.RandomState(12)
     discos = [(452, 132, 9, VENT[1], .16), (476, 120, 6, VENT[2], .15), (418, 126, 5, VENT[1], .13),
               (446, 160, 7, c("#ff9a6a"), .13), (474, 172, 5, VENT[2], .14), (372, 158, 6, VENT[1], .12),
-              (410, 168, 4, VENT[3], .14), (356, 128, 4, VENT[2], .12), (430, 96, 4, VENT[2], .12),
-              (240, 160, 6, VENT[2], .13), (228, 150, 3, VENT[3], .13), (252, 146, 4, c("#ff9a6a"), .12),
+              (410, 168, 4, VENT[3], .14), (356, 132, 4, VENT[2], .12), (430, 120, 4, VENT[2], .12),
+              (306, 170, 6, VENT[2], .13), (180, 160, 3, VENT[3], .13), (296, 142, 4, c("#ff9a6a"), .12),
               (30, 160, 6, VENT[1], .12), (96, 168, 5, VENT[2], .12), (14, 178, 4, VENT[3], .12),
               (128, 158, 4, c("#ff9a6a"), .12), (470, 200, 6, VENT[1], .1), (12, 208, 5, VENT[1], .1)]
     for (x, y, r, col, f) in discos:
@@ -433,9 +462,9 @@ def bokeh(img):
 
 
 # La sombrilla: como en la foto, se le ve la panza con las varillas.
-S_CUBO = (112, 86)
-S_CERCA = [(-30, 120), (40, 137), (150, 143), (262, 132), (340, 106)]
-S_LEJOS = [(340, 106), (226, 79), (110, 54), (28, 63), (-30, 80)]
+S_CUBO = (78, 92)
+S_CERCA = [(-44, 124), (6, 140), (90, 146), (172, 136), (226, 114)]
+S_LEJOS = [(226, 114), (156, 86), (76, 62), (16, 70), (-44, 86)]
 
 
 def sombrilla():
@@ -476,7 +505,7 @@ def sombrilla():
     rect(L, S_CUBO[0] + 1, S_CUBO[1] + 26, S_CUBO[0] + 1, 232, c("#8a6444"))
     rect(L, S_CUBO[0] - 2, S_CUBO[1] - 2, S_CUBO[0] + 2, S_CUBO[1] + 1, c("#33262a"))
     rect(L, corredera[0] - 2, corredera[1] - 1, corredera[0] + 2, corredera[1] + 2, c("#33262a"))
-    rect(L, 109, 50, 111, 53, c("#33262a"))                              # el pompón de la punta
+    rect(L, 75, 58, 77, 61, c("#33262a"))                              # el pompón de la punta
     return contornear(L, c("#33262a"))
 
 
@@ -500,28 +529,92 @@ def borde_mesa(x):
     return cy - ry * math.sqrt(max(0.0, 1 - ((x + .5 - cx) / rx) ** 2))
 
 
-def vaso(M, x, yb):
+def vaso(M, x, yb, mw=3, alto=15):
     """Vaso de agua: vidrio casi transparente, el agua azulada y un reflejo ámbar del lado de la vela."""
-    lado = 1 if x < VELA[0] else -1
-    for y in range(yb - 15, yb + 1):
-        t = (yb - y) / 15.0
-        mw = 3 + (1 if t > 0.35 else 0)
-        for dx in range(-mw, mw + 1):
-            if y >= yb - 10:
-                col = alfa(c("#8fb4c8"), 150) if y > yb - 10 else alfa(c("#d8eef4"), 210)
+    lado = 1 if x < 240 else -1
+    agua = int(alto * 0.66)
+    for y in range(yb - alto, yb + 1):
+        t = (yb - y) / float(alto)
+        w = mw + (1 if t > 0.35 else 0)
+        for dx in range(-w, w + 1):
+            if y >= yb - agua:
+                col = alfa(c("#8fb4c8"), 150) if y > yb - agua else alfa(c("#d8eef4"), 210)
             else:
                 col = alfa(c("#e8f4f4"), 60)
-            if abs(dx) == mw:
+            if abs(dx) == w:
                 col = alfa(c("#f4fbfa"), 200)
             P(M, x + dx, y, col)
-    fila(M, x, yb, -3, 3, -15, alfa(c("#ffffff"), 220))
-    fila(M, x, yb, -2, 2, 0, alfa(c("#c4d8dc"), 230))
-    fila(M, x, yb, -3, 3, 1, alfa(c("#5a4a60"), 150))
-    for y in range(yb - 12, yb - 2):
-        P(M, x - 2 * lado, y, alfa(c("#ffffff"), 230))
-    for y in range(yb - 8, yb - 1):
-        P(M, x + 2 * lado, y, alfa(c("#ffc878"), 220))
-    P(M, x + 2 * lado, yb - 9, alfa(c("#fff2c8"), 255))
+    fila(M, x, yb, -mw, mw, -alto, alfa(c("#ffffff"), 220))
+    fila(M, x, yb, -mw + 1, mw - 1, 0, alfa(c("#c4d8dc"), 230))
+    fila(M, x, yb, -mw, mw, 1, alfa(c("#5a4a60"), 150))
+    for y in range(yb - alto + 3, yb - 2):
+        P(M, x - (mw - 1) * lado, y, alfa(c("#ffffff"), 230))
+    for y in range(yb - agua + 2, yb - 1):
+        P(M, x + (mw - 1) * lado, y, alfa(c("#ffc878"), 220))
+        if mw > 4:
+            P(M, x + (mw - 2) * lado, y, alfa(c("#ffe2a8"), 170))
+    P(M, x + (mw - 1) * lado, yb - agua + 1, alfa(c("#fff2c8"), 255))
+
+
+def cubierto_cerca(M, tipo, a, b):
+    """Los cubiertos de Rena, en primer plano: de `a` (la punta, lejos) a `b` (el mango, que se va de la pantalla)."""
+    plata = tn("#7c7684", "#b8b4bc", "#dedbde", "#fbf9f4")
+    T = capa()
+    ax, ay = a
+    bx, by = b
+    n = by - ay
+    for i in range(n + 1):
+        t = i / float(n)
+        x = ax + (bx - ax) * t
+        y = ay + i
+        if tipo == "tenedor":
+            if t < 0.20:                                                  # los dientes
+                for dx in (-3, -1, 1, 3):
+                    P(T, x + dx, y, plata[3] if dx < 0 else plata[2])
+            elif t < 0.30:
+                fila(T, int(round(x)), y, -3, 3, 0, plata[2])
+                fila(T, int(round(x)), y, -3, -1, 0, plata[3])
+            elif t < 0.38:
+                fila(T, int(round(x)), y, -2, 2, 0, plata[2])
+            else:
+                w = 1 if t < 0.7 else 2
+                fila(T, int(round(x)), y, -w, w, 0, plata[2])
+                P(T, x - w, y, plata[3])
+                P(T, x + w, y, plata[1])
+        else:
+            if t < 0.52:                                                  # la hoja
+                w = 1 + (2 if t > 0.06 else 0 if t < 0.02 else 1)
+                fila(T, int(round(x)), y, -w + 1, w, 0, plata[2])
+                P(T, x - w + 1, y, plata[3])
+                P(T, x + w, y, plata[1])
+            else:
+                w = 2
+                fila(T, int(round(x)), y, -w, w, 0, plata[1])
+                P(T, x - w, y, plata[2])
+                P(T, x, y, plata[2])
+    a_ = np.array(T)[:, :, 3] > 0
+    M.paste(mezcla(M, correr(a_, 3, 2) & (np.array(M)[:, :, 3] > 0), (104, 70, 110), 0.3))
+    M.alpha_composite(contornear(T, c("#4a3a44")))
+
+
+def vela(M, vx, vy, dentro):
+    """Un vasito ámbar con su llama y su charco de luz sobre el mármol."""
+    for r, al in ((30, 26), (20, 34), (11, 46)):
+        m = dentro & (((XX - vx) / r) ** 2 + ((YY - vy - 2) / (r * 0.34)) ** 2 <= 1)
+        M.paste(mezcla(M, m, (255, 226, 150), al / 255.0 * 1.6))
+    elipse(M, vx + .5, vy + 6, 9, 2.6, alfa(c("#6a4a58"), 110))
+    rect(M, vx - 6, vy - 7, vx + 6, vy + 5, c("#7a3a24"))                 # el vasito ámbar
+    rect(M, vx - 5, vy - 7, vx + 5, vy + 4, c("#e8902a"))
+    rect(M, vx - 4, vy - 6, vx + 4, vy + 3, c("#ffb640"))
+    rect(M, vx - 3, vy - 4, vx + 3, vy + 2, c("#ffd978"))
+    rect(M, vx - 2, vy - 2, vx + 2, vy + 2, c("#fff2b8"))
+    rect(M, vx - 1, vy - 1, vx + 1, vy + 1, c("#fffbe6"))
+    rect(M, vx - 5, vy - 8, vx + 5, vy - 8, c("#fff2c8"))
+    rect(M, vx - 4, vy + 5, vx + 4, vy + 5, c("#a85a2a"))
+    rect(M, vx - 4, vy - 5, vx - 4, vy + 1, c("#ffe9a8"))                 # reflejo del vidrio
+    px(M, vx, vy, [(0, -12), (0, -11), (0, -10), (1, -10), (0, -9)], c("#fffbe6"))    # la llama
+    px(M, vx, vy, [(0, -14), (0, -13), (-1, -11), (1, -11), (-1, -10), (-1, -9), (1, -9)], c("#ffc04a"))
+    px(M, vx, vy, [(1, -12), (-1, -12)], c("#f5903a"))
 
 
 def cubierto(M, x, y0, y1, tipo, incl):
@@ -612,7 +705,8 @@ def mesa():
     dentro = ((XX + .5 - cx) / rx) ** 2 + ((YY + .5 - cy) / ry) ** 2 <= 1
     n1 = ruido(W, H * 3, 34, 11)[::3]
     n2 = ruido(W, H * 3, 10, 12)[::3]
-    pozo = 1 - np.hypot((XX - VELA[0]) / 250.0, (YY - VELA[1]) / 62.0)
+    pozo = 1 - np.minimum(np.hypot((XX - VELA[0]) / 230.0, (YY - VELA[1]) / 60.0),
+                          np.hypot((XX - VELA_2[0]) / 230.0, (YY - VELA_2[1]) / 60.0))
     v = 0.60 + 0.26 * np.clip(pozo, -1.2, 1) + (n1 - 0.5) * 0.24 + (n2 - 0.5) * 0.12
     a = degradado(np.clip(v, 0, 1), MARMOL)
     a[~dentro] = 0
@@ -620,7 +714,7 @@ def mesa():
     M = mezcla(M, dentro & (n2 > 0.66), (150, 138, 150), 0.16)            # nubes grises del mármol
     R = np.random.RandomState(8)
     for k in range(20):                                                   # las vetas
-        x, y = R.uniform(-20, W), R.uniform(198, H)
+        x, y = R.uniform(-20, W), R.uniform(190, H)
         ang = R.uniform(-0.55, 0.55) + (math.pi if R.rand() < .5 else 0)
         col = VETA[k % 3]
         for i in range(R.randint(30, 120)):
@@ -631,15 +725,15 @@ def mesa():
                 P(M, x, y, col)
                 if k % 5 == 0 and R.rand() < 0.5:
                     P(M, x, y + 1, VETA[2])
-    # sombra de los dos sobre el borde del mármol y de los platos (violácea)
+    # la sombra de Oco sobre el borde del mármol y las de los platos (violáceas)
     edge = np.vectorize(borde_mesa)(XX[0])[None, :]
     prof = YY - edge
-    for (px0, px1) in ((POS_RENA[0] - 44, POS_RENA[0] + 46), (POS_OCO[0] - 50, POS_OCO[0] + 50)):
-        M = mezcla(M, dentro & (XX >= px0) & (XX <= px1) & (prof < 7), (104, 70, 104), 0.2)
-        M = mezcla(M, dentro & (XX >= px0 + 3) & (XX <= px1 - 3) & (prof < 4), (104, 70, 104), 0.2)
-    for (px_, py_), dx in ((PLATO_RENA, -3), (PLATO_OCO, 3)):
-        m = dentro & (((XX - px_ - dx) / 31.0) ** 2 + ((YY - py_ - 4) / 10.5) ** 2 <= 1)
-        M = mezcla(M, m, (104, 70, 110), 0.3)
+    M = mezcla(M, dentro & (XX >= 186) & (XX <= 294) & (prof < 8), (104, 70, 104), 0.2)
+    M = mezcla(M, dentro & (XX >= 190) & (XX <= 290) & (prof < 4), (104, 70, 104), 0.2)
+    m = dentro & (((XX - PLATO_OCO[0]) / 31.0) ** 2 + ((YY - PLATO_OCO[1] - 4) / 10.5) ** 2 <= 1)
+    M = mezcla(M, m, (104, 70, 110), 0.3)
+    m = dentro & (((XX - PLATO_RENA[0]) / 88.0) ** 2 + ((YY - PLATO_RENA[1] - 10) / 31.0) ** 2 <= 1)
+    M = mezcla(M, m, (104, 70, 110), 0.3)
     # el canto de la mesa: un filo de luz y el contorno
     a = np.array(M)
     filo = dentro & ~correr(dentro, 0, 1)
@@ -647,34 +741,21 @@ def mesa():
     a[correr(filo, 0, 1) & dentro] = MARMOL[4]
     a[correr(filo, 0, -1) & ~dentro] = c("#4a2f2a")
     M = Image.fromarray(a, "RGBA")
-    # la vela: un vasito ámbar con su charco de luz
-    for r, al in ((30, 26), (20, 34), (11, 46)):
-        m = dentro & (((XX - VELA[0]) / r) ** 2 + ((YY - VELA[1] - 2) / (r * 0.34)) ** 2 <= 1)
-        M = mezcla(M, m, (255, 226, 150), al / 255.0 * 1.6)
-    vx, vy = VELA
-    elipse(M, vx + .5, vy + 6, 9, 2.6, alfa(c("#6a4a58"), 110))
-    rect(M, vx - 6, vy - 7, vx + 6, vy + 5, c("#7a3a24"))                 # el vasito ámbar
-    rect(M, vx - 5, vy - 7, vx + 5, vy + 4, c("#e8902a"))
-    rect(M, vx - 4, vy - 6, vx + 4, vy + 3, c("#ffb640"))
-    rect(M, vx - 3, vy - 4, vx + 3, vy + 2, c("#ffd978"))
-    rect(M, vx - 2, vy - 2, vx + 2, vy + 2, c("#fff2b8"))
-    rect(M, vx - 1, vy - 1, vx + 1, vy + 1, c("#fffbe6"))
-    rect(M, vx - 5, vy - 8, vx + 5, vy - 8, c("#fff2c8"))
-    rect(M, vx - 4, vy + 5, vx + 4, vy + 5, c("#a85a2a"))
-    rect(M, vx - 4, vy - 5, vx - 4, vy + 1, c("#ffe9a8"))                 # reflejo del vidrio
-    px(M, vx, vy, [(0, -12), (0, -11), (0, -10), (1, -10), (0, -9)], c("#fffbe6"))    # la llama
-    px(M, vx, vy, [(0, -14), (0, -13), (-1, -11), (1, -11), (-1, -10), (-1, -9), (1, -9)], c("#ffc04a"))
-    px(M, vx, vy, [(1, -12), (-1, -12)], c("#f5903a"))
-    panera(M, 76, 243)
-    aceitera(M, 408, 240)
-    # vasos y cubiertos
-    for (x, yb) in ((228, 210), (356, 211)):
-        elipse(M, x + (-5 if x < VELA[0] else 5), yb + 1.5, 6, 2, alfa(c("#5a4a70"), 90))
-        vaso(M, x, yb)
-    cubierto(M, 138, 206, 224, "tenedor", 2)
-    cubierto(M, 213, 205, 222, "cuchillo", -1)
-    cubierto(M, 266, 205, 222, "tenedor", 1)
-    cubierto(M, 341, 206, 224, "cuchillo", -2)
+    vela(M, VELA[0], VELA[1], dentro)
+    vela(M, VELA_2[0], VELA_2[1], dentro)
+    # del lado de Oco: su vaso y sus cubiertos, chicos
+    elipse(M, 290, 203.5, 6, 2, alfa(c("#5a4a70"), 90))
+    vaso(M, 287, 202)
+    cubierto(M, 204, 195, 211, "tenedor", 1)
+    cubierto(M, 276, 195, 211, "cuchillo", -1)
+    # en el medio: la panera y la aceitera
+    panera(M, 66, 246)
+    aceitera(M, 416, 238)
+    # del lado de Rena, en primer plano: su vaso y sus cubiertos, grandes
+    elipse(M, 398, 263, 13, 4, alfa(c("#5a4a70"), 90))
+    vaso(M, 390, 261, 7, 30)
+    cubierto_cerca(M, "tenedor", (140, 226), (128, 274))
+    cubierto_cerca(M, "cuchillo", (341, 226), (353, 274))
     return M
 
 
@@ -771,6 +852,124 @@ def plato_noquis(estado):
     return contornear(L, c("#4a2f2a"))
 
 
+def noqui_grande(L, x, y, v=0):
+    """Un ñoqui de primer plano (14x10), con las rayitas del tenedor."""
+    elipse(L, x + 7, y + 5.6, 7, 4.8, c("#a8782c"))
+    elipse(L, x + 7, y + 5, 7, 4.6, PASTA[1])
+    elipse(L, x + 6.5, y + 4.4, 6, 3.8, PASTA[2])
+    elipse(L, x + 5.5, y + 3.2, 3.4, 1.7, PASTA[3])
+    for i in range(3):
+        x0 = x + 4 + i * 3
+        if v % 2:
+            px(L, 0, 0, [(x0, y + 3), (x0 + 1, y + 5), (x0 + 1, y + 7)], PASTA[1])
+        else:
+            px(L, 0, 0, [(x0 + 1, y + 3), (x0, y + 5), (x0, y + 7)], PASTA[1])
+
+
+def albahaca_grande(L, x, y, v=0):
+    g = [".cmm...", "cmlmmc.", ".cmmlmc", "..ccmc."] if v == 0 else ["..cmmc.", ".cmlmmc", "cmmlmc.", ".ccc..."]
+    for j, f in enumerate(g):
+        for i, ch in enumerate(f):
+            if ch != ".":
+                P(L, x + i, y + j, {"c": ALBA[0], "m": ALBA[1], "l": ALBA[2]}[ch])
+
+
+def plato_noquis_cerca(estado):
+    """El plato de Rena, en primer plano (170x70): 0 lleno, 1 a la mitad, 2 vacío con restos."""
+    w, h = 170, 70
+    cx, cy = 85, 40
+    L = capa(w, h)
+    elipse(L, cx, cy + 1.5, 84, 28.5, LOZA[0])
+    elipse(L, cx, cy, 84, 27.6, LOZA[2])
+    yy, xx = np.mgrid[0:h, 0:w]
+    a = np.array(L)
+    fuera = ((xx + .5 - cx) / 84.0) ** 2 + ((yy + .5 - cy) / 27.6) ** 2 <= 1
+    pozo = ((xx + .5 - cx) / 64.0) ** 2 + ((yy + .5 - cy - 1) / 19.5) ** 2 <= 1
+    ala = fuera & ~pozo
+    a[ala & (yy > cy + 6)] = LOZA[3]                                      # el ala, encendida por la vela del lado de abajo
+    a[ala & (yy < cy - 15)] = LOZA[1]
+    a[ala & (yy < cy - 22)] = LOZA[0]
+    a[pozo] = LOZA[2]
+    for k in (1, 2, 3):                                                   # la sombra del escalón del pozo
+        a[pozo & ~correr(pozo, 0, k) & ((k < 3) | ((xx > 45) & (xx < 125)))] = LOZA[1]
+    a[pozo & ~correr(pozo, 0, -1)] = LOZA[3]
+    a[ala & ~correr(ala, 0, 1) & (yy < cy)] = LOZA[3]                     # el filo del borde de atrás
+    L = Image.fromarray(a, "RGBA")
+    R = np.random.RandomState(20 + estado)
+
+    def charco(x, y, rx, ry):
+        elipse(L, x, y + 1, rx, ry, SALSA[0])
+        elipse(L, x, y, rx, ry, SALSA[1])
+        elipse(L, x - 2, y - 1, rx - 4, ry - 2.4, SALSA[2])
+        for _ in range(int(rx * 1.2)):
+            px_, py_ = x + R.uniform(-rx, rx) * .75, y + R.uniform(-ry, ry) * .65
+            col = SALSA[3] if R.rand() < .55 else SALSA[1]
+            P(L, px_, py_, col)
+            P(L, px_ + 1, py_, col)
+
+    def manchas(n):
+        for k in range(n):                                               # lo que dejó el tenedor
+            x, y = cx + R.uniform(-44, 44), cy + 1 + R.uniform(-10, 11)
+            ang = R.uniform(-0.5, 0.5)
+            for i in range(R.randint(10, 30)):
+                x += math.cos(ang) * 1.1
+                y += math.sin(ang) * 0.45
+                ang += R.normal(0, 0.12)
+                if ((x - cx) / 60.0) ** 2 + ((y - cy - 1) / 17.0) ** 2 < 1:
+                    P(L, x, y, SALSA[2] if (i + k) % 4 else SALSA[1])
+                    P(L, x, y + 1, SALSA[3] if k % 2 else SALSA[2])
+                    if k % 3 == 0:
+                        P(L, x, y + 2, SALSA[1])
+
+    def salsita(x, y):
+        px(L, x, y, [(0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (3, 1), (1, 2), (2, 2)], SALSA[2])
+        px(L, x, y, [(1, 0), (0, 1)], SALSA[3])
+        px(L, x, y, [(3, 1), (2, 2)], SALSA[1])
+
+    if estado == 0:
+        charco(cx, cy + 2, 55, 15)
+        filas_ = [(cy - 8, range(42, 122, 13)), (cy - 15, range(48, 116, 13)), (cy - 22, range(55, 108, 13)),
+                  (cy - 29, (64, 77, 90)), (cy - 35, (71, 84)), (cy - 1, range(36, 128, 13)), (cy + 6, range(43, 120, 13))]
+        k = 0
+        for (y, xs) in filas_:
+            for x in xs:
+                noqui_grande(L, x - 7 + (k * 5) % 3, y + (k * 3) % 2, k)
+                k += 1
+        for (x, y) in ((60, cy - 17), (88, cy - 26), (104, cy - 12), (74, cy - 5), (50, cy + 2), (112, cy + 3),
+                       (92, cy - 37), (66, cy - 30), (84, cy + 8), (120, cy - 4)):
+            salsita(x, y)
+        albahaca_grande(L, 78, cy - 34, 0)
+        albahaca_grande(L, 98, cy - 20, 1)
+        albahaca_grande(L, 56, cy - 8, 1)
+        for _ in range(26):                                               # el queso rallado
+            x, y = cx + R.uniform(-34, 34), cy - 12 + R.uniform(-22, 16)
+            if L.getpixel((int(x), int(y)))[3]:
+                P(L, x, y, DIENTE)
+                if R.rand() < .4:
+                    P(L, x + 1, y, DIENTE)
+    elif estado == 1:
+        charco(cx - 2, cy + 2, 52, 14)
+        manchas(7)
+        k = 0
+        for (y, xs) in ((cy - 10, (44, 57, 70)), (cy - 17, (51, 64)), (cy - 3, (38, 51, 64, 78)), (cy + 5, (46, 60))):
+            for x in xs:
+                noqui_grande(L, x - 7 + (k * 5) % 3, y + (k * 3) % 2, k)
+                k += 1
+        noqui_grande(L, 100, cy + 1, 1)                                   # uno que quedó suelto
+        for (x, y) in ((52, cy - 12), (66, cy - 6), (44, cy + 1), (104, cy + 3)):
+            salsita(x, y)
+        albahaca_grande(L, 58, cy - 20, 0)
+        for _ in range(10):
+            x, y = 56 + R.uniform(-18, 18), cy - 6 + R.uniform(-10, 10)
+            P(L, x, y, DIENTE)
+    else:
+        manchas(11)
+        albahaca_grande(L, 60, cy + 6, 1)
+        px(L, 0, 0, [(108, cy + 2), (109, cy + 2), (110, cy + 3), (96, cy - 6), (97, cy - 6)], PASTA[2])
+        px(L, 0, 0, [(74, cy + 9), (120, cy - 3), (50, cy - 2)], DIENTE)
+    return contornear(L, c("#4a2f2a"))
+
+
 def nido(L, cx, cy, rx, ry, sem):
     """Un nido de fideos: hebras en arco, las de arriba más claras."""
     yy, xx = np.mgrid[0:26, 0:60]
@@ -821,389 +1020,6 @@ def plato_fideos(estado):
         d.arc([34, 15, 41, 20], 0, 200, fill=PASTA[3])
         P(L, 27, 19, ALBA[1])
     return contornear(L, c("#4a2f2a"))
-
-
-# ============================================================================= LAS CARAS
-def ojo(L, ox, oy, ex, lado, iris, modo, dy=0):
-    """Un ojo centrado en ex (5 px de ancho). lado = +1 el de la derecha de quien mira, -1 el otro."""
-    oy = oy + dy
-    if modo == "abierto":
-        fila(L, ox, oy, ex - 2, ex + 2, -3, PEST)
-        P(L, ox + ex + 3 * lado, oy - 2, PEST)
-        fila(L, ox, oy, ex - 2, ex + 2, -2, DIENTE)
-        fila(L, ox, oy, ex - 2, ex + 2, -1, DIENTE)
-        for y in (-2, -1, 0):
-            fila(L, ox, oy, ex - 1, ex + 1, y, iris)
-        px(L, ox, oy, [(ex, -2), (ex, -1)], OSC)
-        P(L, ox + ex + 1, oy, c("#b88248"))                               # la vela le enciende el iris de abajo
-        P(L, ox + ex - 1, oy - 2, c("#ffffff"))
-        px(L, ox, oy, [(ex - 2, 0), (ex + 2, 0)], PIEL2)
-        fila(L, ox, oy, ex - 1, ex + 1, 1, PIEL2)
-    elif modo == "trompita":                                              # bien, bien abiertos
-        fila(L, ox, oy, ex - 2, ex + 2, -4, PEST)
-        P(L, ox + ex + 3 * lado, oy - 3, PEST)
-        P(L, ox + ex - 3 * lado, oy - 3, PEST)
-        for y in (-3, -2, -1, 0):
-            fila(L, ox, oy, ex - 2, ex + 2, y, DIENTE)
-        for y in (-2, -1, 0):
-            fila(L, ox, oy, ex - 1, ex + 1, y, iris)
-        px(L, ox, oy, [(ex, -2), (ex, -1)], OSC)
-        P(L, ox + ex + 1, oy, c("#b88248"))
-        P(L, ox + ex - 1, oy - 2, c("#ffffff"))
-        fila(L, ox, oy, ex - 2, ex + 2, 1, PIEL2)
-    elif modo == "nervioso":                                              # bien abiertos, la pupila chiquita y de reojo
-        fila(L, ox, oy, ex - 2, ex + 2, -3, PEST)
-        P(L, ox + ex + 3 * lado, oy - 2, PEST)
-        for y in (-2, -1, 0):
-            fila(L, ox, oy, ex - 2, ex + 2, y, DIENTE)
-        for y in (-1, 0):
-            fila(L, ox, oy, ex - 2, ex - 1, y, iris)
-        P(L, ox + ex - 1, oy, OSC)
-        P(L, ox + ex - 2, oy - 1, c("#ffffff"))
-        fila(L, ox, oy, ex - 2, ex + 2, 1, PIEL2)
-    elif modo == "risa":                                                  # achinados: un arquito hacia arriba
-        fila(L, ox, oy, ex - 1, ex + 1, -1, PEST)
-        px(L, ox, oy, [(ex - 2, 0), (ex + 2, 0), (ex + 3 * lado, 1)], PEST)
-        fila(L, ox, oy, ex - 1, ex + 1, 0, PIEL2)
-    else:                                                                 # cerrados (parpadeo)
-        fila(L, ox, oy, ex - 2, ex + 2, 0, PEST)
-        P(L, ox + ex + 3 * lado, oy - 1, PEST)
-        fila(L, ox, oy, ex - 1, ex + 1, 1, PIEL2)
-        fila(L, ox, oy, ex - 2, ex + 2, -1, PIEL2)
-
-
-def sombrear_cara(L, cara_m, lado_luz):
-    """Piel: sombra del lado de afuera, filo de luz ámbar del lado de la vela."""
-    a = np.array(L)
-    sombra = cara_m & ~correr(cara_m, 2 * lado_luz, 0)
-    luzm = cara_m & ~correr(cara_m, -2 * lado_luz, 0)
-    a[sombra] = PIEL2
-    a[cara_m & ~correr(cara_m, lado_luz, 0)] = PIELF
-    a[luzm] = PIEL0
-    return Image.fromarray(a, "RGBA")
-
-
-def mascara_poli(w, h, pts):
-    m = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(m).polygon([(int(round(x)), int(round(y))) for x, y in pts], fill=255)
-    return np.array(m) > 0
-
-
-def espejo(pts):
-    return pts + [(-x, y) for x, y in reversed(pts)]
-
-
-def inclinar(L, k):
-    """Inclina el busto: cada fila se corre k px por cada fila que sube desde la base."""
-    a = np.array(L)
-    out = np.zeros_like(a)
-    h = a.shape[0]
-    for y in range(h):
-        out[y] = np.roll(a[y], int(round((h - 1 - y) * k)), axis=0)
-    return Image.fromarray(out, "RGBA")
-
-
-def trompita(L, cx, y, osc, medio, claro, brillo_):
-    """La boca en trompita: los labios juntos y para adelante, chiquitos, redondos y bien marcados."""
-    y -= 1
-    fila(L, cx, y, -1, 1, -3, medio)
-    fila(L, cx, y, -2, 2, -2, claro)
-    px(L, cx, y, [(-2, -2), (2, -2)], medio)
-    fila(L, cx, y, -3, 3, -1, claro)
-    px(L, cx, y, [(-3, -1), (3, -1)], medio)
-    px(L, cx, y, [(-1, -2), (0, -2), (-1, -1)], brillo_)
-    fila(L, cx, y, -2, 2, 0, osc)
-    px(L, cx, y, [(-3, 0), (3, 0)], medio)
-    fila(L, cx, y, -3, 3, 1, claro)
-    px(L, cx, y, [(-3, 1), (3, 1)], medio)
-    px(L, cx, y, [(-1, 1), (0, 1)], brillo_)
-    fila(L, cx, y, -2, 2, 2, claro)
-    px(L, cx, y, [(-2, 2), (2, 2)], medio)
-    fila(L, cx, y, -1, 1, 3, medio)
-    fila(L, cx, y, -1, 1, 5, PIEL2)
-    px(L, cx, y, [(-5, -1), (-5, 0), (-6, 1), (5, -1), (5, 0), (6, 1)], PIEL2)   # los cachetes chupados
-
-
-# ----------------------------------------------------------------------------- Rena
-R_W, R_H, R_CX, R_EY, R_K, R_K_TROMPITA = 104, 124, 50, 40, 0.055, 0.10
-
-
-def rena(expr):
-    Wc, Hc, cx, ey = R_W, R_H, R_CX, R_EY
-    L = capa(Wc, Hc)
-    base = Hc - 1
-    # el pelo de atrás (lo que se ve entre el cuello y los mechones)
-    poli(L, [(cx - 20, ey - 8), (cx + 20, ey - 8), (cx + 24, ey + 40), (cx + 24, ey + 70), (cx - 24, ey + 70),
-             (cx - 24, ey + 40)], RP[0])
-    # top amarillo mostaza con escote en V
-    poli(L, [(cx - 15, ey + 30), (cx + 15, ey + 30), (cx + 12, base), (cx - 12, base)], AM[2])
-    poli(L, [(cx + 1, ey + 44), (cx + 12, ey + 34), (cx + 11, base), (cx + 3, base)], AM[3])
-    for (x0, y0, x1, y1) in ((-6, 54, -3, 83), (4, 60, 6, 83), (-1, 50, 0, 70)):
-        trazo(L, [(cx + x0, ey + y0), (cx + x1, ey + y1)], AM[1])
-    trazo(L, [(cx + 7, ey + 52), (cx + 8, ey + 76)], AM[4])
-    # el pecho y el cuello
-    poli(L, [(cx - 10, ey + 28), (cx + 10, ey + 28), (cx, ey + 47)], PIEL1)
-    poli(L, [(cx - 10, ey + 28), (cx - 5, ey + 28), (cx, ey + 44), (cx, ey + 47)], PIEL2)
-    trazo(L, [(cx - 11, ey + 29), (cx, ey + 48), (cx + 11, ey + 29)], AM[1])
-    trazo(L, [(cx - 10, ey + 29), (cx, ey + 47)], AM[0])
-    rect(L, cx - 6, ey + 18, cx + 6, ey + 31, PIEL1)
-    poli(L, [(cx - 6, ey + 19), (cx + 6, ey + 19), (cx + 6, ey + 24), (cx + 1, ey + 28), (cx - 6, ey + 27)], PIEL2)
-    rect(L, cx - 6, ey + 19, cx + 5, ey + 23, PIEL3)
-    rect(L, cx - 6, ey + 24, cx - 4, ey + 31, PIELF)
-    rect(L, cx + 5, ey + 25, cx + 6, ey + 31, PIEL0)
-    # cadenita con medalla y collar de perlitas
-    trazo(L, [(cx - 6, ey + 31), (cx, ey + 41), (cx + 6, ey + 31)], ORO[0])
-    px(L, cx, ey, [(0, 42), (0, 43), (-1, 43), (1, 43), (0, 44)], ORO[1])
-    P(L, cx, ey + 43, ORO[2])
-    for i, dx in enumerate(range(-7, 8, 2)):
-        y = ey + 33 - int(round((abs(dx) / 7.0) ** 2 * 4))
-        P(L, cx + dx, y, PERLA[2])
-        P(L, cx + dx, y + 1, PERLA[1])
-        P(L, cx + dx + 1, y + (0 if dx < 0 else 0), PERLA[0] if abs(dx) < 7 else PERLA[1])
-    # campera de gamuza bordó, abierta
-    for lado in (-1, 1):
-        s = lambda dx, dy: (cx + lado * dx, ey + dy)                       # noqa: E731
-        claro = lado == 1                                                  # el lado de la vela
-        poli(L, [s(11, 28), s(24, 31), (cx + lado * 36, ey + 37), s(41, 50), s(43, 83), s(9, 83), s(8, 62),
-                 s(12, 42)], BO[2] if claro else BO[1])
-        poli(L, [s(31, 40), s(41, 50), s(43, 83), s(33, 83)], BO[1] if claro else BO[0])       # la manga
-        trazo(L, [s(31, 42), s(32, 60), s(33, 83)], BO[0])
-        poli(L, [s(11, 28), s(15, 30), s(14, 44), s(11, 62), s(12, 83), s(9, 83), s(8, 62), s(11, 42)],
-             BO[4] if claro else BO[2])                                    # la vista del cierre
-        trazo(L, [s(15, 31), s(14, 44), s(12, 62), s(13, 83)], BO[0])
-        trazo(L, [s(24, 32), s(36, 38), s(40, 49)], BO[3] if claro else BO[2])                 # el hombro
-        if claro:
-            poli(L, [s(16, 60), s(27, 56), s(30, 83), s(15, 83)], BO[3])  # la luz de la vela sube por la gamuza
-            trazo(L, [s(18, 70), s(27, 66)], BO[4])
-            trazo(L, [s(17, 78), s(29, 75)], BO[4])
-            for y in range(46, 84, 2):                                     # el cierre
-                P(L, cx + 9 + (1 if y < 62 else 0), ey + y, c("#e8d8c0"))
-        else:
-            trazo(L, [s(17, 64), s(28, 60)], BO[2])
-            trazo(L, [s(17, 76), s(29, 73)], BO[2])
-    a = np.array(L)                                                        # el pelito de la gamuza
-    yy, xx = np.mgrid[0:Hc, 0:Wc]
-    hh = ((xx * 73856093) ^ (yy * 19349663)) & 63
-    for i in (1, 2, 3):
-        m = np.all(a == np.array(BO[i], np.uint8), axis=2) & (hh == 3)
-        a[m] = BO[i + 1]
-    L = Image.fromarray(a, "RGBA")
-    # la cara
-    mitad = [(0, -16), (7, -16), (11, -13), (13, -7), (14, 0), (14, 6), (13, 11), (11, 15), (8, 19), (4, 22), (0, 23)]
-    pts = [(cx + x, ey + y) for x, y in espejo(mitad)]
-    poli(L, pts, PIEL1)
-    cm = mascara_poli(Wc, Hc, pts)
-    L = sombrear_cara(L, cm, 1)
-    rect(L, cx - 9, ey - 16, cx + 9, ey - 12, PIEL2)                       # la sombra del pelo en la frente
-    # rubor y pecas
-    fuerte = expr == "risa"
-    for lado in (-1, 1):
-        elipse(L, cx + lado * 9 + .5, ey + 7.5, 3.4, 2.3, RUBOR2 if fuerte else RUBOR)
-    px(L, cx, ey, [(-4, 5), (-6, 7), (-8, 5), (-10, 7), (-2, 4), (4, 5), (6, 7), (8, 5), (10, 7), (2, 4), (0, 2),
-                   (-7, 9), (7, 9), (-5, 3), (5, 3)], PECA)
-    # nariz
-    px(L, cx, ey, [(0, 6), (1, 7), (1, 8), (0, 7)], PIEL0)
-    px(L, cx, ey, [(-2, 5), (-2, 6), (-2, 7), (-3, 8)], PIEL2)
-    px(L, cx, ey, [(-2, 9), (2, 9)], PIEL3)
-    px(L, cx, ey, [(-1, 10), (0, 10), (1, 10), (-3, 9), (3, 9)], PIEL2)
-    P(L, cx - 3, ey + 9, ORO[1])                                           # la argollita
-    # cejas
-    dyc = {"risa": -2, "trompita": -3, "parpadeo": 0}.get(expr, -1)
-    for lado in (-1, 1):
-        for x in range(4, 10):
-            P(L, cx + lado * x, ey - 6 + dyc, CEJA_R)
-        px(L, cx, ey + dyc, [(lado * 3, -5), (lado * 4, -5), (lado * 5, -5), (lado * 10, -5)], CEJA_R)
-    # ojos
-    modo = {"normal": "abierto", "risa": "risa", "parpadeo": "cerrado", "trompita": "trompita"}[expr]
-    for lado in (-1, 1):
-        ojo(L, cx, ey, lado * 6, lado, IRIS_R, modo)
-    # boca
-    if expr == "risa":
-        px(L, cx, ey, [(-8, 11), (8, 11)], LAB0)
-        fila(L, cx, ey, -7, 7, 12, LAB1)
-        fila(L, cx, ey, -6, 6, 13, DIENTE)
-        fila(L, cx, ey, -5, 5, 14, DIENTE)
-        px(L, cx, ey, [(-6, 14), (6, 14), (-7, 13), (7, 13)], LAB1)
-        fila(L, cx, ey, -5, 5, 15, LAB0)
-        fila(L, cx, ey, -4, 4, 16, LAB0)
-        fila(L, cx, ey, -2, 2, 16, c("#e07a7a"))
-        px(L, cx, ey, [(-5, 16), (5, 16), (-6, 15), (6, 15)], LAB1)
-        fila(L, cx, ey, -4, 4, 17, LAB2)
-        fila(L, cx, ey, -2, 2, 18, PIEL2)
-    elif expr == "trompita":
-        trompita(L, cx, ey + 14, LAB0, LAB1, LAB2, c("#f2a8a0"))
-    else:
-        px(L, cx, ey, [(-7, 12), (7, 12)], LAB0)
-        fila(L, cx, ey, -6, 6, 13, LAB1)
-        fila(L, cx, ey, -5, 5, 14, DIENTE)
-        fila(L, cx, ey, -4, 4, 15, DIENTE)
-        px(L, cx, ey, [(-6, 14), (6, 14), (-5, 15), (5, 15)], LAB1)
-        fila(L, cx, ey, -4, 4, 16, LAB2)
-        fila(L, cx, ey, -2, 2, 17, PIEL2)
-    if expr != "trompita":
-        px(L, cx, ey, [(-8, 10), (8, 10)], PIEL2)                          # hoyuelos
-    # el pelo de adelante: raya al medio, lacio, por delante de los hombros hasta el pecho
-    for lado in (-1, 1):
-        claro = lado == 1
-        s = lambda dx, dy: (cx + lado * dx, ey + dy)                       # noqa: E731
-        fuera = [(0, -22), (8, -21), (15, -17), (19, -10), (21, 0), (22, 14), (23, 34), (25, 54), (25, 70), (21, 80)]
-        dentro = [(15, 78), (13, 68), (14, 56), (12, 44), (11, 30), (13, 20), (14.5, 8), (13.5, -2), (10, -9),
-                  (5, -14), (0, -16.5)]
-        poli(L, [s(*p) for p in fuera + dentro], RP[2])
-        poli(L, [s(13.5, -2), s(14.5, 8), s(13, 20), s(11, 30), s(12, 44), s(14, 56), s(15, 50), s(14, 30),
-                 s(16, 12), s(15, 0)], RP[1])                              # la sombra pegada a la cara
-        for linea_ in ([(6, -20), (13, -13), (17, -3), (18, 14), (19, 40), (21, 62), (20, 78)],
-                       [(2, -19), (9, -14), (14, -6)],
-                       [(16, 22), (16, 42), (18, 60), (17, 76)]):
-            trazo(L, [s(*p) for p in linea_], RP[1])
-        for linea_ in ([(9, -19), (16, -11), (19, 0), (20, 16)], [(4, -18), (10, -14), (13, -9)],
-                       [(21, 30), (23, 52), (23, 68)] if claro else [(20, 30), (21, 50)]):
-            trazo(L, [s(*p) for p in linea_], RP[3])
-        for dx in (12, 14, 16, 18):                                        # el brillo de la coronilla
-            for dy in ((-12, -11) if dx < 18 else (-9, -8)):
-                P(L, cx + lado * dx, ey + dy + (dx - 12) // 2, RP[4])
-        if claro:                                                          # la vela le enciende las puntas
-            trazo(L, [s(17, 46), s(19, 62), s(18, 74)], RP[4])
-            trazo(L, [s(22, 58), s(23, 70)], RP[5])
-            trazo(L, [s(14, 60), s(15, 72)], RP[4])
-        else:
-            trazo(L, [s(24, 36), s(25, 54), s(25, 70)], RP[0])
-            trazo(L, [s(18, 50), s(19, 66)], RP[3])
-    for y in range(-22, -16):
-        P(L, cx, ey + y, RP[0])
-    L = inclinar(L, R_K_TROMPITA if expr == "trompita" else R_K)
-    return contornear(L, CONT)
-
-
-# ----------------------------------------------------------------------------- Oco
-O_W, O_H, O_CX, O_EY, O_K, O_K_TROMPITA = 116, 134, 60, 38, -0.05, -0.095
-
-
-def oco(expr):
-    Wc, Hc, cx, ey = O_W, O_H, O_CX, O_EY
-    L = capa(Wc, Hc)
-    base = Hc - 1
-    # la camisa crema
-    cuerpo = espejo([(11, 34), (30, 39), (44, 46), (50, 60), (52, 95)])
-    poli(L, [(cx + x, ey + y) for x, y in cuerpo], CAM[3])
-    a = np.array(L)
-    yy, xx = np.mgrid[0:Hc, 0:Wc]
-    cam = a[:, :, 3] > 0
-    idx = np.where(xx < cx + 10, 4, 3) - (np.abs(xx - cx) > 37)           # las mangas, un escalón más a la sombra
-    a[cam] = np.array(CAM, np.uint8)[idx[cam]]
-    a[cam & (yy > ey + 78) & (xx < cx + 30) & (((xx + yy) % 2) == 0) & ((yy % 2 == 0) | (yy > ey + 86))] = CAM[5]
-    L = Image.fromarray(a, "RGBA")
-    for lado in (-1, 1):
-        s = lambda dx, dy: (cx + lado * dx, ey + dy)                       # noqa: E731
-        trazo(L, [s(37, 56), s(36, 74), s(38, 95)], CAM[1])                # la sisa
-        trazo(L, [s(38, 56), s(37, 74), s(39, 95)], CAM[0] if lado == 1 else CAM[1])
-        trazo(L, [s(30, 62), s(22, 70)], CAM[2])                           # arrugas
-        trazo(L, [s(33, 78), s(24, 84)], CAM[2])
-        trazo(L, [s(12, 72), s(18, 90)], CAM[2])
-        trazo(L, [s(30, 40), s(43, 47), s(49, 58)], CAM[4] if lado == -1 else CAM[3])
-    # la cartera de botones
-    trazo(L, [(cx - 3, ey + 52), (cx - 3, base)], CAM[2])
-    trazo(L, [(cx + 3, ey + 52), (cx + 3, base)], CAM[1])
-    for y in (60, 73, 86):
-        px(L, cx, ey, [(0, y), (1, y), (0, y + 1), (1, y + 1)], CAM[2])
-        P(L, cx, ey + y, CAM[0])
-    # el cuello (de él) y el pecho por el cuello abierto
-    rect(L, cx - 8, ey + 20, cx + 8, ey + 38, PIEL1)
-    poli(L, [(cx - 10, ey + 34), (cx + 10, ey + 34), (cx + 3, ey + 50), (cx, ey + 52), (cx - 3, ey + 50)], PIEL1)
-    poli(L, [(cx + 10, ey + 34), (cx + 5, ey + 34), (cx + 1, ey + 48), (cx, ey + 52), (cx + 3, ey + 50)], PIEL2)
-    poli(L, [(cx - 8, ey + 22), (cx + 8, ey + 22), (cx + 8, ey + 28), (cx + 2, ey + 32), (cx - 8, ey + 29)], PIEL2)
-    rect(L, cx - 7, ey + 22, cx + 8, ey + 26, PIEL3)
-    rect(L, cx + 6, ey + 27, cx + 8, ey + 36, PIELF)
-    rect(L, cx - 8, ey + 28, cx - 7, ey + 36, PIEL0)
-    trazo(L, [(cx - 7, ey + 35), (cx, ey + 44), (cx + 7, ey + 35)], ORO[0])  # la cadenita
-    P(L, cx, ey + 44, ORO[1])
-    # el cuello de la camisa, abierto
-    for lado in (-1, 1):
-        s = lambda dx, dy: (cx + lado * dx, ey + dy)                       # noqa: E731
-        poli(L, [s(9, 28), s(13, 29), s(20, 47), s(3, 52), s(8, 40)], CAM[4] if lado == -1 else CAM[3])
-        trazo(L, [s(9, 29), s(8, 40), s(3, 52)], CAM[1])
-        trazo(L, [s(3, 52), s(20, 47), s(13, 29)], CAM[1] if lado == -1 else CAM[0])
-        trazo(L, [s(11, 33), s(10, 42), s(7, 48)], CAM[5] if lado == -1 else CAM[4])
-    # orejas
-    for lado in (-1, 1):
-        elipse(L, cx + lado * 17 + .5, ey + 3.5, 2.6, 5, PIEL2 if lado == -1 else PIEL3)
-        px(L, cx, ey, [(lado * 17, 1), (lado * 17, 2), (lado * 17, 3), (lado * 18, 4)], PIEL3 if lado == -1 else PIELF)
-    # la cara
-    mitad = [(0, -15), (9, -15), (14, -11), (16, -4), (16, 6), (15, 12), (13, 17), (10, 21), (6, 24), (0, 25)]
-    pts = [(cx + x, ey + y) for x, y in espejo(mitad)]
-    poli(L, pts, PIEL1)
-    cm = mascara_poli(Wc, Hc, pts)
-    L = sombrear_cara(L, cm, -1)
-    # rubor
-    for lado in (-1, 1):
-        if expr == "nervioso":
-            elipse(L, cx + lado * 11 + .5, ey + 8.5, 3.2, 2.2, RUBOR)
-        else:
-            elipse(L, cx + lado * 11 + .5, ey + 8.5, 2.6, 1.7, c("#f6b8a4"))
-    # nariz
-    px(L, cx, ey, [(-1, 6), (-1, 7), (-2, 8), (-1, 8)], PIEL0)
-    px(L, cx, ey, [(2, 5), (2, 6), (3, 7), (3, 8), (3, 9)], PIEL2)
-    px(L, cx, ey, [(-3, 10), (3, 10)], PIEL3)
-    px(L, cx, ey, [(-2, 11), (-1, 11), (0, 11), (1, 11), (2, 11), (-4, 10), (4, 10)], PIEL2)
-    # cejas
-    for lado in (-1, 1):
-        if expr == "nervioso":                                             # preocupadas: la punta de adentro para arriba
-            px(L, cx, ey, [(lado * x, -9) for x in (3, 4, 5)], CEJA_O)
-            px(L, cx, ey, [(lado * x, -8) for x in (3, 4, 5, 6, 7, 8)], CEJA_O)
-            px(L, cx, ey, [(lado * x, -7) for x in (7, 8, 9, 10)], CEJA_O)
-            P(L, cx + lado * 11, ey - 6, CEJA_O)
-        else:
-            d_ = {"trompita": -2, "parpadeo": 0}.get(expr, -1)
-            px(L, cx, ey + d_, [(lado * x, -7) for x in range(4, 11)], CEJA_O)
-            px(L, cx, ey + d_, [(lado * x, -6) for x in range(3, 9)], CEJA_O)
-            P(L, cx + lado * 11, ey - 6 + d_, CEJA_O)
-    # ojos
-    modo = {"nervioso": "nervioso", "tranquilo": "abierto", "parpadeo": "cerrado", "trompita": "trompita"}[expr]
-    for lado in (-1, 1):
-        ojo(L, cx, ey, lado * 7, lado, IRIS_O, modo)
-    # boca
-    labio = c("#c98078")
-    if expr == "nervioso":                                                 # sonrisa tiesa: los dientes apretados
-        fila(L, cx, ey, -7, 7, 14, LAB0)
-        fila(L, cx, ey, -7, 7, 15, DIENTE)
-        fila(L, cx, ey, -7, 7, 16, DIENTE)
-        for x in (-5, -2, 1, 4):
-            px(L, cx, ey, [(x, 15), (x, 16)], DIENTE2)
-        fila(L, cx, ey, -7, 7, 17, LAB0)
-        px(L, cx, ey, [(-8, 15), (-8, 16), (8, 15), (8, 16), (-9, 14), (9, 14)], LAB0)
-        fila(L, cx, ey, -3, 3, 19, PIEL2)
-        # la gotita de sudor
-        px(L, cx, ey, [(13, -5), (13, -4), (12, -3), (13, -3), (14, -3), (12, -2), (13, -2), (14, -2), (13, -1)],
-           c("#a8dcf0"))
-        px(L, cx, ey, [(12, -2), (13, -4)], c("#ffffff"))
-        px(L, cx, ey, [(14, -2), (13, -1), (14, -1)], c("#5a9cc4"))
-    elif expr == "trompita":
-        trompita(L, cx, ey + 16, LAB0, c("#9a4a48"), c("#cf7672"), c("#f0a8a0"))
-    else:
-        px(L, cx, ey, [(-9, 12), (9, 12)], LAB0)
-        fila(L, cx, ey, -8, 8, 13, LAB0)
-        fila(L, cx, ey, -7, 7, 14, DIENTE)
-        fila(L, cx, ey, -6, 6, 15, DIENTE)
-        fila(L, cx, ey, -5, 5, 16, DIENTE)
-        px(L, cx, ey, [(-8, 14), (8, 14), (-7, 15), (7, 15), (-6, 16), (6, 16)], LAB0)
-        fila(L, cx, ey, -5, 5, 17, labio)
-        fila(L, cx, ey, -3, 3, 19, PIEL2)
-        px(L, cx, ey, [(-11, 9), (-11, 10), (-10, 11), (11, 9), (11, 10), (10, 11)], PIEL2)   # las comisuras de la risa
-    # el pelo: corto, con el jopo peinado al costado
-    fuera = [(-17, 0), (-18, -10), (-17, -18), (-13, -24), (-5, -27), (4, -28), (13, -26), (18, -20), (19, -10), (18, 0)]
-    dentro = [(16, -1), (16, -7), (12, -8), (6, -10), (0, -12), (-6, -14), (-10, -14), (-14, -10), (-15, -1)]
-    poli(L, [(cx + x, ey + y) for x, y in fuera + dentro], OP[2])
-    poli(L, [(cx + x, ey + y) for x, y in [(4, -28), (12, -26), (17, -20), (18, -10), (17, 0), (15, -1), (15, -9),
-                                           (12, -18), (6, -23)]], OP[1])
-    for linea_ in ([(-11, -19), (-3, -23), (7, -22), (13, -16)], [(-12, -15), (-4, -19), (6, -18), (13, -11)],
-                   [(-8, -24), (0, -26), (8, -25)]):
-        trazo(L, [(cx + x, ey + y) for x, y in linea_], OP[3])
-    trazo(L, [(cx - 10, ey - 21), (cx - 12, ey - 14), (cx - 13, ey - 9)], OP[1])      # la raya
-    trazo(L, [(cx - 9, ey - 14), (cx - 5, ey - 14), (cx, ey - 12), (cx + 6, ey - 10), (cx + 10, ey - 8)], OP[4])
-    trazo(L, [(cx - 15, ey - 16), (cx - 16, ey - 8), (cx - 15, ey - 2)], OP[3])       # el costado que mira a la vela
-    px(L, cx, ey, [(-6, -21), (-5, -21), (-1, -22), (2, -21)], OP[4])
-    L = inclinar(L, O_K_TROMPITA if expr == "trompita" else O_K)
-    return contornear(L, CONT)
 
 
 # ============================================================================= NUBES, LUCES, CHISPAS
@@ -1326,10 +1142,6 @@ def halo():
 
 
 # ============================================================================= SALIDA
-def poner_busto(img, b, pos):
-    pegar(img, b, pos[0] - b.width // 2, pos[1] - b.height)
-
-
 def poner_centro(img, s, pos):
     pegar(img, s, pos[0] - s.width // 2, pos[1] - s.height // 2)
 
@@ -1344,18 +1156,27 @@ def nube_con_frase(n, frase, col):
     return n
 
 
-def componer(F, piezas, luces, rena_k, oco_k, nubes, platos=0):
+def figura_oco(capas=CAPAS_OCO):
+    """Oco armado con las capas de la otra cena (figuras_grandes.py). Sólo para las previews."""
+    fig = capa(200, 210)
+    for k in capas:
+        f = FIGURAS / ("mesa_oco_%s.png" % k)
+        if f.exists():
+            fig.alpha_composite(Image.open(f).convert("RGBA"))
+    return fig
+
+
+def componer(F, piezas, luces, nubes, capas=CAPAS_OCO, platos=0):
     img = F.copy()
     lz = piezas["luz"]
     for i, (x, y) in enumerate(luces):
         pegar(img, piezas["halo"], x - 16, y + 5 - 16)
     for i, (x, y) in enumerate(luces):
         pegar(img, lz.crop((0, 0, 7, 9)) if i % 5 else lz.crop((7, 0, 14, 9)), x - 3, y)
-    poner_busto(img, piezas[rena_k], POS_RENA)
-    poner_busto(img, piezas[oco_k], POS_OCO)
+    pegar(img, figura_oco(capas), *ESQ_OCO)
     pegar(img, piezas["mesa"])
-    poner_centro(img, piezas["plato_noquis_%d" % platos], PLATO_RENA)
     poner_centro(img, piezas["plato_fideos_%d" % platos], PLATO_OCO)
+    poner_centro(img, piezas["plato_noquis_cerca_%d" % platos], PLATO_RENA)
     for (clave, frase, pos) in nubes:
         n = nube_con_frase(piezas[clave], frase, c("#f4f2ff") if clave == "nube_oscura" else c("#4a4468"))
         poner_centro(img, n, pos)
@@ -1367,9 +1188,6 @@ def main():
     cables, luces = puntos_de_luz()
     piezas = {
         "fondo": fondo(False), "fondo_luces": fondo(True), "mesa": mesa(),
-        "rena_normal": rena("normal"), "rena_risa": rena("risa"), "rena_parpadeo": rena("parpadeo"),
-        "oco_nervioso": oco("nervioso"), "oco_tranquilo": oco("tranquilo"), "oco_parpadeo": oco("parpadeo"),
-        "rena_trompita": rena("trompita"), "oco_trompita": oco("trompita"),
         "nube_chica": nube(80, 34, NUBE, 1), "nube_grande": nube(110, 44, NUBE, 2),
         "nube_oscura": nube(80, 34, NUBE_O, 1), "nube_puf": nube_puf(),
         "luz": luz(), "brillo": brillo(), "halo": halo(),
@@ -1377,46 +1195,45 @@ def main():
     for e in range(3):
         piezas["plato_noquis_%d" % e] = plato_noquis(e)
         piezas["plato_fideos_%d" % e] = plato_fideos(e)
+        piezas["plato_noquis_cerca_%d" % e] = plato_noquis_cerca(e)
     for nombre, im in piezas.items():
-        # Los bustos en pixel art NO se guardan: Oco dijo (21/12) que las caras no se parecían. Las caras
-        # de la cena se hacen con Nano Banana (arte/prompts_retratos.md, "Puerto Madero: la cena").
-        if nombre.startswith(("rena_", "oco_")):
-            continue
         im.save(SALIDA / (nombre + ".png"))
-    # de dónde salen las nubes: la coronilla de Oco, ya inclinado
-    arriba = O_EY - 28
-    cabeza = [POS_OCO[0] - O_W // 2 + O_CX + int(round((O_H - 1 - arriba) * O_K)), POS_OCO[1] - O_H + arriba]
+    # de dónde salen las nubes: justo arriba del pelo de Oco
+    cab = FIGURAS / "mesa_oco_cabeza.png"
+    arriba = Image.open(cab).getbbox()[1] if cab.exists() else 33
+    cabeza = [ESQ_OCO[0] + 100, ESQ_OCO[1] + arriba - 3]
     datos = {
         "luces": luces,
-        "rena": list(POS_RENA), "oco": list(POS_OCO),
-        "plato_rena": list(PLATO_RENA), "plato_oco": list(PLATO_OCO),
+        "oco_figura": list(ESQ_OCO),
+        "plato_oco": list(PLATO_OCO), "plato_rena": list(PLATO_RENA),
         "cabeza_oco": cabeza,
-        "vela": list(VELA),
+        "velas": [list(VELA), list(VELA_2)],
+        "borde_mesa_y": int(round(borde_mesa(240))),
         "tamanos": {k: list(v.size) for k, v in piezas.items()},
         "notas": {
             "luces": "cada punto es el centro de arriba de luz.png (el cablecito): pegar en (x-3, y). "
-                     "Están ordenadas para que el árbol se llene parejo.",
-            "rena_oco": "centro de la base del busto: pegar en (x - ancho/2, y - alto).",
-            "platos": "centro del plato: pegar en (x - 30, y - 13).",
-            "orden": "fondo, (fondo_luces fundido), halos y luces, bustos, mesa, platos, nubes, chispas.",
+                     "Están ordenadas para que el árbol se llene parejo; ninguna queda detrás de Oco.",
+            "oco_figura": "esquina de las capas arte/escenarios/cena/figuras/mesa_oco_*.png (200x210): "
+                          "mesa_oco_cuerpo_madero, cabeza, ojos, cejas, boca (+ mesa_oco_gota, mesa_oco_boca_trompita).",
+            "plato_oco": "centro de plato_fideos_N.png (60x26): pegar en (x - 30, y - 13).",
+            "plato_rena": "centro de plato_noquis_cerca_N.png (170x70): pegar en (x - 85, y - 35); se corta abajo.",
+            "cabeza_oco": "de dónde salen las nubes: justo arriba del pelo.",
+            "orden": "fondo, (fondo_luces fundido), halos y luces, capas de Oco, mesa, platos, nubes, chispas.",
             "nube_puf": "4 cuadros de 96x50, la nube chica (80x34) va centrada en el cuadro.",
             "luz": "2 cuadros de 7x9: prendida y titilando.",
-            "trompita": "rena_trompita y oco_trompita (la selfie del final): misma base y tamaño, más inclinados.",
         },
     }
     txt = "{\n" + ",\n".join(" %s: %s" % (json.dumps(k), json.dumps(v, ensure_ascii=False))
                               for k, v in datos.items()) + "\n}\n"
     (SALIDA / "cena.json").write_text(txt, encoding="utf-8")
-    if "--preview" not in sys.argv:          # la preview usa los bustos descartados
-        print("listo:", SALIDA, "-", len(luces), "luces, cabeza_oco", cabeza)
-        return
-    fin = componer(piezas["fondo_luces"], piezas, luces, "rena_risa", "oco_tranquilo",
-                   [("nube_chica", "Y SI DICE|QUE NO", (352, 60)), ("nube_grande", "Y SI SE ME CAE|EL RAMO", (150, 84))])
-    fin.resize((W * 2, H * 2), Image.NEAREST).save(SALIDA / "preview_cena.png")
-    ini = componer(piezas["fondo"], piezas, [], "rena_normal", "oco_nervioso",
-                   [("nube_chica", "Y SI DICE|QUE NO", (340, 52)), ("nube_grande", "Y SI SE ME CAE|EL RAMO", (214, 40)),
-                    ("nube_oscura", "QUE LE DIGO", (400, 104))])
-    ini.resize((W * 2, H * 2), Image.NEAREST).save(SALIDA / "preview_cena_inicio.png")
+    ini = componer(piezas["fondo"], piezas, [],
+                   [("nube_chica", "Y SI DICE|QUE NO", (318, 34)), ("nube_grande", "Y SI SE ME CAE|EL RAMO", (150, 40)),
+                    ("nube_oscura", "QUE LE DIGO", (352, 92))],
+                   ("cuerpo_madero", "cabeza", "ojos_vos", "cejas", "boca_sonrisa"))
+    ini.resize((W * 2, H * 2), Image.NEAREST).save(SALIDA / "preview_cena_frente.png")
+    fin = componer(piezas["fondo_luces"], piezas, luces, [("nube_chica", "Y SI DICE|QUE NO", (336, 100))],
+                   ("cuerpo_madero", "cabeza", "ojos_vos", "cejas", "boca_risa"), platos=1)
+    fin.resize((W * 2, H * 2), Image.NEAREST).save(SALIDA / "preview_cena_frente_final.png")
     print("listo:", SALIDA, "-", len(luces), "luces, cabeza_oco", cabeza)
 
 

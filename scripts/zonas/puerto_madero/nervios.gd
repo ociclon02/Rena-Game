@@ -1,22 +1,22 @@
 extends CanvasLayer
-## "Los nervios de Oco": la cena en la terraza de La Parolaccia, en primer plano (como sus fotos de esa
-## noche: los dos sentados, la mesa de mármol, el árbol enorme y las sombrillas crema).
+## "Los nervios de Oco": la cena en la terraza de La Parolaccia (el árbol enorme, las sombrillas crema, la
+## mesa de mármol), en primera persona como la otra cena (`zonas/cena/mesa.gd`): la jugadora es Rena,
+## sentada, y enfrente está Oco, con las mismas caras de esa cena (capas `cena/figuras/mesa_oco_*`).
 ##
 ## Oco tiene el ramo escondido y la cabeza llena de nubes 💡: de su cabeza salen nubecitas con sus miedos
 ## ("¿Y si dice que no?", lista `puerto_madero/nervios`). La jugadora las revienta con click; cada una se
 ## vuelve una lucecita cálida que vuela y queda colgada en el árbol. Las que llegan arriba se ponen oscuras
 ## (oscurecen la noche, Oco transpira) y cuestan dos clicks.
-## Reventar nubes carga la RISA de Rena; llena, click en Rena (o Espacio) y su risa deshace todas las nubes.
+## Reventar nubes carga la RISA de Rena; llena, Espacio (o click en cualquier lado) y su risa deshace todas.
 ## Rena también se ríe sola cada tanto y se lleva alguna: sin saberlo, ella lo tranquilizaba.
 ## El tiempo lo marcan los platos (ñoquis y fideos), que se van vaciando. No se pierde: al final el árbol
-## queda lleno de luces, y se sacan las dos selfies que se sacaron (sonrisa y trompita).
+## queda lleno de luces, y dos fotos (una con sonrisa y otra con caras, como las que se sacaron).
 ##
 ##     var r := await JuegoNervios.jugar(zona, zona.ropas(), al_mostrar)
 ##     # r = {"nubes": 23, "risas": 3, "luces": 40}
 ##
-## Arte: arte/escenarios/puerto_madero/cena/ (si falta algo, se dibuja provisorio). Los bustos (rena_sonrisa,
-## rena_risa, rena_trompita, oco_tranquilo, oco_nervioso, oco_trompita) se hacen con Nano Banana (ver
-## arte/prompts_retratos.md); mientras no estén, van los sprites de cuerpo entero agrandados.
+## Arte: arte/escenarios/puerto_madero/cena/ (si falta algo, se dibuja provisorio) y, para Oco, las capas de
+## arte/escenarios/cena/figuras/ (cuerpo `mesa_oco_cuerpo_madero`: la camisa de esa noche).
 
 signal terminado(resultado: Dictionary)
 
@@ -24,8 +24,9 @@ const ARTE := "res://arte/escenarios/puerto_madero/cena/"
 const DURACION := 70.0
 const TOPE := 34.0                         ## la nube que sube hasta acá se pone oscura
 const RISA_POR_NUBE := 0.2
-const POS := {"rena": [180, 206], "oco": [300, 206], "plato_rena": [176, 214], "plato_oco": [304, 214],
-	"cabeza_oco": [300, 96]}
+const FIGURAS := "res://arte/escenarios/cena/figuras/"
+const ESQUINA_OCO := Vector2(140, 0)       ## ahí van todas las capas mesa_oco_*.png (como en la otra cena)
+const POS := {"plato_rena": [240, 238], "plato_oco": [240, 196], "cabeza_oco": [240, 34], "risa": [240, 262]}
 
 var ropas := {}
 var al_mostrar := Callable()
@@ -44,11 +45,10 @@ var reventadas := 0
 var risas := 0
 var _proxima_nube := 1.2
 var _proxima_risa_sola := 9.0
-var _cara_rena := "normal"
-var _cara_rena_t := 0.0
-var _cara_oco := "nervioso"
-var _parpadeo_rena := 2.0
+var _riendo := 0.0                         ## > 0 mientras Rena se ríe (Oco se ríe con ella)
+var _cara_oco := "nervioso"                ## nervioso, tranquilo, trompita
 var _parpadeo_oco := 3.1
+var _mirada_t := 0.0                       ## nervioso, Oco mira para todos lados menos a Rena
 var _foto := 0.0                           ## flash blanco
 var _marco := false                        ## mostrando la foto con marco
 var _textos: Array = []
@@ -127,14 +127,17 @@ func _cargar() -> void:
 		luces.append({"pos": Vector2(p[0], p[1]), "prendida": 0.0, "t": randf() * 3.0})
 	# Vienen ordenadas para que el árbol se llene parejo: se prenden en ese orden.
 	for n in ["fondo", "mesa", "plato_noquis_0", "plato_noquis_1", "plato_noquis_2", "plato_fideos_0",
-			"plato_fideos_1", "plato_fideos_2", "rena_sonrisa", "rena_risa", "rena_parpadeo", "rena_trompita",
-			"oco_nervioso", "oco_tranquilo", "oco_parpadeo", "oco_trompita", "nube_chica", "nube_grande",
+			"plato_fideos_1", "plato_fideos_2", "plato_noquis_cerca_0", "plato_noquis_cerca_1",
+			"plato_noquis_cerca_2", "nube_chica", "nube_grande",
 			"nube_oscura", "nube_puf", "luz", "brillo", "fondo_luces", "halo"]:
 		var ruta: String = ARTE + n + ".png"
 		_img[n] = load(ruta) if ResourceLoader.exists(ruta) else null
-	# Sin bustos dibujados: los sprites de cuerpo entero, grandes.
-	for quien in ["rena", "oco"]:
-		_img["sprite_" + quien] = Personaje.hoja(ropas.get(quien, quien), "quieta", "abajo")
+	# Oco, con las capas de la otra cena.
+	for n in ["cuerpo_madero", "cuerpo", "cabeza", "ojos_vos", "ojos_plato", "ojos_ventana", "ojos_mozo",
+			"ojos_cerrados", "ojos_sorpresa", "cejas", "cejas_pregunta", "boca_sonrisa", "boca_timida", "boca_risa",
+			"boca_aire", "boca_trompita", "rubor", "gota"]:
+		var ruta: String = FIGURAS + "mesa_oco_" + n + ".png"
+		_img["oco_" + n] = load(ruta) if ResourceLoader.exists(ruta) else null
 
 
 func _empezar() -> void:
@@ -179,7 +182,7 @@ func _jugando(delta: float) -> void:
 		var vivas := nubes.filter(func(n): return n.vida > 0)
 		if not vivas.is_empty():
 			vivas.sort_custom(func(a, b): return a.pos.distance_to(_pos.cabeza_oco) < b.pos.distance_to(_pos.cabeza_oco))
-			_poner_cara_rena("risa", 0.9)
+			_riendo = 0.9
 			_reventar(vivas[0], true)
 	if Dialogo.auto_avance:
 		_bot(delta)
@@ -203,7 +206,8 @@ func _animar(delta: float) -> void:
 	if estado != "jugando":
 		meta = 0.0
 	nervios = move_toward(nervios, meta, delta * 0.6)
-	_cara_oco = "nervioso" if nervios > 0.32 else "tranquilo"
+	if estado != "fotos":
+		_cara_oco = "nervioso" if nervios > 0.32 else "tranquilo"
 	# Luces que se prenden de a poco y titilan.
 	for l in luces:
 		l.t += delta
@@ -235,13 +239,9 @@ func _animar(delta: float) -> void:
 				_reventar(n, true)
 		if o.r > 560.0:
 			ondas.erase(o)
-	# Caras: la de Rena vuelve a la sonrisa; los dos parpadean.
-	_cara_rena_t -= delta
-	if _cara_rena_t <= 0.0 and estado != "fotos":
-		_cara_rena = "normal"
-	_parpadeo_rena -= delta
-	if _parpadeo_rena < -0.13:
-		_parpadeo_rena = randf_range(2.5, 4.5)
+	# Oco parpadea, y nervioso no la mira a los ojos.
+	_riendo = maxf(0.0, _riendo - delta)
+	_mirada_t += delta
 	_parpadeo_oco -= delta
 	if _parpadeo_oco < -0.13:
 		_parpadeo_oco = randf_range(2.5, 4.5)
@@ -297,8 +297,7 @@ func _click(event: InputEvent) -> void:
 		if n.vida > 0 and Rect2(n.pos - _tam_nube(n) / 2.0, _tam_nube(n)).grow(3).has_point(p):
 			_pegar(n)
 			return
-	if Rect2(_pos.rena + Vector2(-40, -120), Vector2(80, 120)).has_point(p):
-		_reir()
+	_reir()                                  # click en cualquier otro lado: la risa (si está llena)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -340,13 +339,8 @@ func _reir() -> void:
 	risa = 0.0
 	risas += 1
 	Sonido.efecto("ding")
-	_poner_cara_rena("risa", 1.4)
-	ondas.append({"centro": _pos.rena + Vector2(0, -60), "r": 0.0})
-
-
-func _poner_cara_rena(cara: String, segundos: float) -> void:
-	_cara_rena = cara
-	_cara_rena_t = segundos
+	_riendo = 1.4
+	ondas.append({"centro": _pos.risa, "r": 0.0})
 
 
 func _chispas(p: Vector2, cuantas: int, col: Color) -> void:
@@ -361,7 +355,7 @@ func _chispas(p: Vector2, cuantas: int, col: Color) -> void:
 func _final() -> void:
 	estado = "final"
 	_pista.modulate.a = 0.0
-	_poner_cara_rena("risa", 2.0)
+	_riendo = 2.0
 	for n in nubes.duplicate():
 		_reventar(n, true)
 		await get_tree().create_timer(0.12).timeout
@@ -383,9 +377,8 @@ func _final() -> void:
 
 
 func _sacar_foto(cara: String) -> void:
-	_cara_rena = cara
 	_cara_oco = cara if cara == "trompita" else "tranquilo"
-	_parpadeo_rena = 9.0
+	_riendo = 0.0
 	_parpadeo_oco = 9.0
 	await get_tree().create_timer(0.5).timeout
 	Sonido.efecto("click")
@@ -429,14 +422,8 @@ func _dibujar() -> void:
 	# Las luces del árbol.
 	for l in luces:
 		_dibujar_luz(c, l)
-	# Los dos.
-	_dibujar_busto(c, "rena", _pos.rena)
-	_dibujar_busto(c, "oco", _pos.oco)
-	if nervios > 0.6 and estado == "jugando":
-		var gota: Vector2 = _pos.oco + Vector2(18, -92 + fmod(t * 14.0, 10.0))
-		c.draw_circle(gota, 2.0, Color(0.7, 0.88, 1.0, 0.9))
-		c.draw_colored_polygon(PackedVector2Array([gota + Vector2(-2, 0), gota + Vector2(2, 0), gota + Vector2(0, -4)]),
-			Color(0.7, 0.88, 1.0, 0.9))
+	# Oco, enfrente.
+	_dibujar_oco(c)
 	# La mesa y los platos.
 	if _img.mesa:
 		c.draw_texture(_img.mesa, Vector2.ZERO)
@@ -446,8 +433,9 @@ func _dibujar() -> void:
 	var plato := 0 if t < _duracion() * 0.4 else (1 if t < _duracion() * 0.8 else 2)
 	if estado in ["final", "fotos"]:
 		plato = 2
-	_dibujar_plato(c, "plato_noquis_%d" % plato, _pos.plato_rena, plato)
 	_dibujar_plato(c, "plato_fideos_%d" % plato, _pos.plato_oco, plato)
+	var cerca := "plato_noquis_cerca_%d" % plato
+	_dibujar_plato(c, cerca if _img.get(cerca) else "plato_noquis_%d" % plato, _pos.plato_rena, plato)
 	# Las nubes.
 	for n in nubes:
 		_dibujar_nube(c, f, n)
@@ -471,7 +459,15 @@ func _dibujar() -> void:
 		_barra(c, f, Rect2(376, 10, 90, 7), nervios, Color(0.7, 0.6, 0.95), _texto("cena_nervios"), false)
 		if risa >= 1.0:
 			var pulso := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 150.0)
-			c.draw_arc(_pos.rena + Vector2(0, -62), 50.0 + pulso * 3.0, 0, TAU, 48, Color(1, 0.85, 0.4, 0.35 + pulso * 0.3), 2.0)
+			c.draw_rect(Rect2(13, 11, 92, 9), Color(1, 0.9, 0.5, 0.3 + pulso * 0.5), false, 1.0)
+	# La risa de Rena (no se la ve: es la que mira): se escucha.
+	if _riendo > 0.0:
+		var a := clampf(_riendo * 2.0, 0.0, 1.0)
+		var tx := "¡Jajaja!"
+		c.draw_string_outline(f, _pos.risa + Vector2(-60, -2 - (1.4 - _riendo) * 10.0), tx, HORIZONTAL_ALIGNMENT_CENTER, 120, 12, 5,
+			Color(0.3, 0.12, 0.1, a))
+		c.draw_string(f, _pos.risa + Vector2(-60, -2 - (1.4 - _riendo) * 10.0), tx, HORIZONTAL_ALIGNMENT_CENTER, 120, 12,
+			Color(1, 0.88, 0.5, a))
 	# La foto: flash y marco.
 	if _marco:
 		var r := Rect2(96, 30, 288, 236)
@@ -515,36 +511,51 @@ func _brillo(c: Control, p: Vector2, radio: float, col: Color) -> void:
 	c.draw_circle(p, maxf(1.0, radio * 0.18), Color(1, 0.97, 0.85))
 
 
-func _dibujar_busto(c: Control, quien: String, base: Vector2) -> void:
-	var cara := _cara_rena if quien == "rena" else _cara_oco
-	var parpadea := (_parpadeo_rena if quien == "rena" else _parpadeo_oco) < 0.0
-	if parpadea and cara in ["normal", "tranquilo"]:
-		cara = "parpadeo"
-	if cara == "normal":
-		cara = "sonrisa"
-	var tex: Texture2D = _img.get(quien + "_" + cara)
-	if tex == null:
-		tex = _img.get(quien + "_" + ("sonrisa" if quien == "rena" else "tranquilo"))
-	var inclina := 0.0
-	if estado == "fotos":
-		inclina = 6.0 if quien == "rena" else -6.0          # se juntan para la selfie
-	var ajuste := Vector2(inclina, 0)
-	if quien == "oco" and _cara_oco == "nervioso" and estado == "jugando":
-		ajuste.x += sin(Time.get_ticks_msec() / 40.0) * 0.6 * nervios
-	if tex:
-		c.draw_texture(tex, (base + ajuste - Vector2(tex.get_width() / 2.0, tex.get_height())).round())
+## Oco enfrente, con las capas de la otra cena (cuerpo con la camisa de esa noche).
+func _dibujar_oco(c: Control) -> void:
+	var cuerpo: Texture2D = _img.oco_cuerpo_madero if _img.oco_cuerpo_madero else _img.oco_cuerpo
+	if cuerpo == null or _img.oco_cabeza == null:
+		c.draw_rect(Rect2(186, 102, 108, 110), Color(0.95, 0.93, 0.86))
+		c.draw_circle(Vector2(240, 74), 26.0, Color(0.98, 0.82, 0.7))
 		return
-	# Provisorio: el sprite de cuerpo entero, x3 (la mesa le tapa las piernas).
-	var hoja: Texture2D = _img.get("sprite_" + quien)
-	if hoja:
-		var alto := hoja.get_height()
-		var cuadro := 1 if cara == "parpadeo" else 0
-		c.draw_texture_rect_region(hoja, Rect2(base + ajuste + Vector2(-36, -alto * 3 + 70), Vector2(72, alto * 3)),
-			Rect2(cuadro * 24, 0, 24, alto))
-	else:
-		c.draw_rect(Rect2(base + ajuste + Vector2(-30, -110), Vector2(60, 110)), Color(0.93, 0.45, 0.62) if quien == "rena" else Color(0.36, 0.56, 0.9))
-	if cara == "risa":
-		c.draw_string(ThemeDB.fallback_font, base + Vector2(14, -108), "jaja", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 0.9, 0.5))
+	var ojos := "vos"
+	var cejas := "cejas"
+	var boca := "sonrisa"
+	var cab := ESQUINA_OCO
+	match _cara_oco:
+		"nervioso":
+			# No la mira: el plato, la ventana, el mozo… y la sonrisa tiesa.
+			ojos = ["plato", "ventana", "plato", "mozo"][int(_mirada_t / 1.3) % 4]
+			cejas = "cejas_pregunta"
+			boca = "timida"
+			if estado == "jugando":
+				cab.x += roundf(sin(Time.get_ticks_msec() / 45.0) * 0.6 * nervios)
+		"trompita":
+			ojos = "sorpresa"
+			boca = "trompita" if _img.oco_boca_trompita else "aire"
+	if _riendo > 0.0 and _cara_oco != "trompita":
+		ojos = "cerrados"
+		boca = "risa"
+	elif _parpadeo_oco < 0.0 and ojos == "vos":
+		ojos = "cerrados"
+	# Las capas son de la otra cena (luz de día): acá, un poco más cálidas, de noche.
+	var tibio := Color(1, 0.94, 0.86)
+	c.draw_texture(cuerpo, ESQUINA_OCO, tibio)
+	c.draw_texture(_img.oco_cabeza, cab, tibio)
+	for capa in ["ojos_" + ojos, cejas, "boca_" + boca]:
+		var tex: Texture2D = _img.get("oco_" + capa)
+		if tex:
+			c.draw_texture(tex, cab, tibio)
+	if _cara_oco == "nervioso" and nervios > 0.45 and _img.oco_rubor:
+		c.draw_texture(_img.oco_rubor, cab, Color(1, 1, 1, clampf((nervios - 0.45) * 3.0, 0.0, 1.0)))
+	if _cara_oco == "nervioso" and nervios > 0.6:
+		if _img.oco_gota:
+			c.draw_texture(_img.oco_gota, cab + Vector2(0, roundf(fmod(t * 6.0, 4.0))))
+		else:
+			var gota := Vector2(272, 58 + fmod(t * 10.0, 8.0))
+			c.draw_circle(gota, 2.0, Color(0.7, 0.88, 1.0, 0.9))
+			c.draw_colored_polygon(PackedVector2Array([gota + Vector2(-2, 0), gota + Vector2(2, 0), gota + Vector2(0, -4)]),
+				Color(0.7, 0.88, 1.0, 0.9))
 
 
 func _dibujar_plato(c: Control, clave: String, p: Vector2, estado_plato: int) -> void:

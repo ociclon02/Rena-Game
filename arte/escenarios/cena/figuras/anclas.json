@@ -10,6 +10,39 @@
   ],
   "sigue": "cuerpo (fijo)"
  },
+ "mesa_oco_cuerpo_madero": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cuerpo (fijo)"
+ },
+ "mesa_oco_boca_trompita": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
+ "mesa_oco_gota": {
+  "esquina": [
+   140,
+   0
+  ],
+  "tam": [
+   200,
+   210
+  ],
+  "sigue": "cabeza (sumar giro en x)"
+ },
  "mesa_oco_cabeza": {
   "esquina": [
    140,

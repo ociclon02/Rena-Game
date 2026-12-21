@@ -16,6 +16,8 @@ LA MESA (scripts/zonas/cena/mesa.gd) -> cena/figuras/mesa_*.png, todas de 200x21
     se corren además `giro` px en x, como hace hoy `_dibujar_el_otro`.
     Orden de abajo hacia arriba:
       Oco:   mesa_oco_cuerpo, mesa_oco_cabeza, ojos, cejas, boca, rubor
+             (Puerto Madero: mesa_oco_cuerpo_madero en vez del cuerpo, la camisa crema; además
+             mesa_oco_boca_trompita y mesa_oco_gota, la gotita de sudor, que es capa de cabeza)
       Rena:  mesa_rena_pelo_<id>_atras, mesa_rena_cuerpo, mesa_rena_ropa_<id>,
              mesa_rena_abrigo_<id>, mesa_rena_detalle_collar, mesa_rena_cabeza,
              mesa_rena_pelo_<id>_frente, mesa_rena_detalle_<aros|vincha|lentes>,
@@ -337,6 +339,16 @@ def boca(t, quien, cual):
         cx_, cy_ = t(15 * d, 11)
         linea(img, [(cx_ - 2, cy_ + 4), (cx_ + 1, cy_ + 4), (cx_ + 3, cy_ + 2), (cx_ + 3, cy_ - 1)] if d > 0 else
               [(cx_ + 2, cy_ + 4), (cx_ - 1, cy_ + 4), (cx_ - 3, cy_ + 2), (cx_ - 3, cy_ - 1)], PIEL2)
+    elif cual == "trompita":        # los labios juntos y para adelante (la selfie de Puerto Madero)
+        elip(img, (x, y + 1), 3, 3, LAB1)
+        rect(img, (x - 4, y), (x + 4, y + 2), LAB1)
+        rect(img, (x - 2, y - 2), (x + 2, y + 4), LAB1)
+        rect(img, (x - 3, y + 1), (x + 3, y + 1), LAB0)
+        rect(img, (x - 2, y - 1), (x, y - 1), LAB2)
+        rect(img, (x - 1, y + 3), (x + 1, y + 3), LAB2)
+        rect(img, (x - 1, y + 6), (x + 1, y + 6), PIEL2)
+        for lado in (-1, 1):        # los cachetes chupados
+            linea(img, [(x + 7 * lado, y - 1), (x + 8 * lado, y + 2)], PIEL2)
     return img
 
 
@@ -725,6 +737,74 @@ def detalle(t, cual):
     return img, "cabeza"
 
 
+# --- Oco en Puerto Madero: la camisa crema de la noche de La Parolaccia -------------------
+CAM0, CAM1, CAM2 = h("#d6c2a4"), h("#f6ecd8"), h("#fffaf0")
+
+
+def camisa(t, hw, fin=FIN):
+    """Camisa crema/blanca abotonada, con el cuello abierto y sin saco."""
+    s, b, lz = CAM0, CAM1, CAM2
+    img = capa()
+    poli(img, t.sim([(11, 27), (hw - 8, 31), (hw, 41), (hw + 3, 70), (hw + 4, fin - 14),
+                     (hw - 6, fin - 10), (hw - 9, fin)]), b)
+    borde(img, 1, 0, s, n=t.r(3))
+    borde(img, -1, -1, lz, solo=b, n=1)
+
+    def pliegues(tmp):
+        for lado in (-1, 1):
+            linea(tmp, [t((hw - 12) * lado, 58), t((hw - 13) * lado, fin)], s)           # el brazo
+            linea(tmp, [t((hw - 4) * lado, 52), t((hw - 9) * lado, 62)], s)
+            linea(tmp, [t((hw - 16) * lado, 70), t((hw - 24) * lado, 78)], s)            # arrugas de la tela
+            linea(tmp, [t((hw - 15) * lado, 96), t((hw - 26) * lado, 102)], s)
+            linea(tmp, [t(9 * lado, 66), t(14 * lado, 84)], s)
+        poli(tmp, t.pts([(-hw + 2, 44), (-hw + 14, 36), (-hw + 16, 40), (-hw + 5, 50)]), lz)
+        # el cuello abierto: se le ve el pecho
+        poli(tmp, t.sim([(0, 52), (9, 29), (12, 27)]), PIEL1)
+        poli(tmp, t.sim([(0, 36), (8, 26), (11, 26)]), PIEL2)
+        linea(tmp, [t(2, 40), t(1, 52)], PIEL2)
+        linea(tmp, [t(-7, 34), t(0, 43), t(7, 34)], ORO0)                                # la cadenita
+        punto(tmp, t(0, 43), ORO1)
+        # la cartera con los botones
+        linea(tmp, [t(-4, 52), t(-4, fin)], s)
+        linea(tmp, [t(4, 52), t(4, fin)], s)
+        for y in (60, 76, 92, 108, 124):
+            x0, y0 = t(0, y)
+            rect(tmp, (x0 - 1, y0), (x0, y0 + 1), lz)
+            punto(tmp, (x0, y0 + 1), s)
+            punto(tmp, (x0 - 1, y0 + 2), s)
+            punto(tmp, (x0, y0 + 2), s)
+        # el bolsillo del pecho
+        linea(tmp, [t(18, 66), t(18, 80), t(24, 83), t(30, 80), t(30, 66)], s)
+        linea(tmp, [t(18, 66), t(30, 66)], s)
+    adentro(img, pliegues)
+    img = contornear(img)
+    cuello = capa()                # las dos solapas del cuello, abiertas
+    for lado in (-1, 1):
+        poli(cuello, t.pts([(8 * lado, 25), (14 * lado, 22), (22 * lado, 27), (20 * lado, 44), (4 * lado, 52),
+                            (9 * lado, 36)]), b)
+    borde(cuello, 1, 1, s, n=2)
+    borde(cuello, -1, -1, lz, solo=b, n=1)
+    img.alpha_composite(contornear(cuello))
+    return img
+
+
+def cuerpo_oco_madero(t):
+    return apilar(cuerpo_base(t, "oco"), camisa(t, HOMBRO_O))
+
+
+def gota_sudor(t):
+    """Una gotita de sudor en la sien (capa de cabeza)."""
+    img = capa()
+    x, y = t(19, -9)
+    agua, luz_, osc = h("#a8dcf0"), h("#ffffff"), h("#4f8fb8")
+    for dx, dy in ((0, 0), (0, 1), (-1, 2), (0, 2), (1, 2), (-1, 3), (0, 3), (1, 3), (-1, 4), (0, 4), (1, 4), (0, 5)):
+        punto(img, (x + dx, y + dy), agua)
+    punto(img, (x - 1, y + 3), luz_)
+    punto(img, (x + 1, y + 4), osc)
+    punto(img, (x, y + 5), osc)
+    return contornear(img, osc)
+
+
 # =========================================================================================
 # LA MESA
 # =========================================================================================
@@ -770,6 +850,9 @@ def mesa():
     salida = {}
     # --- Oco, visto desde la silla de Rena
     salida["mesa_oco_cuerpo"] = cuerpo_oco(t)
+    salida["mesa_oco_cuerpo_madero"] = cuerpo_oco_madero(t)       # Puerto Madero: camisa crema
+    salida["mesa_oco_boca_trompita"] = boca(t, "oco", "trompita")
+    salida["mesa_oco_gota"] = gota_sudor(t)
     salida["mesa_oco_cabeza"] = cabeza_entera(t, "oco")
     for k, v in expresiones(t, "oco").items():
         salida["mesa_oco_" + k] = v
@@ -1248,7 +1331,7 @@ def main():
             continue
         anclas[n] = {"esquina": [140, 0], "tam": [200, 210],
                      "sigue": "cabeza (sumar giro en x)" if any(p in n for p in (
-                         "cabeza", "pelo", "ojos", "cejas", "boca", "rubor", "aros", "vincha", "lentes")) else "cuerpo (fijo)"}
+                         "cabeza", "pelo", "ojos", "cejas", "boca", "rubor", "aros", "vincha", "lentes", "gota")) else "cuerpo (fijo)"}
     v = vestidor()
     preview_vestidor(v)
     for n in v:

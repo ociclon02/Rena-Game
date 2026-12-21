@@ -158,7 +158,7 @@ sospecha_2: poquita
 sospecha_3: un poquito
 pista_espiar: Ponete detrás de Oco. Para distraerlo, tocá algo lindo (el puente, la luna, una lancha).
 # Cena
-cena_pista: Click en las nubes de Oco. Con la risa llena, click en Rena (o Espacio).
+cena_pista: Click en las nubes de Oco. Con la risa llena, Espacio: Rena se ríe.
 cena_risa: RISA
 cena_nervios: NERVIOS DE OCO
 cena_foto: ¡Foto!
