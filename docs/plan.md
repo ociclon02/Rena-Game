@@ -100,7 +100,9 @@ Cada ítem es los pasos 1 a 4 de la receta (sección 4). Listo cuando: se juega 
 - [x] **B6 · Chaco** (21/12, falta que lo juegues): Chaco 1 (la cocina de la misión, la misa) y Chaco 2 (la
       colonia: mancha en dos rondas, escondidas con el cuarto de las mujeres, el final en el mástil con Tincho
       y Jesús). Ficha: `docs/zonas/chaco.md`.
-- [ ] **B7 · Puerto Madero** (el ensayo con "¿qué?", "Que nada arruine el momento")
+- [x] **B7 · Puerto Madero** (21/12, falta que lo juegues): la caminatita espiando el ramo (barra de sospecha),
+      la cena con los nervios de Oco (nubes que se vuelven luces en el árbol) y la pregunta en la costanera
+      ("Sí" / "Ay callate, nono basta callate"), el abrazo y el señor del rosario. Ficha: `docs/zonas/puerto_madero.md`.
 - [ ] **B8 · El presente** (la revelación)
 - [ ] **B9 · El futuro** (construir los planes, fin de la carta, el cordón)
 - [ ] **B10 · Prólogo + cuarto de Rena.** Hecho (18/12): el prólogo como tutorial (mirar el cuarto, el

@@ -1,0 +1,165 @@
+# Puerto Madero: la noche que se pusieron de novios. Ficha: docs/zonas/puerto_madero.md.
+# Lo real (Oco, 21/12): caminatita hasta La Parolaccia, cenaron afuera (ella ñoquis, él fideos), y al salir,
+# caminando cerca del río, él le pidió que fuera su novia y le dio un ramo. Ella sospechaba, pero no tanto.
+# Después, abrazados, rezaron con un señor que tenía un rosario.
+# 💡 = mío (Claude): las nubecitas con lo que pensaba Oco y las excusas del ramo son juego, no recuerdo.
+#    Cambialas por lo que de verdad se te pasaba por la cabeza, si te acordás.
+
+# --- 1. El dique: la caminatita hasta La Parolaccia -----------------------------------------------------
+
+=== llegada
+Narrador: Puerto Madero, de noche.
+Narrador: Oco tenía algo escondido en la espalda.
+Narrador: Algo que Rena no podía ver. Todavía.
+
+
+# Cuando la barra de sospecha se llena.
+=== sospecha_llena
+Oco: ¡Mirá, llegamos!
+Narrador: Rena sospechaba.
+Narrador: Pero no tanto.
+
+
+# Si va a la puerta antes de llenar la barra.
+=== puerta_antes
+Oco: ¿Caminamos un poquito más?
+
+
+# --- 2. La cena: los nervios de Oco ------------------------------------------------------------------------
+
+=== cena_antes
+Narrador: La Parolaccia. Una mesa afuera, abajo de un árbol enorme.
+Narrador: Ñoquis para ella. Fideos para él.
+Narrador: Y Oco, con el ramo escondido y la cabeza llena de nubes.
+
+
+=== cena_despues
+Narrador: Sin saberlo, ella lo tranquilizaba.
+
+
+# --- 3. La costanera: la pregunta -------------------------------------------------------------------------
+
+=== costanera_llegada
+Narrador: Salieron y caminaron cerca del río.
+
+
+=== pregunta
+Oco: Rena…
+Oco: Me gustás mucho. Sos muy linda.
+Oco: Estos meses fueron muy lindos. Me hacés muy feliz.
+Oco: Y no tengo dudas de que Jesús quiere esto para nosotros.
+[sacar_ramo]
+Oco: ¿Querés ser mi novia?
+? Sí
+	[marcar dijo_si]
+? Ay callate, nono basta callate
+	# 💡 la vuelta de Oco al chiste
+	Oco: ¿Eso es un sí?
+	? Sí
+		[marcar dijo_si]
+	? Ay callate, nono basta callate
+		Oco: Lo tomo como un sí.
+		[marcar callate_dos_veces]
+
+
+=== abrazo
+Narrador: Le dijo que sí.
+Narrador: Y se quedaron un rato ahí, abrazados, riéndose y charlando.
+
+
+=== senor
+Narrador: Se les acercó un señor a pedirles plata.
+Narrador: No tenían nada para darle.
+Narrador: Pero le vieron un rosario puesto.
+Narrador: "Mirá, tenés un rosario. No tenemos mucho para darte, pero podemos rezar."
+[oscurecer 1]
+Narrador: Y rezaron los tres.
+[aclarar 1]
+Narrador: Le re gustó. Se fue muy contento.
+
+
+=== cierre
+Narrador: Esa noche, en Puerto Madero, se pusieron de novios.
+[desaparecer Oco]
+[oscurecer 1]
+
+
+=== oco
+Oco: ¿Qué? Nada. No tengo nada.
+
+
+# --- Listas ----------------------------------------------------------------------------------------------
+
+# 💡 Lo que se le cruza a Oco por la cabeza en la cena (una nube por línea, cortitas).
+=== nervios (lista)
+¿Y si dice que no?
+¿Y si me olvido qué decir?
+¿Y si se aplastan las flores?
+¿Se me nota?
+¿Tengo algo en los dientes?
+¿Y si es muy pronto?
+¿Y si me tiembla la voz?
+¿Le gustarán las flores?
+¿Y si ya se dio cuenta?
+¿Lo digo acá o en el río?
+¿Y si llueve?
+¿Y si me trabo?
+Respirá.
+¿Ensayé lo suficiente?
+¿Y si se ríe?
+¿Pido postre o voy directo?
+
+# 💡 Lo que piensa Oco en la caminatita (al azar, cada tanto).
+=== pensando_dique (lista)
+Que no vea el ramo.
+Disimulá.
+Tranquilo.
+Caminá normal.
+Normal. Normal.
+No mires para atrás.
+
+# 💡 Lo que dice Oco cuando Rena casi lo ve (en orden).
+=== excusas (lista)
+¡Nada, nada!
+¿Qué? ¿Atrás mío? Nada.
+¡Eh! ¡No mires!
+
+# 💡 Lo que piensa Oco cuando Rena casi lo ve.
+=== me_vio (lista)
+¡Casi!
+¡¿Me vio?!
+Uf.
+
+# 💡 Lo que piensa Oco caminando por el río (en orden, mientras Rena avanza).
+=== pensando_rio (lista)
+Ahora.
+…No. Ahora no.
+¿Ahora?
+¡Ahora!
+
+
+# --- Textos ---------------------------------------------------------------------------------------------
+
+=== textos
+objetivo_espiar: Descubrir qué esconde Oco
+objetivo_entrar: Entrar a La Parolaccia
+objetivo_rio: Caminar junto al río
+boton_puente: El puente
+boton_luna: La luna
+boton_lancha: Una lancha
+boton_puerta: La Parolaccia
+boton_baranda: La baranda
+mira: ¡Mirá!
+ya_lo_vi: Ya lo vi…
+sospecha: Sospecha
+sospecha_0: nada
+sospecha_1: casi nada
+sospecha_2: poquita
+sospecha_3: un poquito
+pista_espiar: Ponete detrás de Oco. Para distraerlo, tocá algo lindo (el puente, la luna, una lancha).
+# Cena
+cena_pista: Click en las nubes de Oco. Con la risa llena, click en Rena (o Espacio).
+cena_risa: RISA
+cena_nervios: NERVIOS DE OCO
+cena_foto: ¡Foto!
+cena_otra: Otra, con caras.
