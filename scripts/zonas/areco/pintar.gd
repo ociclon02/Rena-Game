@@ -156,6 +156,7 @@ func _jugar() -> void:
 		_rena_tex = ImageTexture.create_from_image(lienzo.duplicate())
 		_comparar = i
 		_cartel.text = ""
+		_pista.visible = false
 		await get_tree().create_timer(0.8).timeout
 		if Dialogo.auto_avance:
 			var z = get_parent()
@@ -165,6 +166,7 @@ func _jugar() -> void:
 		if i < 2:
 			await Dialogo.decir(_texto("nombre_pintor"), Guion.siguiente("areco/pintor_comenta"))
 		_comparar = -1
+		_pista.visible = true
 	_cartel.text = ""
 	await Dialogo.decir(_texto("nombre_pintor"), _texto("pintar_guardadas"))
 	terminado.emit({"pinturas": _guardadas})

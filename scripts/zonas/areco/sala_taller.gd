@@ -25,14 +25,28 @@ var _atril: Bloque
 
 func construir() -> void:
 	cargar("taller", PROVISORIO)
-	_mural = lugar(Vector2(90, 110), Vector2(150, 110), marcas.mural, "boton_mural", _ver_mural)
-	_obras = lugar(Vector2(214, 110), Vector2(120, 90), marcas.obras, "boton_obras", _ver_obras)
-	_carta = lugar(Vector2(314, 110), Vector2(34, 44), marcas.carta, "boton_carta", _ver_carta)
-	_atril = lugar(marcas.atril + Vector2(4, -30), Vector2(40, 54), marcas.atril + Vector2(-22, 6), "boton_atril", _pintar)
+	# Dónde está cada cosa en el dibujo (taller.anclas de posiciones.json): [x, y, w, h].
+	var anclas: Dictionary = plano.get("anclas", {})
+	_mural = _lugar_ancla(anclas.get("mural", [10, 88, 160, 73]), marcas.mural, "boton_mural", _ver_mural)
+	_obras = _lugar_ancla([188, 87, 96, 73], marcas.obras, "boton_obras", _ver_obras)
+	_carta = _lugar_ancla(anclas.get("carta", [302, 92, 26, 36]), marcas.carta, "boton_carta", _ver_carta)
+	_atril = _lugar_ancla([388, 132, 38, 72], marcas.atril + Vector2(-22, 6), "boton_atril", _pintar)
 	_pintor = personaje(marcas.pintor, Vector2(12, 22), Color(0.55, 0.35, 0.2), "El pintor", _hablar_pintor)
 	if Personaje.tiene_sprites("pintor"):
 		_pintor.aspecto = "pintor"
 	_pintor.velocidad = 70.0
+
+
+func _lugar_ancla(r: Array, llegada: Vector2, clave: String, al_click: Callable) -> Bloque:
+	var rect := Rect2(r[0], r[1], r[2], r[3])
+	return lugar(rect.get_center(), rect.size, llegada, clave, al_click)
+
+
+func _process(_delta: float) -> void:
+	if zona != null and zona.sala_actual == self:
+		fuera_de_obstaculos(zona.rena)
+		if zona.oco:
+			fuera_de_obstaculos(zona.oco)
 
 
 func al_entrar(desde: String) -> void:
@@ -97,8 +111,8 @@ func _ver_mural() -> void:
 	zona.bloqueado = true
 	await _pintor_muestra(marcas.mural)
 	await zona.fundir(1.0, 0.4)
+	zona.fundir(0.0, 0.4)                    # aclara sobre el mural (que se agrega en este mismo cuadro)
 	await JuegoMural.jugar(zona)
-	await zona.fundir(0.0, 0.4)
 	_terminar_paso("mural")
 
 
@@ -127,8 +141,8 @@ func _ver_carta() -> void:
 	# "Somos católicos": y les dibuja a Jesús.
 	await Guion.correr("areco/catolicos", self)
 	await zona.fundir(1.0, 0.4)
+	zona.fundir(0.0, 0.4)
 	await DibujoJesus.mostrar(zona)
-	await zona.fundir(0.0, 0.4)
 	await Guion.correr("areco/jesus_despues", self)
 	_terminar_paso("carta")
 	zona.flags["jesus"] = true

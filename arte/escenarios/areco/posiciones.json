@@ -1,0 +1,266 @@
+{
+  "calle": {
+    "limites": [
+      8,
+      182,
+      464,
+      80
+    ],
+    "marcas": {
+      "entrada": [
+        24,
+        230
+      ],
+      "puerta_taller": [
+        426,
+        190
+      ],
+      "baldosa_1": [
+        66,
+        206
+      ],
+      "baldosa_2": [
+        114,
+        222
+      ],
+      "baldosa_3": [
+        162,
+        198
+      ],
+      "baldosa_4": [
+        210,
+        230
+      ],
+      "baldosa_5": [
+        258,
+        214
+      ],
+      "baldosa_6": [
+        306,
+        198
+      ],
+      "baldosa_7": [
+        354,
+        222
+      ],
+      "baldosa_8": [
+        402,
+        206
+      ]
+    },
+    "capas": {
+      "calle_arbol": {
+        "esquina": [
+          198,
+          82
+        ],
+        "orden_y": 241
+      },
+      "calle_farol": {
+        "esquina": [
+          125,
+          159
+        ],
+        "orden_y": 241
+      }
+    },
+    "obstaculos": [
+      [
+        277,
+        236,
+        11,
+        6
+      ],
+      [
+        128,
+        237,
+        9,
+        5
+      ]
+    ],
+    "baldosas": {
+      "baldosa_1": {
+        "motivo": "caballo",
+        "caja": [
+          60,
+          202,
+          11,
+          7
+        ]
+      },
+      "baldosa_2": {
+        "motivo": "mate",
+        "caja": [
+          108,
+          218,
+          11,
+          7
+        ]
+      },
+      "baldosa_3": {
+        "motivo": "iglesia",
+        "caja": [
+          156,
+          194,
+          11,
+          7
+        ]
+      },
+      "baldosa_4": {
+        "motivo": "gaucho",
+        "caja": [
+          204,
+          226,
+          11,
+          7
+        ]
+      },
+      "baldosa_5": {
+        "motivo": "hornero",
+        "caja": [
+          252,
+          210,
+          11,
+          7
+        ]
+      },
+      "baldosa_6": {
+        "motivo": "ceibo",
+        "caja": [
+          300,
+          194,
+          11,
+          7
+        ]
+      },
+      "baldosa_7": {
+        "motivo": "guitarra",
+        "caja": [
+          348,
+          218,
+          11,
+          7
+        ]
+      },
+      "baldosa_8": {
+        "motivo": "puente",
+        "caja": [
+          396,
+          202,
+          11,
+          7
+        ]
+      }
+    }
+  },
+  "taller": {
+    "limites": [
+      8,
+      186,
+      464,
+      76
+    ],
+    "marcas": {
+      "entrada": [
+        30,
+        236
+      ],
+      "mural": [
+        96,
+        214
+      ],
+      "obras": [
+        214,
+        210
+      ],
+      "carta": [
+        314,
+        210
+      ],
+      "atril": [
+        400,
+        222
+      ],
+      "pintor": [
+        250,
+        214
+      ]
+    },
+    "capas": {
+      "taller_atril": {
+        "esquina": [
+          387,
+          130
+        ],
+        "orden_y": 205
+      },
+      "taller_banco": {
+        "esquina": [
+          439,
+          180
+        ],
+        "orden_y": 201
+      }
+    },
+    "obstaculos": [
+      [
+        391,
+        199,
+        31,
+        7
+      ],
+      [
+        440,
+        196,
+        17,
+        6
+      ]
+    ],
+    "anclas": {
+      "mural": [
+        10,
+        88,
+        160,
+        73
+      ],
+      "carta": [
+        302,
+        92,
+        26,
+        36
+      ],
+      "lienzo": [
+        390,
+        143,
+        33,
+        42
+      ],
+      "obras": {
+        "iglesia": [
+          188,
+          87,
+          46,
+          35
+        ],
+        "calle": [
+          238,
+          87,
+          46,
+          35
+        ],
+        "jinete": [
+          188,
+          125,
+          46,
+          35
+        ],
+        "puente": [
+          238,
+          125,
+          46,
+          35
+        ]
+      }
+    }
+  }
+}

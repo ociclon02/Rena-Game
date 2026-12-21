@@ -189,6 +189,10 @@ func _completar() -> void:
 	_tex.update(_vista)
 	_brillo = 1.0
 	Sonido.efecto("brillo")
+	if Dialogo.auto_avance and actual == 1:
+		var z = get_parent()
+		if z != null and z.has_method("bot_foto"):
+			await z.bot_foto("areco_mural")
 	await get_tree().create_timer(0.4).timeout
 	await Guion.correr("areco/mural_%d" % (actual + 1), null)
 	actual += 1
@@ -259,8 +263,4 @@ func _bot() -> void:
 			if _ocupado:
 				break
 			await get_tree().process_frame
-		if actual == 1 and not _ocupado:
-			var z = get_parent()
-			if z != null and z.has_method("bot_foto"):
-				await z.bot_foto("areco_mural")
 		await get_tree().process_frame

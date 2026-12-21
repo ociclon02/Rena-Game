@@ -59,7 +59,12 @@ func texto_objetivo() -> String:
 
 
 func _process(delta: float) -> void:
-	if zona == null or zona.sala_actual != self or zona.flags.get("pasen", false):
+	if zona == null or zona.sala_actual != self:
+		return
+	fuera_de_obstaculos(zona.rena)
+	if zona.oco:
+		fuera_de_obstaculos(zona.oco)
+	if zona.flags.get("pasen", false):
 		return
 	if zona.bloqueado or Dialogo.activo:
 		return

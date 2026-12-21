@@ -59,6 +59,16 @@ func traer_a_oco(donde: Vector2) -> void:
 	oco.visible = true
 
 
+## Que nadie se meta adentro de un tronco, un farol o el atril (`obstaculos` del arte).
+func fuera_de_obstaculos(p: Personaje) -> void:
+	for o in plano.get("obstaculos", []):
+		var r := Rect2(o[0], o[1], o[2], o[3])
+		if r.has_point(p.position):
+			p.position.y = r.end.y + 0.5
+			if r.has_point(Vector2(p.objetivo.x, r.end.y - 1.0)) and p.objetivo.y < p.position.y:
+				p.objetivo.y = p.position.y
+
+
 ## Lo que hace el bot con un lugar: caminar hasta ahí y usarlo.
 func bot_usar(b: Bloque) -> void:
 	await zona.bot_esperar_libre()
